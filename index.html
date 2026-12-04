@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marketing Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: quiet commercial software. Calm, exact, dense, never decorative.
+IDEA: an agency production ledger. Rows, columns and states, like a well-kept order book.
+PICTURE: the working app itself. The portfolio table and attention queue are the picture.
+COLOUR and TYPE: warm white and ivory, charcoal ink, one slate accent, muted status inks. Inter, 4 sizes.
+LAYOUT: persistent sidebar, slim top bar, compact page header, KPI strip, queue, table.
+*/
+
+/* ===== Design tokens ===== */
+:root{
+  color-scheme:light;
+  --bg:#FAF9F6;          /* warm white page */
+  --panel:#FFFFFF;       /* tables, panels */
+  --sunken:#F3F1EC;      /* soft ivory: sidebar, table head, inputs */
+  --hover:#EEEBE4;
+  --line:#E4E0D8;        /* thin borders */
+  --line-2:#D3CEC3;      /* stronger borders */
+  --field:#8A857B;       /* form field outline, 3:1+ */
+  --ink:#1D1D1B;         /* charcoal text */
+  --ink-2:#45433F;       /* secondary text */
+  --ink-3:#66635D;       /* muted text, still 5:1+ on bg */
+  --accent:#2F3A47;      /* slate: primary buttons, current nav */
+  --accent-ink:#FFFFFF;
+  --accent-soft:#E8EAEC;
+  --ok:#2F6B47;  --warn:#86540E;  --risk:#A3321F;  --info:#2F5878;
+  --focus:#2F5878;
+  --shadow-pop:0 6px 24px rgba(29,29,27,.10),0 1px 2px rgba(29,29,27,.06);
+  --r1:4px; --r2:6px;
+  --f:"Inter","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --s-xs:12px; --s-sm:13px; --s-md:14px; --s-lg:20px;
+  --side:232px;
+}
+:root[data-theme=dark]{
+  color-scheme:dark;
+  --bg:#151514; --panel:#1C1C1A; --sunken:#111110; --hover:#262624;
+  --line:#2C2B28; --line-2:#3D3B37; --field:#75716A;
+  --ink:#ECEAE4; --ink-2:#C4C1B9; --ink-3:#9A978F;
+  --accent:#D9DDE2; --accent-ink:#151514; --accent-soft:#2A2E33;
+  --ok:#7FBF97; --warn:#E0B26A; --risk:#EE8E7C; --info:#8DB6D6; --focus:#8DB6D6;
+  --shadow-pop:0 8px 28px rgba(0,0,0,.45),0 1px 2px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:var(--s-md)/1.5 var(--f);font-feature-settings:"cv11","ss01";-webkit-font-smoothing:antialiased;overflow:hidden}
+h1,h2,h3,p{margin:0}
+h1{font-size:var(--s-lg);font-weight:600;letter-spacing:-.01em;line-height:1.2}
+h2{font-size:var(--s-md);font-weight:600}
+h3{font-size:var(--s-sm);font-weight:600}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+.num{font-variant-numeric:tabular-nums}
+.muted{color:var(--ink-3)}
+.sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:var(--r1)}
+.skip{position:fixed;left:8px;top:-60px;z-index:100;background:var(--accent);color:var(--accent-ink);padding:8px 12px;border-radius:var(--r1);text-decoration:none;font-weight:500}
+.skip:focus{top:8px}
+svg.lucide{width:16px;height:16px;stroke-width:1.75;flex:none}
+
+/* ===== Shell ===== */
+.app{display:grid;grid-template-columns:var(--side) minmax(0,1fr);height:100vh;transition:grid-template-columns .18s ease}
+.app.collapsed{--side:56px}
+.side{background:var(--sunken);border-right:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden}
+.brand{display:flex;align-items:center;gap:10px;height:48px;padding:0 12px 0 14px;border-bottom:1px solid var(--line)}
+.mark{width:24px;height:24px;border-radius:var(--r1);background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:11px;font-weight:600;flex:none}
+.brand b{font-weight:600;font-size:var(--s-md);white-space:nowrap}
+.nav{flex:1;overflow-y:auto;padding:8px}
+.nav ul{list-style:none;margin:0;padding:0}
+.nav button{display:flex;align-items:center;gap:10px;width:100%;height:32px;padding:0 10px;border:0;border-radius:var(--r1);background:none;color:var(--ink-2);font-size:var(--s-sm);text-align:left;cursor:pointer;white-space:nowrap}
+.nav button:hover{background:var(--hover);color:var(--ink)}
+.nav button[aria-current=page]{background:var(--panel);color:var(--ink);font-weight:500;box-shadow:inset 0 0 0 1px var(--line)}
+.nav .tag{margin-left:auto;font-size:11px;color:var(--ink-3)}
+.nav .sep{height:1px;background:var(--line);margin:8px 4px}
+.side-foot{border-top:1px solid var(--line);padding:8px;flex:none}
+.collapsed .nav .lbl,.collapsed .nav .tag,.collapsed .brand b,.collapsed .side-foot .lbl{display:none}
+.collapsed .nav button,.collapsed .side-foot button{justify-content:center;padding:0}
+.main{display:flex;flex-direction:column;min-height:0}
+.top{height:48px;flex:none;display:flex;align-items:center;gap:8px;padding:0 16px;border-bottom:1px solid var(--line);background:var(--bg)}
+.content{flex:1;overflow-y:auto;scroll-padding-top:16px}
+.wrap{max-width:1440px;margin:0 auto;padding:20px 24px 48px}
+
+/* ===== Controls ===== */
+.btn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:1px solid var(--line-2);border-radius:var(--r1);background:var(--panel);color:var(--ink);font-size:var(--s-sm);font-weight:500;cursor:pointer;white-space:nowrap;text-decoration:none}
+.btn:hover{background:var(--hover)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{opacity:.9}
+.btn.ghost{border-color:transparent;background:none}
+.btn.ghost:hover{background:var(--hover)}
+.btn.icon{width:32px;padding:0;justify-content:center}
+.btn[aria-disabled=true]{color:var(--ink-3);cursor:not-allowed}
+.btn.sm{height:28px;padding:0 8px;font-size:var(--s-xs)}
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{font-size:var(--s-xs);font-weight:500;color:var(--ink-2)}
+.input,select.input,textarea.input{height:32px;padding:0 10px;border:1px solid var(--field);border-radius:var(--r1);background:var(--panel);font-size:var(--s-sm);width:100%}
+textarea.input{height:auto;min-height:72px;padding:8px 10px;resize:vertical;line-height:1.45}
+.input::placeholder{color:var(--ink-3)}
+.search{position:relative;flex:1;max-width:420px}
+.search svg{position:absolute;left:10px;top:8px;color:var(--ink-3);pointer-events:none}
+.search .input{padding-left:32px;padding-right:44px;background:var(--sunken)}
+.kbd{position:absolute;right:8px;top:7px;font-size:11px;color:var(--ink-3);border:1px solid var(--line-2);border-radius:3px;padding:0 4px;line-height:16px;background:var(--panel)}
+.sel-biz{width:auto;max-width:240px}
+.spacer{flex:1}
+.pop{position:absolute;z-index:40;background:var(--panel);border:1px solid var(--line);border-radius:var(--r2);box-shadow:var(--shadow-pop);min-width:240px;padding:6px}
+.pop[hidden]{display:none}
+.menu button{display:flex;width:100%;align-items:center;gap:10px;height:32px;padding:0 8px;border:0;background:none;border-radius:var(--r1);font-size:var(--s-sm);text-align:left;cursor:pointer;color:var(--ink)}
+.menu button:hover,.menu button:focus-visible{background:var(--hover)}
+.menu .ph{margin-left:auto;font-size:11px;color:var(--ink-3)}
+.rel{position:relative}
+.dot{position:absolute;top:6px;right:6px;width:6px;height:6px;border-radius:50%;background:var(--risk)}
+
+/* ===== Page header, sections ===== */
+.ph-row{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.ph-row p{color:var(--ink-3);font-size:var(--s-sm);margin-top:2px}
+.sec{background:var(--panel);border:1px solid var(--line);border-radius:var(--r2)}
+.sec-h{display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 14px;border-bottom:1px solid var(--line)}
+.sec-h .count{color:var(--ink-3);font-size:var(--s-xs);font-weight:400}
+.sec-b{padding:12px 14px}
+.grid2{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px;margin-bottom:16px}
+.grid2e{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
+
+/* KPI strip: one bordered row, compact numbers */
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--panel);border:1px solid var(--line);border-radius:var(--r2);margin-bottom:16px;overflow:hidden}
+.kpi{padding:10px 14px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);margin:0 -1px -1px 0}
+.kpi dt{font-size:var(--s-xs);color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi dd{margin:2px 0 0;font-size:18px;font-weight:600;letter-spacing:-.01em}
+.kpi dd.txt{font-size:var(--s-sm);font-weight:500;padding:3px 0 2px;color:var(--ink-2)}
+.kpi small{display:block;font-size:var(--s-xs);color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Attention queue */
+.queue{list-style:none;margin:0;padding:0}
+.queue li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;padding:8px 14px;border-bottom:1px solid var(--line)}
+.queue li:last-child{border-bottom:0}
+.queue .t{font-size:var(--s-sm)}
+.queue .s{font-size:var(--s-xs);color:var(--ink-3)}
+.sev{width:8px;height:8px;border-radius:50%;background:var(--ink-3)}
+.sev.high{background:var(--risk)}.sev.med{background:var(--warn)}.sev.low{background:var(--info)}
+
+/* Logo monogram */
+.mono{width:24px;height:24px;border-radius:var(--r1);border:1px solid var(--line-2);background:var(--sunken);display:grid;place-items:center;font-size:10px;font-weight:600;color:var(--ink-2);flex:none;letter-spacing:.02em}
+.mono.lg{width:40px;height:40px;font-size:14px}
+
+/* Tables */
+.tbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 14px;border-bottom:1px solid var(--line)}
+.tbar .input{width:auto}
+.tscroll{overflow:auto;max-height:min(70vh,760px)}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:var(--s-sm)}
+th{position:sticky;top:0;z-index:1;background:var(--sunken);color:var(--ink-2);font-weight:500;font-size:var(--s-xs);text-align:left;white-space:nowrap;border-bottom:1px solid var(--line);padding:0}
+th>span,th>button{display:flex;align-items:center;gap:4px;width:100%;height:34px;padding:0 12px;border:0;background:none;font:inherit;color:inherit;text-align:inherit;cursor:pointer;white-space:nowrap}
+th>span{cursor:default}
+th.r>button,th.r>span{justify-content:flex-end}
+th>button:hover{color:var(--ink)}
+th .arr{opacity:.35}th[aria-sort] .arr{opacity:1}
+td{padding:0 12px;height:44px;border-bottom:1px solid var(--line);vertical-align:middle;white-space:nowrap}
+tbody tr:hover td{background:var(--sunken)}
+td.r{text-align:right}
+.compact td{height:34px}
+.bizcell{display:flex;align-items:center;gap:10px}
+.bizcell button{border:0;background:none;padding:0;font-weight:500;cursor:pointer;text-align:left;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:3px}
+.bizcell button:hover{text-decoration-color:currentColor}
+.state{display:inline-flex;align-items:center;gap:6px;font-size:var(--s-xs);color:var(--ink-2)}
+.state::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--ink-3)}
+.state.ok::before{background:var(--ok)}.state.warn::before{background:var(--warn)}.state.risk::before{background:var(--risk)}.state.info::before{background:var(--info)}
+.prog{display:flex;align-items:center;gap:8px}
+.bar{width:64px;height:4px;border-radius:2px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ink-2)}
+.empty{padding:28px 14px;text-align:center;color:var(--ink-3);font-size:var(--s-sm)}
+.empty b{display:block;color:var(--ink-2);font-weight:500;margin-bottom:2px}
+.tfoot{display:flex;justify-content:space-between;padding:8px 14px;font-size:var(--s-xs);color:var(--ink-3);border-top:1px solid var(--line)}
+.phase{display:inline-block;font-size:11px;color:var(--ink-3);border:1px solid var(--line-2);border-radius:3px;padding:0 5px;line-height:17px;white-space:nowrap}
+
+/* Workspace */
+.wh{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.wh .meta{display:flex;gap:14px;flex-wrap:wrap;font-size:var(--s-sm);color:var(--ink-3)}
+.wh .meta a{color:var(--ink-2)}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin-bottom:16px;overflow-x:auto}
+.tabs button{height:36px;padding:0 10px;border:0;background:none;color:var(--ink-3);font-size:var(--s-sm);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.tabs button:hover{color:var(--ink)}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink);font-weight:500}
+.ws{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+.stackv{display:flex;flex-direction:column;gap:16px}
+dl.kv{display:grid;grid-template-columns:180px minmax(0,1fr);margin:0;font-size:var(--s-sm)}
+dl.kv dt{color:var(--ink-3);padding:7px 0;border-bottom:1px solid var(--line)}
+dl.kv dd{margin:0;padding:7px 0;border-bottom:1px solid var(--line);white-space:pre-line;overflow-wrap:anywhere}
+dl.kv>*:nth-last-child(-n+2){border-bottom:0}
+dl.kv .none{color:var(--ink-3);font-style:italic}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.form .full{grid-column:1/-1}
+.form-actions{display:flex;gap:8px;justify-content:flex-end;padding-top:4px}
+.mini{display:grid;grid-template-columns:minmax(0,1fr) auto;font-size:var(--s-sm)}
+.mini>*{padding:6px 0;border-bottom:1px solid var(--line)}
+.mini>*:nth-last-child(-n+2){border-bottom:0}
+.mini span:nth-child(odd){color:var(--ink-3)}
+.mini span:nth-child(even){text-align:right}
+.note{font-size:var(--s-xs);color:var(--ink-3)}
+.callout{border:1px solid var(--line);border-left:2px solid var(--ink-3);background:var(--sunken);padding:10px 12px;border-radius:var(--r1);font-size:var(--s-sm);color:var(--ink-2)}
+pre.doc{margin:0;padding:12px;background:var(--sunken);border:1px solid var(--line);border-radius:var(--r1);font:12px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;max-height:420px;overflow:auto}
+ul.plain{margin:0;padding-left:18px;font-size:var(--s-sm);color:var(--ink-2)}
+ul.plain li{margin:2px 0}
+.planned{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0;border-top:1px solid var(--line)}
+.planned div{padding:10px 14px;border-bottom:1px solid var(--line);font-size:var(--s-sm);color:var(--ink-2)}
+
+/* Design system page */
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.sw{border:1px solid var(--line);border-radius:var(--r1);overflow:hidden;font-size:var(--s-xs)}
+.sw i{display:block;height:36px;border-bottom:1px solid var(--line)}
+.sw div{padding:6px 8px}
+.typescale p{padding:6px 0;border-bottom:1px solid var(--line)}
+
+dialog{border:1px solid var(--line);border-radius:var(--r2);background:var(--panel);color:var(--ink);padding:0;width:min(520px,calc(100vw - 32px));box-shadow:var(--shadow-pop)}
+dialog::backdrop{background:rgba(20,20,18,.35)}
+.dlg-h{padding:14px 16px;border-bottom:1px solid var(--line)}
+.dlg-b{padding:16px}
+.dlg-f{display:flex;justify-content:flex-end;gap:8px;padding:12px 16px;border-top:1px solid var(--line)}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:var(--r1);font-size:var(--s-sm);z-index:90;opacity:0;pointer-events:none;transition:opacity .15s}
+.toast.show{opacity:1}
+
+/* Responsive: desktop first */
+.xs{overflow-x:auto}
+@media (max-width:1100px){.kpis{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}.ws{grid-template-columns:minmax(0,1fr)}.grid2{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:860px){
+  .app,.app.collapsed{grid-template-columns:minmax(0,1fr)}
+  .side{position:fixed;inset:0 auto 0 0;width:260px;z-index:60;transform:translateX(-100%);transition:transform .18s ease}
+  .app.open .side{transform:none;box-shadow:var(--shadow-pop)}
+  .collapsed .nav .lbl,.collapsed .nav .tag,.collapsed .brand b,.collapsed .side-foot .lbl{display:inline}
+  .collapsed .nav button{justify-content:flex-start;padding:0 10px}
+  .wrap{padding:16px 14px 40px}
+  .grid2e,.form{grid-template-columns:minmax(0,1fr)}
+  dl.kv{grid-template-columns:minmax(0,1fr)}dl.kv dt{border-bottom:0;padding-bottom:0}
+  .kbd,.hide-sm{display:none}
+  .sel-biz{max-width:130px}.top{padding:0 8px;gap:4px}
+}
+@media (min-width:861px){#menuBtn{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#content">Skip to main content</a>
+<div class="app" id="app">
+  <aside class="side" id="side" aria-label="Primary">
+    <div class="brand"><span class="mark" aria-hidden="true">MS</span><b>Marketing Studio</b></div>
+    <nav class="nav" aria-label="Main navigation"><ul id="navList"></ul></nav>
+    <div class="side-foot nav">
+      <button type="button" id="collapseBtn" aria-expanded="true" aria-controls="side"><i data-lucide="panel-left-close"></i><span class="lbl">Collapse sidebar</span></button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="top" aria-label="Toolbar">
+      <button class="btn icon ghost" id="menuBtn" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="side"><i data-lucide="menu"></i></button>
+      <label for="bizSel" class="sr">Business</label>
+      <select id="bizSel" class="input sel-biz"></select>
+      <div class="search rel" role="search">
+        <i data-lucide="search"></i>
+        <label for="gSearch" class="sr">Search businesses and pages</label>
+        <input id="gSearch" class="input" type="search" placeholder="Search" autocomplete="off" aria-controls="gResults" aria-expanded="false" aria-autocomplete="list">
+        <span class="kbd" aria-hidden="true">/</span>
+        <div class="pop menu" id="gResults" role="listbox" aria-label="Search results" hidden style="left:0;right:0;top:38px"></div>
+      </div>
+      <span class="spacer"></span>
+      <div class="rel">
+        <button class="btn icon ghost" id="notifBtn" type="button" aria-label="Notifications" aria-expanded="false" aria-controls="notifPop"><i data-lucide="bell"></i></button>
+        <div class="pop" id="notifPop" hidden style="right:0;top:38px;width:300px" role="region" aria-label="Notifications">
+          <div class="empty"><b>No notifications</b>Approval, publishing and renewal alerts start arriving as those modules are built.</div>
+        </div>
+      </div>
+      <button class="btn icon ghost" id="themeBtn" type="button" aria-label="Switch to dark theme"><i data-lucide="moon"></i></button>
+      <div class="rel">
+        <button class="btn primary" id="qcBtn" type="button" aria-expanded="false" aria-controls="qcPop" aria-haspopup="menu"><i data-lucide="plus"></i><span class="hide-sm">Create</span></button>
+        <div class="pop menu" id="qcPop" role="menu" hidden style="right:0;top:38px"></div>
+      </div>
+    </header>
+    <main class="content" id="content" tabindex="-1"><div class="wrap" id="view"></div></main>
+  </div>
+</div>
+
+<dialog id="addDlg" aria-labelledby="addTitle">
+  <form id="addForm" method="dialog">
+    <div class="dlg-h"><h2 id="addTitle">Add business</h2></div>
+    <div class="dlg-b form">
+      <div class="field full"><label for="nbName">Business name</label><input id="nbName" class="input" required></div>
+      <div class="field"><label for="nbInd">Industry</label><input id="nbInd" class="input"></div>
+      <div class="field"><label for="nbWeb">Website</label><input id="nbWeb" class="input" type="url" placeholder="https://"></div>
+      <p class="note full">Only the name is required. Everything else can be filled in from the business workspace.</p>
+    </div>
+    <div class="dlg-f"><button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="submit">Add business</button></div>
+  </form>
+</dialog>
+<dialog id="confirmDlg" aria-labelledby="cfTitle">
+  <div class="dlg-h"><h2 id="cfTitle">Confirm</h2></div>
+  <div class="dlg-b"><p id="cfText"></p></div>
+  <div class="dlg-f"><button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="cfOk">Confirm</button></div>
+</dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="sr" id="live" aria-live="polite"></div>
+
+<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<script>
+{
+/* ===================== Data layer ===================== */
+const KEY = 'marketingStudio.v1';
+const NAV = [
+  {id:'overview',label:'Overview',icon:'layout-dashboard'},
+  {id:'businesses',label:'Businesses',icon:'building-2'},
+  {id:'campaign-studio',label:'Campaign Studio',icon:'megaphone',phase:2},
+  {id:'creative-studio',label:'Creative Studio',icon:'pen-tool',phase:3},
+  {id:'content-calendar',label:'Content Calendar',icon:'calendar-days',phase:2},
+  {id:'asset-library',label:'Asset Library',icon:'images',phase:3},
+  {id:'approvals',label:'Approvals',icon:'circle-check',phase:2},
+  {id:'publishing',label:'Publishing',icon:'send',phase:6},
+  {id:'analytics',label:'Analytics',icon:'chart-line',phase:7},
+  {id:'websites',label:'Websites',icon:'globe',phase:2},
+  {id:'local-seo',label:'Local SEO',icon:'map-pin',phase:2},
+  {id:'contracts',label:'Contracts and Billing',icon:'file-text',phase:7},
+  {id:'automation',label:'Automation',icon:'workflow',phase:6},
+  {sep:true},
+  {id:'app-settings',label:'Settings',icon:'settings'},
+  {id:'design-system',label:'Design system',icon:'swatch-book'}
+];
+const PLANNED = {
+  'campaign-studio':['Monthly generator: 8 distinct campaigns per business','Balanced mix: education, trust, awareness, seasonal, conversion, story','Regenerate one campaign without replacing the month','Workflow: Idea to Analyzed, with Kanban, table and calendar views','Manual AI workflow: structured prompts, JSON import, validation'],
+  'creative-studio':['Three-panel editor: templates and assets, canvas, properties','Layers, crop, text, logo placement, undo and redo','Brand kit integration per business','Sizes: 1080x1080, 1080x1350, 1080x1920, 1200x628','PNG and JPEG export'],
+  'content-calendar':['Month, week and list views across all businesses','Business, platform and status filters','Drag-and-drop rescheduling with conflict warnings','Detail drawer without leaving the calendar'],
+  'asset-library':['Per-business and shared agency libraries','Licensing, source, usage restrictions, approval status','Genuine photo vs AI-generated labeling','Duplicate detection, tags, thumbnails'],
+  'approvals':['Global approval queue','Bulk approval with a confirmation step','Publishing requires an approved campaign','Client approval portal (Phase 5)'],
+  'publishing':['Export approved graphics and captions','Monthly campaign packages','Manual record of published posts','Official API integrations: Facebook, Instagram, Google Business Profile, LinkedIn'],
+  'analytics':['Business outcomes: inquiries, estimates, bookings, revenue','Verified vs estimated vs unattributed results','UTM-level campaign attribution','Monthly comparisons and next-month recommendations'],
+  'websites':['Build status, GitHub repo, Cloudflare Pages, domain, DNS, SSL','Forms, booking and estimate integrations','Industry checklists','Per-business website fields already live in each workspace (Website tab)'],
+  'local-seo':['Google Business Profile audit and categories','Review tracking and response drafts','Local keyword research','Search Console metrics over time'],
+  'contracts':['Prospects, active contracts, renewals, deposits, balances','MRR, one-time revenue, expenses, production time','Profitability per client and retention','Projections at 5, 10, 20, 30, 40 and 50 contracts'],
+  'automation':['Supported AI providers through server-side functions only','Authorized publishing integrations with retry handling','Bulk monthly production across selected businesses','Human review before anything is published']
+};
+const TABS = ['Overview','Brand','Strategy','Campaigns','Calendar','Assets','Website','SEO','Analytics','Contract','Notes'];
+const TAB_PHASE = {Strategy:2,Campaigns:2,Calendar:2,Assets:3,SEO:2,Analytics:7};
+const CONTRACT_STATUS = ['Not recorded','Prospect','Proposal sent','Active','Paused','Ended'];
+const WEB_STATUS = ['Not recorded','Not started','Planning','In development','Client review','Live','Maintenance'];
+
+/* Field definitions: one source for view, edit, completeness and AI context */
+const PROFILE_GROUPS = [
+  {id:'identity',title:'Identity and contact',fields:[
+    ['name','Business name','text'],['industry','Industry','text'],['contactName','Primary contact','text'],
+    ['email','Email','text'],['phone','Phone','text'],['address','Address','textarea']]},
+  {id:'web',title:'Web and accounts',fields:[
+    ['website','Website','url'],['registrar','Domain registrar','text'],['hosting','Hosting provider','text'],
+    ['bookingLink','Booking or estimate link','url'],['social','Social media accounts','list']]},
+  {id:'market',title:'Market',fields:[
+    ['serviceAreas','Geographic service areas','list'],['audience','Target audience','textarea'],
+    ['demographics','Customer demographics','textarea'],['competitors','Competitors','list']]},
+  {id:'offer',title:'Offer',fields:[
+    ['services','Services and products','list'],['pricing','Pricing','textarea'],['usp','Unique selling propositions','list']]},
+  {id:'goals',title:'Goals and seasonality',fields:[
+    ['objectives','Marketing objectives','list'],['seasonal','Seasonal opportunities','list']]}
+];
+const WEB_FIELDS = {id:'website',title:'Website project',fields:[
+  ['status','Development status','select',WEB_STATUS],['repo','GitHub repository','text'],['pages','Cloudflare Pages project','text'],
+  ['domain','Domain','text'],['dns','DNS configuration','text'],['ssl','SSL status','text'],['forms','Contact or estimate forms','text'],
+  ['booking','Booking integration','text'],['analytics','Analytics','text'],['searchConsole','Search Console','text'],
+  ['lastUpdate','Last update','date'],['revisions','Outstanding revisions','textarea']]};
+const CONTRACT_FIELDS = {id:'contract',title:'Contract',fields:[
+  ['status','Contract status','select',CONTRACT_STATUS],['package','Package','pkg'],['monthly','Monthly value (USD)','number'],
+  ['oneTime','One-time fee (USD)','number'],['start','Start date','date'],['renewal','Renewal date','date'],
+  ['deposit','Deposit received (USD)','number'],['balance','Outstanding balance (USD)','number'],['terms','Terms and deliverables','textarea']]};
+
+function seed(){
+  const blankWeb = {status:'Not recorded'}, blankContract = {status:'Not recorded'};
+  return {
+    schema:1,
+    settings:{campaignsPerMonth:8,density:'comfortable',packages:[
+      {id:'website',name:'Professional Website',oneTime:995,monthly:0},
+      {id:'launch',name:'Local Business Launch Package',oneTime:1495,monthly:0},
+      {id:'ongoing',name:'Ongoing Marketing',oneTime:0,monthly:399}]},
+    businesses:[
+      {id:'biz_refinery',name:'Refinery Aesthetics',industry:'Medical aesthetics, beauty and wellness',
+       website:'https://www.refineryaestheticswi.com/',address:'5496 County Rd. W, Bancroft, WI 54921',
+       objectives:['Increase appointment bookings','Introduce practitioners','Build customer trust','Promote services','Educate potential customers','Develop seasonal campaigns','Increase local visibility'],
+       brandDirection:'Refined, sophisticated, warm, elegant. Dark neutrals and gold.',
+       web:{...blankWeb},contract:{...blankContract},campaigns:[],notes:'',notesAt:''},
+      {id:'biz_medmasters',name:'MedMasters Collaborative',industry:'Education, educational technology and instructional design',
+       objectives:['Sell educational software','Promote faculty development workshops','Promote AI-assisted Build Labs','Generate instructional design contracts','Demonstrate educational technology products','Build professional credibility','Generate recurring software subscriptions'],
+       services:['Teach-back whiteboard and recording software','Spaced retrieval and recall tools','Educational games','Anatomy and physiology resources','Team-based learning resources','Faculty AI workshops','Custom educational software development','Instructional design services'],
+       brandDirection:'Intelligent, modern, academic, innovative and approachable.',
+       web:{...blankWeb},contract:{...blankContract},campaigns:[],notes:'',notesAt:''},
+      {id:'biz_landscaping',name:'',placeholderName:'Landscaping client',industry:'Landscaping',
+       objectives:['Generate estimate requests','Increase local search visibility','Showcase completed projects','Generate telephone inquiries','Increase website traffic','Promote seasonal landscaping services','Build a customer review portfolio'],
+       brandDirection:'',web:{...blankWeb},contract:{...blankContract},campaigns:[],notes:'',notesAt:''}
+    ]
+  };
+}
+let db;
+function load(){ try{ const raw = localStorage.getItem(KEY); db = raw ? JSON.parse(raw) : seed(); }catch(e){ db = seed(); } if(!db || db.schema!==1) db = seed(); }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(db)); }catch(e){} }
+load();
+
+/* ===================== Helpers ===================== */
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const filled = v => Array.isArray(v) ? v.length>0 : (v!==undefined && v!==null && String(v).trim()!=='' && v!=='Not recorded');
+const bizName = b => b.name || b.placeholderName || 'Unnamed business';
+const initials = b => (b.name ? b.name : '?').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0].toUpperCase()).join('') || '?';
+const money = n => (n===undefined||n===''||n===null||isNaN(+n)) ? '' : '$'+(+n).toLocaleString('en-US',{maximumFractionDigits:0});
+const today = () => { const d=new Date(); return new Date(d.getFullYear(),d.getMonth(),d.getDate()); };
+const parseDate = s => { if(!s) return null; const [y,m,d]=s.split('-').map(Number); return new Date(y,m-1,d); };
+const fmtDate = s => { const d=parseDate(s); return d ? d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}) : ''; };
+const monthLabel = () => new Date().toLocaleDateString('en-US',{month:'long',year:'numeric'});
+const icon = n => `<i data-lucide="${n}" aria-hidden="true"></i>`;
+const getBiz = id => db.businesses.find(b=>b.id===id);
+function refreshIcons(){ if(window.lucide) lucide.createIcons({attrs:{'aria-hidden':'true'}}); }
+let toastT; function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),2400); }
+function announce(msg){ $('#live').textContent=''; setTimeout(()=>$('#live').textContent=msg,30); }
+function confirmBox(text, okLabel){ return new Promise(res=>{ const d=$('#confirmDlg'); $('#cfText').textContent=text; $('#cfOk').textContent=okLabel||'Confirm';
+  const done = v => { d.close(); res(v); }; $('#cfOk').onclick=()=>done(true); d.querySelector('[data-close]').onclick=()=>done(false); d.oncancel=()=>res(false); d.showModal(); }); }
+
+/* Derived metrics: computed only from recorded data, never estimated */
+function metrics(list){
+  const now=today(), in60=new Date(now); in60.setDate(in60.getDate()+60);
+  const active = list.filter(b=>b.contract.status==='Active');
+  const target = list.length * (db.settings.campaignsPerMonth||8);
+  const allC = list.flatMap(b=>b.campaigns||[]);
+  return {
+    count:list.length, active:active.length,
+    mrr: active.reduce((s,b)=>s+(+b.contract.monthly||0),0),
+    target, due: allC.filter(c=>c.thisMonth).length,
+    awaiting: allC.filter(c=>c.status==='Client Review'||c.status==='Internal Review').length,
+    scheduled: allC.filter(c=>c.status==='Scheduled').length,
+    webProjects: list.filter(b=>['Planning','In development','Client review'].includes(b.web.status)).length,
+    webRecorded: list.filter(b=>b.web.status!=='Not recorded').length,
+    renewals: list.filter(b=>{const d=parseDate(b.contract.renewal); return d && d>=now && d<=in60;})
+  };
+}
+function completeness(b){
+  const fs = PROFILE_GROUPS.flatMap(g=>g.fields.map(f=>f[0]));
+  const done = fs.filter(k=>filled(b[k])).length;
+  return {done,total:fs.length,pct:Math.round(done/fs.length*100),missing:PROFILE_GROUPS.flatMap(g=>g.fields.filter(f=>!filled(b[f[0]])).map(f=>f[1]))};
+}
+/* Attention rules: each produces an actionable item from a real gap */
+function attention(list){
+  const out=[];
+  list.forEach(b=>{
+    const n=bizName(b);
+    if(!b.name) out.push({b,sev:'high',t:`Enter the business name for ${n}`,s:'Name and branding are collected during onboarding',tab:'Overview'});
+    if(b.contract.status==='Not recorded') out.push({b,sev:'med',t:`Record a contract for ${n}`,s:'Needed for MRR, renewals and profitability',tab:'Contract'});
+    const r=parseDate(b.contract.renewal); if(r){ const days=Math.round((r-today())/864e5); if(days>=0&&days<=60) out.push({b,sev:days<=14?'high':'med',t:`${n} renews in ${days} day${days===1?'':'s'}`,s:fmtDate(b.contract.renewal),tab:'Contract'}); }
+    if(+b.contract.balance>0) out.push({b,sev:'med',t:`${n} has an outstanding balance of ${money(b.contract.balance)}`,s:'From the contract record',tab:'Contract'});
+    if(!filled(b.serviceAreas)) out.push({b,sev:'low',t:`Add service areas for ${n}`,s:'Required for local SEO and campaign targeting',tab:'Overview'});
+    if(b.web.status==='Not recorded') out.push({b,sev:'low',t:`Record website status for ${n}`,s:'Tracks hosting, domain, SSL and revisions',tab:'Website'});
+    const c=completeness(b); if(c.pct<60) out.push({b,sev:'low',t:`Business profile ${c.pct}% complete for ${n}`,s:`${c.total-c.done} fields not entered`,tab:'Overview'});
+  });
+  const rank={high:0,med:1,low:2}; return out.sort((a,b)=>rank[a.sev]-rank[b.sev]);
+}
+
+/* ===================== Shell ===================== */
+let route = {view:'overview'}, wsTab='Overview', editing=null;
+const tableState = {sort:'name',dir:1,q:'',status:'',industry:''};
+function renderNav(){
+  $('#navList').innerHTML = NAV.map(n=> n.sep ? '<li class="sep" role="separator"></li>' :
+    `<li><button type="button" data-nav="${n.id}" title="${esc(n.label)}" ${route.view===n.id||(n.id==='businesses'&&route.view==='biz')?'aria-current="page"':''}>${icon(n.icon)}<span class="lbl">${esc(n.label)}</span>${n.phase?`<span class="tag">P${n.phase}</span>`:''}</button></li>`).join('');
+}
+function renderBizSel(){
+  $('#bizSel').innerHTML = `<option value="">All businesses</option>` + db.businesses.map(b=>`<option value="${esc(b.id)}" ${route.view==='biz'&&route.id===b.id?'selected':''}>${esc(bizName(b))}</option>`).join('');
+}
+function renderQuick(){
+  $('#qcPop').innerHTML = `
+    <button role="menuitem" type="button" data-qc="business">${icon('building-2')}New business</button>
+    <button role="menuitem" type="button" aria-disabled="true" data-qc="ph">${icon('megaphone')}New campaign<span class="ph">Placeholder, Phase 2</span></button>
+    <button role="menuitem" type="button" aria-disabled="true" data-qc="ph">${icon('image-plus')}Upload asset<span class="ph">Placeholder, Phase 3</span></button>
+    <button role="menuitem" type="button" aria-disabled="true" data-qc="ph">${icon('pen-tool')}New creative<span class="ph">Placeholder, Phase 3</span></button>`;
+}
+function go(hash){ if(location.hash!=='#'+hash) location.hash=hash; else render(); }
+function readHash(){
+  const h=location.hash.slice(1);
+  if(h.startsWith('biz-')){ const id='biz_'+h.slice(4).split('--')[0]; const tab=h.split('--')[1]; if(getBiz(id)){ route={view:'biz',id}; const t=TABS.find(x=>x.toLowerCase()===tab); if(t) wsTab=t; return; } }
+  route={view: NAV.some(n=>n.id===h) ? h : 'overview'};
+}
+const bizHash = (id,tab) => 'biz-'+id.replace(/^biz_/,'')+(tab&&tab!=='Overview'?'--'+tab.toLowerCase():'');
+
+function render(){
+  readHash(); renderNav(); renderBizSel();
+  const v=$('#view');
+  if(route.view==='overview') v.innerHTML=viewOverview();
+  else if(route.view==='businesses') v.innerHTML=viewBusinesses();
+  else if(route.view==='biz') v.innerHTML=viewWorkspace(getBiz(route.id));
+  else if(route.view==='app-settings') v.innerHTML=viewSettings();
+  else if(route.view==='design-system') v.innerHTML=viewDesign();
+  else v.innerHTML=viewPlaceholder(NAV.find(n=>n.id===route.view));
+  refreshIcons();
+  const name = route.view==='biz' ? bizName(getBiz(route.id)) : (NAV.find(n=>n.id===route.view)||{}).label;
+  document.title = name ? `${name} · Marketing Studio` : 'Marketing Studio';
+}
+
+/* ===================== Views ===================== */
+function viewOverview(){
+  const list=db.businesses, m=metrics(list), att=attention(list);
+  const k = (label,val,sub,txt) => `<div class="kpi"><dt>${label}</dt><dd class="num ${txt?'txt':''}">${val}</dd><small>${sub}</small></div>`;
+  return `
+  <div class="ph-row"><div><h1>Overview</h1><p>All businesses · ${esc(monthLabel())}</p></div>
+    <div style="display:flex;gap:8px"><button class="btn" type="button" data-nav="businesses">${icon('table-2')}Portfolio</button><button class="btn" type="button" data-add>${icon('plus')}Add business</button></div></div>
+  <dl class="kpis" aria-label="Agency summary">
+    ${k('Active businesses',m.count,`${m.active} with an active contract`)}
+    ${k('Monthly recurring revenue',money(m.mrr),m.active?'From active contracts':'No active contracts recorded')}
+    ${k('Campaigns due this month',`${m.due} <span class="muted" style="font-weight:400;font-size:13px">/ ${m.target}</span>`,`${db.settings.campaignsPerMonth} per business default`)}
+    ${k('Awaiting approval',m.awaiting,'Internal and client review')}
+    ${k('Scheduled',m.scheduled,'Approved and queued')}
+    ${k('Publishing failures','Not connected','Integrations arrive in Phase 6',true)}
+    ${k('Overdue tasks',0,'No tasks recorded')}
+    ${k('Website projects',m.webProjects,`${m.webRecorded} of ${m.count} statuses recorded`)}
+    ${k('Renewals, next 60 days',m.renewals.length,m.renewals.length?'See attention queue':'None scheduled')}
+    ${k('Inquiries and conversions','No data','Analytics connects in Phase 7',true)}
+  </dl>
+  <div class="grid2">
+    <section class="sec" aria-labelledby="attH">
+      <div class="sec-h"><h2 id="attH">Needs attention</h2><span class="count">${att.length} item${att.length===1?'':'s'}</span></div>
+      ${att.length?`<ul class="queue">${att.slice(0,8).map(a=>`<li><span class="sev ${a.sev}" aria-hidden="true"></span><div><div class="t">${esc(a.t)}</div><div class="s">${esc(a.s)}<span class="sr">, priority ${a.sev==='med'?'medium':a.sev}</span></div></div><button class="btn sm" type="button" data-open="${esc(a.b.id)}" data-tab="${a.tab}">Open<span class="sr"> ${esc(bizName(a.b))}, ${a.tab}</span></button></li>`).join('')}</ul>${att.length>8?`<div class="tfoot"><span>Showing 8 of ${att.length}</span><span>Highest priority first</span></div>`:''}`:`<div class="empty"><b>Nothing needs attention</b>Every business has its core records in place.</div>`}
+    </section>
+    <section class="sec" aria-labelledby="upH">
+      <div class="sec-h"><h2 id="upH">Upcoming</h2></div>
+      <div class="sec-b">
+        <h3 style="margin-bottom:6px">Contract renewals</h3>
+        ${m.renewals.length?`<div class="mini">${m.renewals.map(b=>`<span>${esc(bizName(b))}</span><span class="num">${esc(fmtDate(b.contract.renewal))}</span>`).join('')}</div>`:`<p class="note" style="margin-bottom:14px">No renewals in the next 60 days. Renewal dates come from each Contract tab.</p>`}
+        <h3 style="margin:14px 0 6px">Next publishing dates</h3>
+        <p class="note">No campaigns scheduled. Scheduling arrives with Campaign Studio in Phase 2.</p>
+      </div>
+    </section>
+  </div>
+  ${portfolio(false)}
+  <div class="grid2e">
+    <section class="sec" aria-labelledby="wpH"><div class="sec-h"><h2 id="wpH">Website development</h2></div>
+      <div class="xs"><table><thead><tr><th scope="col"><span>Business</span></th><th scope="col"><span>Status</span></th><th scope="col"><span>Last update</span></th></tr></thead>
+      <tbody>${list.map(b=>`<tr><td>${esc(bizName(b))}</td><td>${webState(b.web.status)}</td><td class="num">${b.web.lastUpdate?esc(fmtDate(b.web.lastUpdate)):'<span class="muted">Not entered</span>'}</td></tr>`).join('')}</tbody></table></div>
+    </section>
+    <section class="sec" aria-labelledby="icH"><div class="sec-h"><h2 id="icH">Recent inquiries and conversions</h2></div>
+      <div class="empty"><b>No performance data connected</b>Calls, estimate requests and bookings will appear here once analytics sources are connected. Verified, estimated and unattributed results will be shown separately.</div>
+    </section>
+  </div>`;
+}
+function contractState(s){ const c={Active:'ok',Prospect:'info','Proposal sent':'info',Paused:'warn',Ended:'risk'}[s]||''; return `<span class="state ${c}">${esc(s)}</span>`; }
+function webState(s){ const c={Live:'ok',Maintenance:'ok','In development':'info',Planning:'info','Client review':'warn','Not started':''}[s]||''; return `<span class="state ${c}">${esc(s)}</span>`; }
+function portfolioRows(){
+  const q=tableState.q.toLowerCase();
+  let rows=db.businesses.filter(b=>(!q||[bizName(b),b.industry,b.contract.status,b.web.status].join(' ').toLowerCase().includes(q))
+    &&(!tableState.status||b.contract.status===tableState.status)&&(!tableState.industry||b.industry===tableState.industry));
+  const key={name:b=>bizName(b).toLowerCase(),industry:b=>(b.industry||'').toLowerCase(),contract:b=>CONTRACT_STATUS.indexOf(b.contract.status),
+    value:b=>+b.contract.monthly||0,progress:b=>(b.campaigns||[]).length,approvals:b=>0,web:b=>WEB_STATUS.indexOf(b.web.status)}[tableState.sort]||(b=>bizName(b));
+  return rows.sort((a,b)=>{const x=key(a),y=key(b);return (x>y?1:x<y?-1:0)*tableState.dir;});
+}
+function portfolio(full){
+  const rows=portfolioRows(), per=db.settings.campaignsPerMonth||8;
+  const inds=[...new Set(db.businesses.map(b=>b.industry).filter(Boolean))].sort();
+  const th=(id,label,r)=>{const s=tableState.sort===id; return `<th scope="col" class="${r?'r':''}" ${s?`aria-sort="${tableState.dir>0?'ascending':'descending'}"`:''}><button type="button" data-sort="${id}">${label}<span class="arr">${icon(s&&tableState.dir<0?'arrow-down':'arrow-up')}</span></button></th>`;};
+  return `<section class="sec" aria-labelledby="pfH">
+    <div class="sec-h"><h2 id="pfH">Business portfolio</h2><span class="count">${rows.length} of ${db.businesses.length}</span></div>
+    <div class="tbar" role="group" aria-label="Filter portfolio">
+      <label class="sr" for="pfQ">Filter businesses</label><input id="pfQ" class="input" type="search" placeholder="Filter by name, industry, status" value="${esc(tableState.q)}" style="min-width:220px">
+      <label class="sr" for="pfS">Contract status</label><select id="pfS" class="input"><option value="">All contract statuses</option>${CONTRACT_STATUS.map(s=>`<option ${tableState.status===s?'selected':''}>${s}</option>`).join('')}</select>
+      <label class="sr" for="pfI">Industry</label><select id="pfI" class="input"><option value="">All industries</option>${inds.map(s=>`<option ${tableState.industry===s?'selected':''}>${esc(s)}</option>`).join('')}</select>
+      <span class="spacer"></span>
+      <button class="btn sm ghost" type="button" data-density aria-pressed="${db.settings.density==='compact'}">${icon('rows-3')}Compact rows</button>
+    </div>
+    <div class="tscroll" ${full?'style="max-height:calc(100vh - 230px)"':''}><table class="${db.settings.density==='compact'?'compact':''}">
+      <caption class="sr">Business portfolio. Column headers sort the table.</caption>
+      <thead><tr>${th('name','Business')}${th('industry','Industry')}${th('contract','Contract')}${th('value','Monthly value',1)}${th('progress','Campaigns this month')}<th scope="col"><span>Next publish</span></th>${th('approvals','Approvals',1)}${th('web','Website')}<th scope="col"><span>Trend</span></th><th scope="col" class="r"><span>Actions</span></th></tr></thead>
+      <tbody>${rows.length?rows.map(b=>{const done=(b.campaigns||[]).length;return `<tr>
+        <td><div class="bizcell"><span class="mono" aria-hidden="true">${esc(initials(b))}</span><button type="button" data-open="${esc(b.id)}">${esc(bizName(b))}</button>${b.name?'':'<span class="phase">Onboarding</span>'}</div></td>
+        <td>${b.industry?esc(b.industry):'<span class="muted">Not entered</span>'}</td>
+        <td>${contractState(b.contract.status)}</td>
+        <td class="r num">${filled(b.contract.monthly)?money(b.contract.monthly):'<span class="muted">Not set</span>'}</td>
+        <td><div class="prog"><span class="bar" aria-hidden="true"><i style="width:${Math.min(100,done/per*100)}%"></i></span><span class="num">${done} / ${per}</span></div></td>
+        <td class="muted">None scheduled</td>
+        <td class="r num">0</td>
+        <td>${webState(b.web.status)}</td>
+        <td class="muted">No data</td>
+        <td class="r"><button class="btn sm" type="button" data-open="${esc(b.id)}">Open<span class="sr"> ${esc(bizName(b))}</span></button> <button class="btn sm ghost icon" type="button" data-open="${esc(b.id)}" data-tab="Contract" aria-label="Edit contract for ${esc(bizName(b))}">${icon('file-pen')}</button></td></tr>`;}).join(''):`<tr><td colspan="10"><div class="empty"><b>No businesses match</b>Clear the filter or search to see all businesses.</div></td></tr>`}</tbody>
+    </table></div>
+    <div class="tfoot"><span>Campaign, approval and trend columns fill in as later modules record data.</span><span class="num">${rows.length} shown</span></div>
+  </section>`;
+}
+function viewBusinesses(){
+  return `<div class="ph-row"><div><h1>Businesses</h1><p>${db.businesses.length} workspaces</p></div><button class="btn primary" type="button" data-add>${icon('plus')}Add business</button></div>${portfolio(true)}`;
+}
+
+/* ---------- Workspace ---------- */
+function viewWorkspace(b){
+  if(!b) return viewPlaceholder({label:'Not found'});
+  const c=completeness(b);
+  return `
+  <div class="wh"><span class="mono lg" aria-hidden="true">${esc(initials(b))}</span>
+    <div style="flex:1"><h1>${esc(bizName(b))}${b.name?'':' <span class="phase" style="vertical-align:middle">Name pending onboarding</span>'}</h1>
+      <div class="meta"><span>${b.industry?esc(b.industry):'Industry not entered'}</span>${b.website?`<a href="${esc(b.website)}" target="_blank" rel="noopener">${esc(b.website.replace(/^https?:\/\//,'').replace(/\/$/,''))}<span class="sr"> (opens in a new tab)</span></a>`:''}<span>${contractState(b.contract.status)}</span><span>Profile ${c.pct}% complete</span></div></div>
+    <button class="btn" type="button" data-copyctx>${icon('clipboard-copy')}Copy AI brand context</button>
+  </div>
+  <div class="tabs" role="tablist" aria-label="${esc(bizName(b))} workspace">${TABS.map(t=>`<button role="tab" type="button" id="tab-${t}" aria-controls="panel" aria-selected="${t===wsTab}" tabindex="${t===wsTab?0:-1}" data-tabn="${t}">${t}</button>`).join('')}</div>
+  <div id="panel" role="tabpanel" aria-labelledby="tab-${wsTab}" tabindex="0">${tabPanel(b)}</div>`;
+}
+function fieldView(obj,f){
+  const [k,label,type]=f, v=obj[k];
+  let out = (type==='select' && v) ? esc(v) : !filled(v) ? '<span class="none">Not entered</span>' : Array.isArray(v) ? esc(v.join('\n')) :
+    type==='url' ? `<a href="${esc(v)}" target="_blank" rel="noopener">${esc(v)}<span class="sr"> (opens in a new tab)</span></a>` :
+    type==='date' ? esc(fmtDate(v)) : type==='number' ? esc(money(v)) :
+    type==='pkg' ? esc((db.settings.packages.find(p=>p.id===v)||{}).name||v) : esc(v);
+  return `<dt>${esc(label)}</dt><dd>${out}</dd>`;
+}
+function fieldInput(obj,f,gid){
+  const [k,label,type,opts]=f, id=`f-${gid}-${k}`, v=obj[k];
+  let ctl;
+  if(type==='textarea') ctl=`<textarea class="input" id="${id}" name="${k}">${esc(v||'')}</textarea>`;
+  else if(type==='list') ctl=`<textarea class="input" id="${id}" name="${k}" aria-describedby="${id}-h">${esc((v||[]).join('\n'))}</textarea><span class="note" id="${id}-h">One per line</span>`;
+  else if(type==='select') ctl=`<select class="input" id="${id}" name="${k}">${opts.map(o=>`<option ${v===o?'selected':''}>${esc(o)}</option>`).join('')}</select>`;
+  else if(type==='pkg') ctl=`<select class="input" id="${id}" name="${k}"><option value="">None</option>${db.settings.packages.map(p=>`<option value="${esc(p.id)}" ${v===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select>`;
+  else ctl=`<input class="input" id="${id}" name="${k}" type="${type==='number'?'number':type==='date'?'date':type==='url'?'url':'text'}" ${type==='number'?'min="0" step="1"':''} value="${esc(v||'')}">`;
+  const wide = type==='textarea'||type==='list';
+  return `<div class="field ${wide?'full':''}"><label for="${id}">${esc(label)}</label>${ctl}</div>`;
+}
+/* Reusable editable field group (view and edit modes) */
+function group(obj,g,scope){
+  const gid=scope+'-'+g.id, isEd=editing===gid;
+  return `<section class="sec" aria-labelledby="h-${gid}"><div class="sec-h"><h2 id="h-${gid}">${esc(g.title)}</h2><span class="spacer"></span>
+    ${isEd?'':`<button class="btn sm ghost" type="button" data-edit="${gid}" aria-label="Edit ${esc(g.title)}">${icon('pencil')}Edit</button>`}</div>
+    <div class="sec-b">${isEd?`<form class="form" data-form="${gid}" data-scope="${scope}" data-group="${g.id}">${g.fields.map(f=>fieldInput(obj,f,gid)).join('')}
+      <div class="form-actions full"><button class="btn" type="button" data-cancel>Cancel</button><button class="btn primary" type="submit">Save</button></div></form>`
+      :`<dl class="kv">${g.fields.map(f=>fieldView(obj,f)).join('')}</dl>`}</div></section>`;
+}
+function tabPanel(b){
+  const per=db.settings.campaignsPerMonth||8, c=completeness(b);
+  if(wsTab==='Overview') return `<div class="ws"><div class="stackv">${PROFILE_GROUPS.map(g=>group(b,g,'p')).join('')}</div>
+    <div class="stackv">
+      <section class="sec" aria-labelledby="cpH"><div class="sec-h"><h2 id="cpH">Profile completeness</h2><span class="count num">${c.done} of ${c.total}</span></div>
+        <div class="sec-b"><div class="prog" style="margin-bottom:10px"><span class="bar" style="width:100%" role="img" aria-label="${c.pct} percent complete"><i style="width:${c.pct}%"></i></span><span class="num">${c.pct}%</span></div>
+        ${c.missing.length?`<p class="note" style="margin-bottom:4px">Not entered yet</p><ul class="plain">${c.missing.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<p class="note">All profile fields entered.</p>'}</div></section>
+      <section class="sec" aria-labelledby="tmH"><div class="sec-h"><h2 id="tmH">This month</h2></div><div class="sec-b mini">
+        <span>Campaigns</span><span class="num">${(b.campaigns||[]).length} / ${per}</span><span>Awaiting approval</span><span class="num">0</span>
+        <span>Scheduled</span><span class="num">0</span><span>Contract</span><span>${contractState(b.contract.status)}</span>
+        <span>Monthly value</span><span class="num">${filled(b.contract.monthly)?money(b.contract.monthly):'Not set'}</span><span>Website</span><span>${webState(b.web.status)}</span></div></section>
+      <section class="sec" aria-labelledby="bdH"><div class="sec-h"><h2 id="bdH">Brand direction</h2></div><div class="sec-b">
+        ${b.brandDirection?`<p style="font-size:13px">${esc(b.brandDirection)}</p>`:'<p class="note">Not entered. Add it in the Brand tab.</p>'}</div></section>
+    </div></div>`;
+  if(wsTab==='Brand') return `<div class="ws"><div class="stackv">
+      ${group(b,{id:'brand',title:'Brand direction',fields:[['brandDirection','Brand direction','textarea']]},'p')}
+      <section class="sec" aria-labelledby="bkH"><div class="sec-h"><h2 id="bkH">Brand kit</h2><span class="phase">Phase 2</span></div>
+        <div class="planned">${['Primary and secondary logos','Color palette with HEX values','Primary and secondary fonts','Brand voice','Photography style','Approved and prohibited terms','Claims requiring approval','Customer personas','Approved calls to action','Successful and rejected campaign examples','Guideline and reference uploads'].map(x=>`<div>${esc(x)}</div>`).join('')}</div></section></div>
+    <section class="sec" aria-labelledby="ctxH"><div class="sec-h"><h2 id="ctxH">AI brand context</h2><span class="spacer"></span><button class="btn sm" type="button" data-copyctx>${icon('copy')}Copy</button></div>
+      <div class="sec-b"><p class="note" style="margin-bottom:8px">Built from the profile as it stands. Paste into Claude or another model so you never re-explain this business.</p><pre class="doc" tabindex="0" aria-label="AI brand context document">${esc(brandContext(b))}</pre></div></section></div>`;
+  if(wsTab==='Website') return `<div class="ws"><div class="stackv">${group(b.web,WEB_FIELDS,'w')}</div><div class="callout">The client keeps ownership of their domain and business accounts. Record where they live here, never the passwords.</div></div>`;
+  if(wsTab==='Contract') return `<div class="ws"><div class="stackv">${group(b.contract,CONTRACT_FIELDS,'c')}</div>
+    <section class="sec" aria-labelledby="pkH"><div class="sec-h"><h2 id="pkH">Default packages</h2></div><div class="sec-b mini">${db.settings.packages.map(p=>`<span>${esc(p.name)}</span><span class="num">${p.monthly?money(p.monthly)+'/mo':money(p.oneTime)}</span>`).join('')}</div>
+      <div class="sec-b note" style="border-top:1px solid var(--line)">Edit package prices in Settings. Contract values entered here feed MRR and renewals on the Overview.</div></section></div>`;
+  if(wsTab==='Notes') return `<section class="sec" aria-labelledby="ntH"><div class="sec-h"><h2 id="ntH">Internal notes</h2><span class="count" id="ntSaved">${b.notesAt?'Saved '+esc(new Date(b.notesAt).toLocaleString('en-US',{dateStyle:'medium',timeStyle:'short'})):'Not saved yet'}</span></div>
+    <div class="sec-b"><label for="notes" class="sr">Internal notes for ${esc(bizName(b))}</label><textarea id="notes" class="input" style="min-height:320px" placeholder="Agency-only notes. Never shown to the client.">${esc(b.notes||'')}</textarea>
+    <p class="note" style="margin-top:6px">Saves automatically in this browser. Agency-only: these will never appear in the client portal.</p></div></section>`;
+  const ph=TAB_PHASE[wsTab];
+  const desc={Strategy:'Audience, personas, seasonal plan and monthly themes that feed the campaign generator.',Campaigns:`This month's ${per} campaigns, workflow status, approvals and revision history.`,Calendar:'This business on the master calendar, with drag-and-drop rescheduling.',Assets:'Photos, logos, video and documents with licensing, source and genuine vs AI-generated labels.',SEO:'Google Business Profile audit, categories, review tracking and local keywords.',Analytics:'Inquiries, estimate requests, bookings and attributed revenue by campaign. Never estimated as if verified.'}[wsTab];
+  return `<section class="sec"><div class="empty" style="padding:48px 14px"><b>${esc(wsTab)} <span class="phase">Phase ${ph}</span></b>${esc(desc)}<br>Nothing is recorded yet for ${esc(bizName(b))}.</div></section>`;
+}
+function brandContext(b){
+  const L=(label,v)=> filled(v) ? `${label}:\n${Array.isArray(v)?v.map(x=>'- '+x).join('\n'):v}\n` : `${label}: Not provided. Do not invent.\n`;
+  return [`# Brand context: ${bizName(b)}`,`Use only the facts below. Where a field says "Not provided", ask instead of guessing. Never invent testimonials, results, credentials, service areas or photographs.\n`,
+    L('Industry',b.industry),L('Website',b.website),L('Brand direction',b.brandDirection),L('Marketing objectives',b.objectives),L('Services and products',b.services),
+    L('Service areas',b.serviceAreas),L('Target audience',b.audience),L('Customer demographics',b.demographics),L('Unique selling propositions',b.usp),
+    L('Competitors',b.competitors),L('Seasonal opportunities',b.seasonal),L('Booking or estimate link',b.bookingLink),L('Pricing',b.pricing)].join('\n');
+}
+
+/* ---------- Placeholder module, settings, design system ---------- */
+function viewPlaceholder(n){
+  const items=PLANNED[n.id]||[];
+  return `<div class="ph-row"><div><h1>${esc(n.label)}</h1><p>Module planned for Phase ${n.phase||'later'}. This page is a placeholder and has no working controls.</p></div><span class="phase">Placeholder</span></div>
+  <section class="sec" aria-labelledby="plH"><div class="sec-h"><h2 id="plH">Planned capabilities</h2></div><ul class="queue">${items.map(x=>`<li><span class="sev" aria-hidden="true"></span><div class="t">${esc(x)}</div><span></span></li>`).join('')}</ul></section>`;
+}
+function viewSettings(){
+  return `<div class="ph-row"><div><h1>Settings</h1><p>Prototype storage, defaults and packages</p></div></div>
+  <div class="grid2e" style="margin-top:0">
+    <section class="sec" aria-labelledby="dfH"><div class="sec-h"><h2 id="dfH">Production defaults</h2></div><div class="sec-b form">
+      <div class="field"><label for="cpm">Campaigns per business per month</label><input id="cpm" class="input num" type="number" min="1" max="40" value="${esc(db.settings.campaignsPerMonth)}"></div>
+      <div class="field"><label for="thSel">Theme</label><select id="thSel" class="input"><option value="system">Match system</option><option value="light">Light</option><option value="dark">Dark</option></select></div>
+    </div></section>
+    <section class="sec" aria-labelledby="pkgH"><div class="sec-h"><h2 id="pkgH">Service packages</h2></div>
+      <div class="xs"><table><thead><tr><th scope="col"><span>Package</span></th><th scope="col" class="r"><span>One-time</span></th><th scope="col" class="r"><span>Monthly</span></th></tr></thead>
+      <tbody>${db.settings.packages.map((p,i)=>`<tr><td>${esc(p.name)}</td><td class="r"><label class="sr" for="po${i}">${esc(p.name)} one-time fee</label><input id="po${i}" data-pkg="${i}" data-k="oneTime" class="input num" style="width:100px;text-align:right" type="number" min="0" value="${esc(p.oneTime)}"></td><td class="r"><label class="sr" for="pm${i}">${esc(p.name)} monthly fee</label><input id="pm${i}" data-pkg="${i}" data-k="monthly" class="input num" style="width:100px;text-align:right" type="number" min="0" value="${esc(p.monthly)}"></td></tr>`).join('')}</tbody></table></div>
+    </section>
+  </div>
+  <section class="sec" style="margin-top:16px" aria-labelledby="dataH"><div class="sec-h"><h2 id="dataH">Data</h2></div><div class="sec-b">
+    <p class="note" style="margin-bottom:10px">Prototype data lives in this browser only. Export regularly. Import never overwrites a field that already has a value; it only fills empty fields and adds new businesses.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+      <button class="btn" type="button" id="exportBtn">${icon('copy')}Copy JSON export</button>
+      <button class="btn" type="button" id="importFileBtn">${icon('upload')}Import JSON file</button><input id="importFile" type="file" accept="application/json,.json" hidden aria-label="JSON file to import">
+      <button class="btn" type="button" id="importPasteBtn">${icon('clipboard-paste')}Import pasted JSON</button>
+      <button class="btn ghost" type="button" id="resetBtn">${icon('rotate-ccw')}Reset prototype data</button>
+    </div>
+    <div class="field" style="margin-bottom:4px"><label for="jsonBox">JSON</label></div>
+    <textarea id="jsonBox" class="input" style="min-height:160px;font:12px/1.5 ui-monospace,Menlo,monospace" placeholder="Paste exported JSON here to import"></textarea>
+    <div id="importResult" class="note" aria-live="polite" style="margin-top:6px"></div>
+  </div></section>`;
+}
+function viewDesign(){
+  const cs=getComputedStyle(document.documentElement);
+  const toks=[['--bg','Page background'],['--panel','Panel'],['--sunken','Ivory, sidebar, table head'],['--hover','Hover'],['--line','Border'],['--line-2','Strong border'],['--field','Form field outline'],['--ink','Charcoal text'],['--ink-2','Secondary text'],['--ink-3','Muted text'],['--accent','Slate accent'],['--ok','Status: good'],['--warn','Status: attention'],['--risk','Status: risk'],['--info','Status: in progress']];
+  return `<div class="ph-row"><div><h1>Design system</h1><p>Tokens and components for review. Values shown are for the current theme.</p></div></div>
+  <div class="grid2e" style="margin-top:0">
+  <section class="sec" aria-labelledby="dsC"><div class="sec-h"><h2 id="dsC">Color</h2></div><div class="sec-b swatches">${toks.map(([t,l])=>`<div class="sw"><i style="background:var(${t})"></i><div><b style="font-weight:500">${esc(l)}</b><br><span class="muted num">${esc(t)} ${esc(cs.getPropertyValue(t).trim())}</span></div></div>`).join('')}</div></section>
+  <section class="sec" aria-labelledby="dsT"><div class="sec-h"><h2 id="dsT">Type</h2></div><div class="sec-b typescale">
+    <p style="font-size:20px;font-weight:600">Page title, 20 / 600</p><p style="font-size:14px;font-weight:600">Section title, 14 / 600</p><p style="font-size:14px">Body, 14 / 400</p><p style="font-size:13px">Table and form text, 13 / 400</p><p style="font-size:12px;color:var(--ink-3)">Labels and notes, 12 / 400</p>
+    <p class="note" style="border:0">Inter, falling back to Helvetica Neue. Tabular numbers in all data. Radii 4px and 6px. Shadows only on menus and dialogs. Icons: Lucide, 16px, 1.75 stroke.</p></div></section>
+  </div>
+  <section class="sec" style="margin-top:16px" aria-labelledby="dsK"><div class="sec-h"><h2 id="dsK">Components</h2></div><div class="sec-b" style="display:flex;flex-wrap:wrap;gap:16px;align-items:center">
+    <button class="btn primary" type="button">Primary</button><button class="btn" type="button">Secondary</button><button class="btn ghost" type="button">Ghost</button><button class="btn sm" type="button">Small</button><button class="btn icon" type="button" aria-label="Icon button example">${icon('ellipsis')}</button>
+    <span class="state ok">Active</span><span class="state info">In development</span><span class="state warn">Client review</span><span class="state risk">Ended</span><span class="state">Not recorded</span>
+    <span class="phase">Phase 2</span><div class="prog"><span class="bar" aria-hidden="true"><i style="width:40%"></i></span><span class="num">3 / 8</span></div>
+    <div class="field" style="width:200px"><label for="dsIn">Text field</label><input id="dsIn" class="input" placeholder="Placeholder"></div>
+  </div><div class="sec-b note" style="border-top:1px solid var(--line)">Component examples on this page are for reference only.</div></section>`;
+}
+
+/* ===================== Events ===================== */
+document.addEventListener('click', async e=>{
+  const t=e.target.closest('button,[data-nav]');
+  if(!e.target.closest('#gResults,#gSearch')) closePop('#gResults','#gSearch');
+  if(!e.target.closest('#notifPop,#notifBtn')) closePop('#notifPop','#notifBtn');
+  if(!e.target.closest('#qcPop,#qcBtn')) closePop('#qcPop','#qcBtn');
+  if(!t) return;
+  if(t.dataset.nav){ wsTab='Overview'; editing=null; go(t.dataset.nav); closeDrawer(); $('#content').focus(); return; }
+  if(t.dataset.open){ wsTab=t.dataset.tab||'Overview'; editing=null; go(bizHash(t.dataset.open,wsTab)); $('#content').scrollTop=0; $('#content').focus(); return; }
+  if(t.dataset.tabn){ wsTab=t.dataset.tabn; editing=null; history.replaceState(null,'','#'+bizHash(route.id,wsTab)); render(); $('#tab-'+wsTab).focus(); return; }
+  if(t.dataset.sort){ const s=t.dataset.sort; tableState.dir = tableState.sort===s ? -tableState.dir : 1; tableState.sort=s; render(); $(`[data-sort="${s}"]`).focus(); announce(`Sorted by ${t.textContent.trim()}, ${tableState.dir>0?'ascending':'descending'}`); return; }
+  if(t.hasAttribute('data-density')){ db.settings.density = db.settings.density==='compact'?'comfortable':'compact'; save(); render(); $('[data-density]').focus(); return; }
+  if(t.dataset.edit){ editing=t.dataset.edit; render(); const f=$(`[data-form="${editing}"] .input`); f&&f.focus(); return; }
+  if(t.hasAttribute('data-cancel')){ const g=editing; editing=null; render(); const b=$(`[data-edit="${g}"]`); b&&b.focus(); return; }
+  if(t.hasAttribute('data-add')||t.dataset.qc==='business'){ closePop('#qcPop','#qcBtn'); $('#addForm').reset(); $('#addDlg').showModal(); return; }
+  if(t.dataset.qc==='ph'){ toast('Placeholder. This arrives in a later phase.'); return; }
+  if(t.hasAttribute('data-copyctx')){ const b=getBiz(route.id); try{ await navigator.clipboard.writeText(brandContext(b)); toast('Brand context copied'); }catch(err){ wsTab='Brand'; render(); toast('Copy was blocked. Select the text in the Brand tab instead.'); } return; }
+  if(t.hasAttribute('data-close')){ t.closest('dialog').close(); return; }
+});
+document.addEventListener('submit', e=>{
+  const f=e.target;
+  if(f.id==='addForm'){ e.preventDefault(); const name=$('#nbName').value.trim(); if(!name) return;
+    let id='biz_'+name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40); while(getBiz(id)) id+='-2';
+    db.businesses.push({id,name,industry:$('#nbInd').value.trim(),website:$('#nbWeb').value.trim(),objectives:[],brandDirection:'',web:{status:'Not recorded'},contract:{status:'Not recorded'},campaigns:[],notes:'',notesAt:''});
+    save(); $('#addDlg').close(); toast(`${name} added`); wsTab='Overview'; go(bizHash(id)); return; }
+  if(f.dataset.form){ e.preventDefault(); const b=getBiz(route.id); const scope=f.dataset.scope, target = scope==='w'?b.web: scope==='c'?b.contract: b;
+    const defs = scope==='w'?WEB_FIELDS.fields: scope==='c'?CONTRACT_FIELDS.fields: [...PROFILE_GROUPS.flatMap(g=>g.fields),['brandDirection','','textarea']];
+    const fd=new FormData(f);
+    for(const [k,v] of fd.entries()){ const def=defs.find(d=>d[0]===k); if(!def) continue;
+      target[k] = def[2]==='list' ? v.split('\n').map(s=>s.trim()).filter(Boolean) : def[2]==='number' ? (v===''?'':Math.max(0,+v)) : v.trim(); }
+    if(scope==='c' && target.package && !filled(target.monthly)){ const p=db.settings.packages.find(p=>p.id===target.package); if(p&&p.monthly) target.monthly=p.monthly; }
+    save(); const g=editing; editing=null; render(); toast('Saved'); const btn=$(`[data-edit="${g}"]`); btn&&btn.focus(); }
+});
+let noteT;
+document.addEventListener('input', e=>{
+  const t=e.target;
+  if(t.id==='notes'){ clearTimeout(noteT); noteT=setTimeout(()=>{ const b=getBiz(route.id); b.notes=t.value; b.notesAt=new Date().toISOString(); save(); $('#ntSaved').textContent='Saved '+new Date().toLocaleTimeString('en-US',{timeStyle:'short'}); },500); }
+  if(t.id==='pfQ'){ tableState.q=t.value; const pos=t.selectionStart; render(); const n=$('#pfQ'); n.focus(); n.setSelectionRange(pos,pos); }
+  if(t.id==='gSearch') showResults(t.value);
+});
+document.addEventListener('change', e=>{
+  const t=e.target;
+  if(t.id==='bizSel'){ wsTab='Overview'; editing=null; go(t.value?bizHash(t.value):'overview'); }
+  if(t.id==='pfS'){ tableState.status=t.value; render(); $('#pfS').focus(); }
+  if(t.id==='pfI'){ tableState.industry=t.value; render(); $('#pfI').focus(); }
+  if(t.id==='cpm'){ db.settings.campaignsPerMonth=Math.max(1,Math.min(40,+t.value||8)); save(); toast('Default updated'); }
+  if(t.id==='thSel'){ setTheme(t.value); }
+  if(t.dataset.pkg!==undefined){ db.settings.packages[+t.dataset.pkg][t.dataset.k]=Math.max(0,+t.value||0); save(); toast('Package updated'); }
+  if(t.id==='importFile' && t.files[0]){ t.files[0].text().then(txt=>doImport(txt)); t.value=''; }
+});
+document.addEventListener('click', async e=>{
+  if(e.target.closest('#exportBtn')){ const s=JSON.stringify(db,null,2); $('#jsonBox').value=s; try{ await navigator.clipboard.writeText(s); toast('Export copied'); }catch(err){ toast('Copy blocked. The JSON is in the box below.'); } }
+  if(e.target.closest('#importPasteBtn')) doImport($('#jsonBox').value);
+  if(e.target.closest('#importFileBtn')) $('#importFile').click();
+  if(e.target.closest('#resetBtn')){ if(await confirmBox('Reset all prototype data in this browser to the original three businesses? Export first if you want a copy.','Reset data')){ db=seed(); save(); render(); toast('Prototype data reset'); } }
+});
+/* Non-destructive import: fills empty fields, adds new businesses, reports conflicts */
+function doImport(txt){
+  const out=$('#importResult'); let data;
+  try{ data=JSON.parse(txt); }catch(e){ out.textContent='Import failed: the text is not valid JSON.'; return; }
+  if(!data || !Array.isArray(data.businesses)){ out.textContent='Import failed: expected an object with a "businesses" array.'; return; }
+  let added=0, filledN=0, kept=0;
+  const merge=(dst,src)=>{ for(const k of Object.keys(src)){ if(k==='id') continue; const sv=src[k], dv=dst[k];
+    if(sv && typeof sv==='object' && !Array.isArray(sv)){ dst[k]=dst[k]&&typeof dst[k]==='object'?dst[k]:{}; merge(dst[k],sv); }
+    else if(!filled(dv) && filled(sv)){ dst[k]=sv; filledN++; } else if(filled(dv)&&filled(sv)&&JSON.stringify(dv)!==JSON.stringify(sv)) kept++; } };
+  for(const src of data.businesses){ if(!src||typeof src.id!=='string') continue; const dst=getBiz(src.id);
+    if(dst) merge(dst,src); else { db.businesses.push(Object.assign({objectives:[],brandDirection:'',web:{status:'Not recorded'},contract:{status:'Not recorded'},campaigns:[],notes:''},src)); added++; } }
+  save(); render(); $('#importResult').textContent=`Import complete. ${added} business${added===1?'':'es'} added, ${filledN} empty field${filledN===1?'':'s'} filled, ${kept} existing value${kept===1?'':'s'} kept unchanged.`;
+}
+
+/* Global search */
+let gIdx=-1;
+function showResults(q){
+  const box=$('#gResults'), inp=$('#gSearch'); q=q.trim().toLowerCase(); gIdx=-1;
+  if(!q){ closePop('#gResults','#gSearch'); return; }
+  const biz=db.businesses.filter(b=>[bizName(b),b.industry,(b.services||[]).join(' ')].join(' ').toLowerCase().includes(q)).map(b=>({h:bizHash(b.id),l:bizName(b),i:'building-2',s:'Business'}));
+  const pages=NAV.filter(n=>!n.sep&&n.label.toLowerCase().includes(q)).map(n=>({h:n.id,l:n.label,i:n.icon,s:'Page'}));
+  const res=[...biz,...pages].slice(0,8);
+  box.innerHTML = res.length ? res.map((r,i)=>`<button type="button" role="option" id="gr${i}" aria-selected="false" data-h="${esc(r.h)}">${icon(r.i)}${esc(r.l)}<span class="ph">${r.s}</span></button>`).join('') : '<div class="empty">No matches</div>';
+  box.hidden=false; inp.setAttribute('aria-expanded','true'); refreshIcons();
+  box.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{ wsTab='Overview'; go(b.dataset.h); inp.value=''; closePop('#gResults','#gSearch'); $('#content').focus(); });
+}
+$('#gSearch').addEventListener('keydown', e=>{
+  const opts=[...document.querySelectorAll('#gResults [data-h]')]; if(!opts.length) { if(e.key==='Escape') e.target.value=''; return; }
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){ e.preventDefault(); gIdx=(gIdx+(e.key==='ArrowDown'?1:-1)+opts.length)%opts.length; opts.forEach((o,i)=>o.setAttribute('aria-selected',i===gIdx)); e.target.setAttribute('aria-activedescendant','gr'+gIdx); opts[gIdx].style.background='var(--hover)'; opts.forEach((o,i)=>{ if(i!==gIdx) o.style.background=''; }); }
+  if(e.key==='Enter'){ e.preventDefault(); (opts[gIdx]||opts[0]).click(); }
+  if(e.key==='Escape'){ closePop('#gResults','#gSearch'); }
+});
+
+/* Popovers */
+function closePop(p,b){ const pop=$(p), btn=$(b); if(pop && !pop.hidden){ pop.hidden=true; btn.setAttribute('aria-expanded','false'); } }
+function togglePop(p,b){ const pop=$(p), btn=$(b), open=pop.hidden; pop.hidden=!open; btn.setAttribute('aria-expanded',String(open)); if(open){ const f=pop.querySelector('button'); f&&f.focus(); } }
+$('#notifBtn').addEventListener('click',()=>togglePop('#notifPop','#notifBtn'));
+$('#qcBtn').addEventListener('click',()=>togglePop('#qcPop','#qcBtn'));
+$('#qcPop').addEventListener('keydown',e=>{ const items=[...e.currentTarget.querySelectorAll('button')], i=items.indexOf(document.activeElement);
+  if(e.key==='ArrowDown'){ e.preventDefault(); items[(i+1)%items.length].focus(); } if(e.key==='ArrowUp'){ e.preventDefault(); items[(i-1+items.length)%items.length].focus(); } });
+
+/* Keyboard: tabs arrows, Escape, slash to search */
+document.addEventListener('keydown', e=>{
+  if(e.target.getAttribute && e.target.getAttribute('role')==='tab' && ['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){
+    e.preventDefault(); let i=TABS.indexOf(wsTab); i = e.key==='Home'?0: e.key==='End'?TABS.length-1: (i+(e.key==='ArrowRight'?1:-1)+TABS.length)%TABS.length;
+    wsTab=TABS[i]; editing=null; history.replaceState(null,'','#'+bizHash(route.id,wsTab)); render(); $('#tab-'+wsTab).focus(); }
+  if(e.key==='Escape'){ [['#notifPop','#notifBtn'],['#qcPop','#qcBtn']].forEach(([p,b])=>{ if(!$(p).hidden){ closePop(p,b); $(b).focus(); } }); closeDrawer(); }
+  if(e.key==='/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){ e.preventDefault(); $('#gSearch').focus(); }
+});
+
+/* Sidebar collapse and mobile drawer */
+const app=$('#app');
+try{ if(localStorage.getItem(KEY+'.collapsed')==='1') app.classList.add('collapsed'); }catch(e){}
+function syncCollapse(){ const c=app.classList.contains('collapsed'); const b=$('#collapseBtn'); b.setAttribute('aria-expanded',String(!c)); b.querySelector('.lbl').textContent=c?'Expand sidebar':'Collapse sidebar'; b.setAttribute('title',c?'Expand sidebar':'Collapse sidebar'); b.querySelector('svg,i')?.setAttribute('data-lucide',c?'panel-left-open':'panel-left-close'); }
+$('#collapseBtn').addEventListener('click',()=>{ app.classList.toggle('collapsed'); try{ localStorage.setItem(KEY+'.collapsed',app.classList.contains('collapsed')?'1':'0'); }catch(e){} const b=$('#collapseBtn'); b.innerHTML=`<i data-lucide="${app.classList.contains('collapsed')?'panel-left-open':'panel-left-close'}"></i><span class="lbl"></span>`; syncCollapse(); refreshIcons(); });
+$('#menuBtn').addEventListener('click',()=>{ const o=app.classList.toggle('open'); $('#menuBtn').setAttribute('aria-expanded',String(o)); if(o) $('#navList button').focus(); });
+function closeDrawer(){ if(app.classList.contains('open')){ app.classList.remove('open'); $('#menuBtn').setAttribute('aria-expanded','false'); } }
+
+/* Theme: light, dark, or system */
+function themePref(){ try{ return localStorage.getItem(KEY+'.theme')||'system'; }catch(e){ return 'system'; } }
+function applyTheme(){ const p=themePref(); const dark = p==='dark' || (p==='system' && matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.dataset.theme = dark?'dark':'light';
+  const b=$('#themeBtn'); b.setAttribute('aria-label',dark?'Switch to light theme':'Switch to dark theme'); b.innerHTML=`<i data-lucide="${dark?'sun':'moon'}"></i>`; refreshIcons();
+  const s=$('#thSel'); if(s) s.value=p; if(route.view==='design-system') render(); }
+function setTheme(p){ try{ localStorage.setItem(KEY+'.theme',p); }catch(e){} applyTheme(); }
+$('#themeBtn').addEventListener('click',()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark'));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme);
+
+window.addEventListener('hashchange',()=>{ render(); });
+renderQuick(); syncCollapse(); render(); applyTheme();
+const ts=$('#thSel'); if(ts) ts.value=themePref();
+}
+</script>
+<script>
+/* Iframe height sender (Kajabi / LMS embeds) */
+(function(){
+  if (window.parent === window) return;
+  var id = 'marketing-studio';
+  function send(){ window.parent.postMessage({ id: id, height: document.documentElement.scrollHeight }, '*'); }
+  window.addEventListener('load', send);
+  window.addEventListener('resize', send);
+  if (window.ResizeObserver) new ResizeObserver(send).observe(document.body);
+})();
+</script>
+</body>
+</html>
