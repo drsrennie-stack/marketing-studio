@@ -1,6 +1,6 @@
 {
   "feedVersion": 1,
-  "updatedAt": "2026-12-15T10:03:00-08:00",
+  "updatedAt": "2026-12-15T19:00:00Z",
   "dataThrough": "2026-12-14",
   "businesses": [
     {
@@ -150,10 +150,10 @@
         },
         {
           "id": "camp_organic_dec",
-          "name": "Organic Facebook posts and reels (Dec)",
+          "name": "Organic Facebook and Instagram posts (Dec)",
           "status": "Live",
           "thisMonth": true,
-          "channel": "Facebook Page, Meta Business Suite planner",
+          "channel": "Facebook Page + Instagram @launchstudiobymedmasters, Meta Business Suite planner",
           "start": "2026-12-13",
           "end": "2026-12-24",
           "goal": "Build the Page and warm up local audiences before January",
@@ -169,20 +169,30 @@
             "Dec 21: Refinery case study post",
             "Dec 22: Everyone starts somewhere reel",
             "Dec 23: G4",
-            "Dec 24 8:30 AM: G5"
+            "Dec 24 8:30 AM: G5",
+            "Instagram copies scheduled Dec 16, 17, 19, 21, 23 (11:30 AM) and Dec 24 (8:30 AM)",
+            "Instagram Dec 15: 6 starter posts live (2 reels, gift post, 3 sample mockups)"
           ],
           "nextStep": "Share each post to your personal profile the day it goes up."
         },
         {
           "id": "camp_jan_relaunch",
           "name": "January relaunch posts",
-          "status": "Idea",
+          "status": "Scheduled",
           "thisMonth": false,
-          "channel": "Facebook Page",
+          "channel": "Facebook Page + Instagram",
           "start": "2027-01-05",
           "end": "2027-01-21",
           "goal": "Restart after the holiday pause with posts 6 to 12 (Tue/Thu/Sat)",
-          "nextStep": "Not scheduled yet."
+          "nextStep": "Update Post 9 if founding spots fill before Jan 12.",
+          "items": [
+            "Jan 5: Post 6 Myth vs fact",
+            "Jan 7: Post 7 Founding partners",
+            "Jan 9: Post 8 Price calculator",
+            "Jan 12: Post 9 Spots still open (Calendly)",
+            "Posts 10 to 12 (Jan 14, 16, 19): schedule once inside Meta's 29-day window (after Dec 16 to Dec 21)"
+          ],
+          "itemsLabel": "Scheduled 11:30 AM PT"
         }
       ],
       "gaps": [
@@ -196,7 +206,7 @@
         },
         {
           "level": "medium",
-          "text": "Instagram is not connected to the Page. Connecting it lets the same ads also run on Instagram, which usually lowers cost per visit."
+          "text": "Instagram bio has no website link yet. Add medmasterscollaborative.com/gift in the Instagram phone app (Edit profile > Links). Several scheduled Instagram posts say 'link in bio'."
         },
         {
           "level": "medium",
