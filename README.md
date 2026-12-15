@@ -45,3 +45,7 @@ Preloaded businesses contain only facts from the project brief: names, industrie
 ## Storage
 
 Phase 1 stores data in the browser (localStorage) under the key marketingStudio.v1. It is per browser and per device. Use Settings, Copy JSON export to back up. Supabase replaces this in Phase 4.
+
+## Daily data feed
+
+`data/launch-studio.json` is loaded automatically when the board is opened from GitHub Pages. It carries Launch Studio's campaigns, latest numbers, gaps to close and moves to improve reach, and is refreshed by a daily update run. Feed-owned fields (campaigns, metrics, gaps, moves) are replaced on each load; every other field only fills blanks, so your own edits stay. Notes are never touched. No client, prospect or buyer personal data goes in the feed.

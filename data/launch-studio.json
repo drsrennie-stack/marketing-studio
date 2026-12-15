@@ -1,0 +1,94 @@
+{
+  "feedVersion": 1,
+  "updatedAt": "2026-12-15T10:05:00-08:00",
+  "dataThrough": "2026-12-14",
+  "businesses": [
+    {
+      "id": "biz_launchstudio",
+      "name": "Launch Studio by MedMasters",
+      "industry": "Websites, booking and monthly marketing for small businesses",
+      "email": "launchstudio@medmasterscollaborative.com",
+      "website": "https://www.medmasterscollaborative.com/launch-studio-medmasters-collaborative",
+      "social": ["Facebook Page: Launch Studio by MedMasters"],
+      "serviceAreas": ["Vacaville / Fairfield, CA (+25 mi)", "Napa, Davis, Woodland, CA", "Stevens Point / Wausau, WI (+25 mi)"],
+      "audience": "Brick-and-mortar small businesses and clinics that need a website, booking and steady local marketing",
+      "services": ["Websites and landing pages", "Booking setup", "Monthly marketing campaigns and ads", "Custom tools and apps that solve a business problem", "Custom online courses"],
+      "pricing": "Gift certificate $499. Monthly plans quoted after scope. Clinics and med spas: fixed monthly fee only.",
+      "usp": ["Big business capabilities, small business pricing", "Your budget determines the scope of our work, never the quality", "Better Together partnership"],
+      "objectives": ["Book free consults", "Sell gift certificates ($499)", "Collect free mockup requests (5 per week)", "Turn mockup requests into paid builds", "Grow the Facebook Page"],
+      "seasonal": ["Holiday gift push through Dec 24", "Holiday pause Dec 25 to Jan 4", "January relaunch posts Jan 5 to 21"],
+      "brandDirection": "High-end, editorial, minimal. Charcoal, cream, champagne gold, oxblood. Plain, warm voice. Never pink, never teal.",
+      "web": {"status": "Live", "repo": "drsrennie-stack/medmasters-launch-studie", "domain": "medmasterscollaborative.com/gift (Kajabi page that frames the GitHub page)", "forms": "Kajabi: Free Mockup Request, Get Started Request, Consult Request, Founding Partner Application, Referral", "booking": "Calendly free consult", "analytics": "Meta Pixel 1724766839100244 (PageView, InitiateCheckout, Schedule, Lead)"},
+      "contract": {"status": "Active"},
+      "metrics": {
+        "asOf": "2026-12-14",
+        "adSpend": 10.75, "impressions": 778, "reach": 743, "landingPageViews": 14,
+        "fbMessagesWaiting": 0, "fbCommentsWaiting": 0,
+        "notes": "Split test starts delivering Dec 15. Form submissions are not counted yet (Kajabi does not show counts on the forms list)."
+      },
+      "campaigns": [
+        {
+          "id": "camp_gift_dec26", "name": "Gift Certificate Dec 2026 (paid ads)", "status": "Live", "thisMonth": true,
+          "channel": "Facebook ads, Traffic objective", "start": "2026-12-13", "end": "2026-12-24",
+          "budget": "$6/day, about $72 total", "goal": "Landing page views on medmasterscollaborative.com/gift, then $499 gift checkout",
+          "audience": "Vacaville, Fairfield, Napa, Davis, Woodland, Stevens Point, Wausau (+25 mi)",
+          "tracking": "utm_campaign=gift. Pixel: PageView, InitiateCheckout, Schedule.",
+          "results": {"asOf": "2026-12-14", "spend": 10.75, "impressions": 778, "reach": 743, "landingPageViews": 14, "costPerLPV": 0.77},
+          "itemsLabel": "By ad (through Dec 14)",
+          "items": ["Gift - reel: 9 landing page views, $0.73 each, $6.60 spent, 508 impressions", "Gift - image: 5 landing page views, $0.83 each, $4.15 spent, 270 impressions"],
+          "nextStep": "Reel is cheaper per visit. If it stays ahead by Dec 18, move the image ad's share to the reel.",
+          "links": [{"label": "Gift page", "url": "https://www.medmasterscollaborative.com/gift"}]
+        },
+        {
+          "id": "camp_mockup_split", "name": "Free Mockup Split Test (paid ads)", "status": "Scheduled", "thisMonth": true,
+          "channel": "Facebook ads, Traffic objective", "start": "2026-12-15", "end": "2026-12-22",
+          "budget": "$35 per region, $70 total", "goal": "Find the best region and reel for free mockup requests",
+          "audience": "NorCal (Vacaville/Fairfield +25 mi) vs Central WI (Stevens Point/Wausau +25 mi)",
+          "tracking": "utm_campaign=mockup, utm_content=grooming|bakery|landscaping, utm_term=norcal|wisconsin. Pixel Lead on form submit.",
+          "results": {"asOf": "2026-12-15", "spend": 0, "impressions": 0, "landingPageViews": 0},
+          "itemsLabel": "Ads",
+          "items": ["NorCal: Grooming, Bakery, Landscaping reels (silent)", "Central WI: Grooming, Bakery, Landscaping reels (silent)", "All 6 in Meta review (Preparing) as of Dec 15, 9:55 AM"],
+          "nextStep": "Confirm all 6 ads are Active by 3 PM Dec 15. Pick the winner Dec 23 and add calm music to it.",
+          "links": [{"label": "Mockup form", "url": "https://www.medmasterscollaborative.com/gift?to=mockup"}]
+        },
+        {
+          "id": "camp_mockup_emails", "name": "Free mockup follow-up emails", "status": "Live", "thisMonth": true,
+          "channel": "Kajabi email", "start": "2026-12-15",
+          "goal": "Turn mockup requests into consults or purchases",
+          "tracking": "Tag mockup-delivered starts the sequence. Tag mockup-converted stops it.",
+          "itemsLabel": "Sequence",
+          "items": ["Email 0: sent on form submit (automation)", "Day 2, 4, 7, 12 follow-ups (sequence 'Launch Studio free mockup follow-up')", "You add mockup-delivered after you email the mockup image (within 3 business days)"],
+          "nextStep": "Watch for new requests daily. Each one needs a mockup within 3 business days."
+        },
+        {
+          "id": "camp_organic_dec", "name": "Organic Facebook posts and reels (Dec)", "status": "Live", "thisMonth": true,
+          "channel": "Facebook Page, Meta Business Suite planner", "start": "2026-12-13", "end": "2026-12-24",
+          "goal": "Build the Page and warm up local audiences before January",
+          "itemsLabel": "Schedule (11:30 AM PT)",
+          "items": ["Dec 13: intro post and gift reel (posted)", "Dec 14: G1 gift announcement", "Dec 15: How it works post", "Dec 16: G2 what's included", "Dec 17: Who it's for", "Dec 18: How it works reel", "Dec 19: G3", "Dec 21: Refinery case study post", "Dec 22: Everyone starts somewhere reel", "Dec 23: G4", "Dec 24 8:30 AM: G5"],
+          "nextStep": "Share each post to your personal profile the day it goes up."
+        },
+        {
+          "id": "camp_jan_relaunch", "name": "January relaunch posts", "status": "Idea", "thisMonth": false,
+          "channel": "Facebook Page", "start": "2027-01-05", "end": "2027-01-21",
+          "goal": "Restart after the holiday pause with posts 6 to 12 (Tue/Thu/Sat)",
+          "nextStep": "Not scheduled yet."
+        }
+      ],
+      "gaps": [
+        {"level": "high", "text": "Kajabi sent a 'payment due, account suspended' email on Dec 9. Your pages still load, so it may be resolved. Check Kajabi Settings > Billing so the gift page and forms don't go down mid-campaign."},
+        {"level": "high", "text": "The Launch Studio Gmail inbox (medmasterslaunchstudio@gmail.com) is not connected here, so I can't see unanswered emails there. Check it daily, or connect it so the daily update can flag replies you owe."},
+        {"level": "medium", "text": "Meta shows a banner asking for contact info on the ad account. Add it (Ads Manager top banner) so you get alerts if an ad is rejected or spending stops."},
+        {"level": "medium", "text": "Instagram is not connected to the Page. Connecting it lets the same ads also run on Instagram, which usually lowers cost per visit."},
+        {"level": "medium", "text": "No Purchase event yet on the Kajabi checkout thank-you page, so ads can't see gift sales. Add it so Meta can optimize for buyers."},
+        {"level": "low", "text": "Facebook Messenger and comments: nothing waiting (checked Dec 15, 9:55 AM)."}
+      ],
+      "moves": [
+        "Gift reel is beating the image ad ($0.73 vs $0.83 per visit). Keep both until Dec 18, then shift to the reel.",
+        "Share the gift reel and mockup offer into 2 or 3 local community groups (Vacaville, Fairfield, Stevens Point). Organic shares cost nothing and build reach.",
+        "Reply to every comment within a few hours. Meta shows posts with active comments to more people.",
+        "Post one Facebook story a day from the reels you already have. Stories reach people who follow the Page but skip the feed."
+      ]
+    }
+  ]
+}

@@ -339,7 +339,7 @@ const PLANNED = {
   'automation':['Supported AI providers through server-side functions only','Authorized publishing integrations with retry handling','Bulk monthly production across selected businesses','Human review before anything is published']
 };
 const TABS = ['Overview','Brand','Strategy','Campaigns','Calendar','Assets','Website','SEO','Analytics','Contract','Notes'];
-const TAB_PHASE = {Strategy:2,Campaigns:2,Calendar:2,Assets:3,SEO:2,Analytics:7};
+const TAB_PHASE = {Strategy:2,Calendar:2,Assets:3,SEO:2,Analytics:7};
 const CONTRACT_STATUS = ['Not recorded','Prospect','Proposal sent','Active','Paused','Ended'];
 const WEB_STATUS = ['Not recorded','Not started','Planning','In development','Client review','Live','Maintenance'];
 
@@ -398,6 +398,24 @@ let db;
 function load(){ try{ const raw = localStorage.getItem(KEY); db = raw ? JSON.parse(raw) : seed(); }catch(e){ db = seed(); } if(!db || db.schema!==1) db = seed(); }
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(db)); }catch(e){} }
 load();
+
+/* Daily data feed: data/*.json in this repo, refreshed by the daily update run.
+   Feed-owned keys (campaigns, metrics, gaps, moves) are replaced; everything else only fills empty fields, so your edits stay. */
+const FEEDS=['data/launch-studio.json'];
+const FEED_KEYS=['campaigns','metrics','gaps','moves','feedUpdatedAt'];
+async function loadFeeds(){
+  let changed=false;
+  for(const f of FEEDS){ try{
+    const r=await fetch(f+'?t='+Date.now(),{cache:'no-store'}); if(!r.ok) continue; const data=await r.json();
+    for(const src of (data.businesses||[])){ if(!src||typeof src.id!=='string') continue;
+      src.feedUpdatedAt=data.updatedAt||''; let dst=db.businesses.find(b=>b.id===src.id);
+      if(!dst){ dst={objectives:[],brandDirection:'',web:{status:'Not recorded'},contract:{status:'Not recorded'},campaigns:[],notes:'',notesAt:''}; db.businesses.push(dst); dst.id=src.id; }
+      const fill=(d,s)=>{ for(const k of Object.keys(s)){ if(k==='id'||FEED_KEYS.includes(k)) continue; const sv=s[k];
+        if(sv&&typeof sv==='object'&&!Array.isArray(sv)){ d[k]=d[k]&&typeof d[k]==='object'?d[k]:{}; fill(d[k],sv); } else if(!filled(d[k])&&filled(sv)) d[k]=sv; } };
+      fill(dst,src); for(const k of FEED_KEYS) if(src[k]!==undefined) dst[k]=src[k]; changed=true; }
+  }catch(e){} }
+  if(changed){ save(); render(); }
+}
 
 /* ===================== Helpers ===================== */
 const $ = s => document.querySelector(s);
@@ -626,9 +644,43 @@ function group(obj,g,scope){
       <div class="form-actions full"><button class="btn" type="button" data-cancel>Cancel</button><button class="btn primary" type="submit">Save</button></div></form>`
       :`<dl class="kv">${g.fields.map(f=>fieldView(obj,f)).join('')}</dl>`}</div></section>`;
 }
+function campState(s){ const c={Idea:'',Live:'ok',Running:'ok',Scheduled:'info','Internal Review':'warn','Client Review':'warn',Paused:'warn',Ended:'',Analyzed:''}[s]||''; return `<span class="state ${c}">${esc(s||'Not set')}</span>`; }
+function feedPanels(b){
+  let h='';
+  const m=b.metrics;
+  if(m){ const row=(l,v)=>v===undefined||v===null||v===''?'':`<span>${esc(l)}</span><span class="num">${esc(v)}</span>`;
+    h+=`<section class="sec" aria-labelledby="fmH"><div class="sec-h"><h2 id="fmH">Latest numbers</h2><span class="count">${m.asOf?'Through '+esc(fmtDate(m.asOf)):''}</span></div><div class="sec-b mini">
+      ${row('Ad spend',m.adSpend!==undefined?'$'+(+m.adSpend).toFixed(2):'')}${row('Impressions',m.impressions)}${row('People reached',m.reach)}${row('Landing page views',m.landingPageViews)}${row('Form requests',m.formRequests)}${row('Messages waiting',m.fbMessagesWaiting)}${row('Comments waiting',m.fbCommentsWaiting)}</div>
+      ${m.notes?`<div class="sec-b note" style="border-top:1px solid var(--line)">${esc(m.notes)}</div>`:''}</section>`; }
+  if((b.gaps||[]).length){ const lv={high:'risk',medium:'warn',low:'ok'};
+    h+=`<section class="sec" aria-labelledby="gpH"><div class="sec-h"><h2 id="gpH">Gaps to close</h2><span class="count num">${b.gaps.length}</span></div><div class="sec-b"><ul class="plain">${b.gaps.map(g=>`<li style="margin-bottom:8px"><span class="state ${lv[g.level]||''}">${esc(g.level==='high'?'Do today':g.level==='medium'?'This week':'OK')}</span> ${esc(g.text)}</li>`).join('')}</ul></div></section>`; }
+  if((b.moves||[]).length) h+=`<section class="sec" aria-labelledby="mvH"><div class="sec-h"><h2 id="mvH">Moves to improve reach</h2></div><div class="sec-b"><ul class="plain">${b.moves.map(x=>`<li style="margin-bottom:6px">${esc(x)}</li>`).join('')}</ul></div></section>`;
+  if(b.feedUpdatedAt) h+=`<p class="note">Updated automatically ${esc(new Date(b.feedUpdatedAt).toLocaleString('en-US',{dateStyle:'medium',timeStyle:'short'}))}.</p>`;
+  return h;
+}
+function campaignsPanel(b){
+  const rank={Live:0,Running:0,Scheduled:1,'Internal Review':2,'Client Review':2,Paused:3,Idea:4,Ended:5,Analyzed:5}; const list=(b.campaigns||[]).slice().sort((x,y)=>((rank[x.status]??3)-(rank[y.status]??3))||String(x.start||'').localeCompare(String(y.start||'')));
+  if(!list.length) return `<section class="sec"><div class="empty" style="padding:48px 14px"><b>Campaigns</b>Nothing is recorded yet for ${esc(bizName(b))}. Add campaigns with Settings, Import JSON.</div></section>`;
+  const dates=c=>[c.start&&fmtDate(c.start),c.end&&fmtDate(c.end)].filter(Boolean).join(' to ');
+  return `<div class="stackv">${list.map((c,i)=>`<section class="sec" aria-labelledby="cmH${i}"><div class="sec-h"><h2 id="cmH${i}">${esc(c.name)}</h2><span class="spacer"></span>${campState(c.status)}</div>
+    <div class="sec-b"><dl class="kv">
+      ${c.channel?`<dt>Channel</dt><dd>${esc(c.channel)}</dd>`:''}
+      ${dates(c)?`<dt>Dates</dt><dd>${esc(dates(c))}</dd>`:''}
+      ${c.budget?`<dt>Budget</dt><dd>${esc(c.budget)}</dd>`:''}
+      ${c.goal?`<dt>Goal</dt><dd>${esc(c.goal)}</dd>`:''}
+      ${c.audience?`<dt>Audience</dt><dd>${esc(c.audience)}</dd>`:''}
+      ${c.tracking?`<dt>Tracking</dt><dd>${esc(c.tracking)}</dd>`:''}
+      ${c.results?`<dt>Results</dt><dd>${esc([c.results.spend!==undefined&&('$'+(+c.results.spend).toFixed(2)+' spent'),c.results.impressions!==undefined&&(c.results.impressions+' impressions'),c.results.landingPageViews!==undefined&&(c.results.landingPageViews+' landing page views'),c.results.costPerLPV&&('$'+c.results.costPerLPV.toFixed(2)+' per view'),c.results.leads!==undefined&&(c.results.leads+' requests')].filter(Boolean).join(', '))}${c.results.asOf?' (through '+esc(fmtDate(c.results.asOf))+')':''}</dd>`:''}
+      ${c.nextStep?`<dt>Next step</dt><dd>${esc(c.nextStep)}</dd>`:''}
+    </dl>
+    ${(c.items||[]).length?`<p class="note" style="margin:10px 0 4px">${esc(c.itemsLabel||'Details')}</p><ul class="plain">${c.items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+    ${(c.links||[]).length?`<p class="note" style="margin:10px 0 4px">Links</p><ul class="plain">${c.links.map(l=>`<li><a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}<span class="sr"> (opens in a new tab)</span></a></li>`).join('')}</ul>`:''}
+    </div></section>`).join('')}
+    <p class="note">Read-only view of recorded campaigns. Editing and the monthly generator arrive with Campaign Studio in Phase 2.</p></div>`;
+}
 function tabPanel(b){
   const per=db.settings.campaignsPerMonth||8, c=completeness(b);
-  if(wsTab==='Overview') return `<div class="ws"><div class="stackv">${PROFILE_GROUPS.map(g=>group(b,g,'p')).join('')}</div>
+  if(wsTab==='Overview') return `${feedPanels(b)?`<div class="stackv" style="margin-bottom:16px">${feedPanels(b)}</div>`:''}<div class="ws"><div class="stackv">${PROFILE_GROUPS.map(g=>group(b,g,'p')).join('')}</div>
     <div class="stackv">
       <section class="sec" aria-labelledby="cpH"><div class="sec-h"><h2 id="cpH">Profile completeness</h2><span class="count num">${c.done} of ${c.total}</span></div>
         <div class="sec-b"><div class="prog" style="margin-bottom:10px"><span class="bar" style="width:100%" role="img" aria-label="${c.pct} percent complete"><i style="width:${c.pct}%"></i></span><span class="num">${c.pct}%</span></div>
@@ -653,6 +705,7 @@ function tabPanel(b){
   if(wsTab==='Notes') return `<section class="sec" aria-labelledby="ntH"><div class="sec-h"><h2 id="ntH">Internal notes</h2><span class="count" id="ntSaved">${b.notesAt?'Saved '+esc(new Date(b.notesAt).toLocaleString('en-US',{dateStyle:'medium',timeStyle:'short'})):'Not saved yet'}</span></div>
     <div class="sec-b"><label for="notes" class="sr">Internal notes for ${esc(bizName(b))}</label><textarea id="notes" class="input" style="min-height:320px" placeholder="Agency-only notes. Never shown to the client.">${esc(b.notes||'')}</textarea>
     <p class="note" style="margin-top:6px">Saves automatically in this browser. Agency-only: these will never appear in the client portal.</p></div></section>`;
+  if(wsTab==='Campaigns') return campaignsPanel(b);
   const ph=TAB_PHASE[wsTab];
   const desc={Strategy:'Audience, personas, seasonal plan and monthly themes that feed the campaign generator.',Campaigns:`This month's ${per} campaigns, workflow status, approvals and revision history.`,Calendar:'This business on the master calendar, with drag-and-drop rescheduling.',Assets:'Photos, logos, video and documents with licensing, source and genuine vs AI-generated labels.',SEO:'Google Business Profile audit, categories, review tracking and local keywords.',Analytics:'Inquiries, estimate requests, bookings and attributed revenue by campaign. Never estimated as if verified.'}[wsTab];
   return `<section class="sec"><div class="empty" style="padding:48px 14px"><b>${esc(wsTab)} <span class="phase">Phase ${ph}</span></b>${esc(desc)}<br>Nothing is recorded yet for ${esc(bizName(b))}.</div></section>`;
@@ -841,6 +894,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme)
 window.addEventListener('hashchange',()=>{ render(); });
 renderQuick(); syncCollapse(); render(); applyTheme();
 const ts=$('#thSel'); if(ts) ts.value=themePref();
+loadFeeds();
 }
 </script>
 <script>
