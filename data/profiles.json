@@ -1,0 +1,139 @@
+{
+ "feedVersion": 1,
+ "updatedAt": "2026-12-16T22:20:00Z",
+ "note": "Business profile facts on file. Fills blank fields only; never overwrites what you typed.",
+ "businesses": [
+  {
+   "id": "biz_refinery",
+   "email": "refineryaestheticswi@outlook.com",
+   "phone": "715-615-2900",
+   "address": "5496 County Rd. W, Bancroft, WI 54921",
+   "website": "https://www.refineryaestheticswi.com/",
+   "registrar": "Squarespace Domains (DNS managed in Kajabi)",
+   "hosting": "Kajabi (Refinery Aesthetics WI site)",
+   "bookingLink": "https://refineryaestheticsllc.janeapp.com/",
+   "social": [
+    "Facebook: Refinery Aesthetics",
+    "Instagram: Refinery Aesthetics",
+    "TikTok: Refinery Aesthetics (non-treatment videos only)",
+    "Tracking links: refineryaestheticswi.com/fb, /ig, /tt (forward to Jane)"
+   ],
+   "serviceAreas": [
+    "Bancroft, WI",
+    "Stevens Point, WI",
+    "Plover, WI (second location opens February 2027)",
+    "Wisconsin Rapids, WI",
+    "Wausau, WI"
+   ],
+   "audience": "Women in central Wisconsin who want natural-looking aesthetic results from licensed nurse injectors.",
+   "demographics": "Facebook followers (Meta, lifetime): 92.6% women. Largest age group 35 to 44 (37%), then 45 to 54 (22%) and 25 to 34 (17%). Top cities: Stevens Point, Plover, Bancroft.",
+   "services": [
+    "Wrinkle relaxers (Jeuveau and Dysport)",
+    "Lip flip",
+    "Dermal filler",
+    "Sculptra (coming soon)",
+    "Gift cards"
+   ],
+   "pricing": "Prices are never listed on the website or social media. Card on file at booking, no upfront charge. $100 no-show fee; 24-hour cancellation policy.",
+   "usp": [
+    "Licensed nurse injectors",
+    "Natural-looking results",
+    "Instant online booking for every provider",
+    "Accepts Aspire Galderma Rewards and Evolus Rewards"
+   ],
+   "seasonal": [
+    "Holiday gift cards (December)",
+    "Pop-Up Pampering days",
+    "Glow Party events",
+    "New Year's Eve party prep"
+   ],
+   "web": {
+    "status": "Live",
+    "domain": "refineryaestheticswi.com",
+    "hosting": "Kajabi",
+    "forms": "Kajabi forms: Contact Inquiry, Glow Party Request, Glow Party RSVP",
+    "booking": "Jane (instant online booking, card on file)",
+    "lastUpdate": "2026-12-13"
+   },
+   "brand": {
+    "palette": [
+     {
+      "name": "Near-black",
+      "hex": "#1A1A1A",
+      "role": "Site and graphic background"
+     },
+     {
+      "name": "Charcoal",
+      "hex": "#1C1C1C",
+      "role": "Reels and graphics background"
+     },
+     {
+      "name": "Panel",
+      "hex": "#242220",
+      "role": "Panels on dark"
+     },
+     {
+      "name": "Gold",
+      "hex": "#C8A96E",
+      "role": "Accent, headings"
+     }
+    ],
+    "voice": "Warm, short and personal. Real providers on camera, educational, a little humor, community events.",
+    "approvedTerms": [
+     "Wrinkle relaxers (Jeuveau or Dysport)",
+     "Lip flip",
+     "Licensed nurse injectors",
+     "Brianna, RN"
+    ],
+    "prohibitedTerms": [
+     "Botox",
+     "Prices of any treatment",
+     "Message us to book",
+     "Lip filler (not advertised)",
+     "Em dashes"
+    ],
+    "ctas": [
+     "Book online: (Jane link)",
+     "or call or text 715-615-2900"
+    ],
+    "sources": {
+     "profile": "Filled Dec 16, 2026 from project notes: site rebuild, Jane setup, Meta audience report and posting rules."
+    }
+   },
+   "name": "Refinery Aesthetics"
+  },
+  {
+   "id": "biz_medmasters",
+   "contactName": "Dr. Sharilyn Rennie",
+   "website": "https://www.medmasterscollaborative.com/",
+   "hosting": "Kajabi",
+   "social": [
+    "Facebook Page: MedMasters Collaborative Faculty Network",
+    "LinkedIn"
+   ],
+   "audience": "College faculty, department chairs, nursing and health science students.",
+   "web": {
+    "status": "Live",
+    "domain": "medmasterscollaborative.com",
+    "hosting": "Kajabi"
+   },
+   "brand": {
+    "prohibitedTerms": [
+     "Student names, IDs, emails or grades",
+     "Credential suffix after Dr. Sharilyn Rennie on student-facing work",
+     "Em dashes",
+     "Sage and cream colors"
+    ],
+    "sources": {
+     "profile": "Filled Dec 16, 2026 from project notes."
+    }
+   },
+   "name": "MedMasters Collaborative"
+  },
+  {
+   "id": "biz_myagency",
+   "contactName": "Dr. Sharilyn Rennie",
+   "name": "Launch Studio"
+  }
+ ]
+}

@@ -1,0 +1,768 @@
+{
+ "feedVersion": 2,
+ "updatedAt": "2026-12-15T14:00:00Z",
+ "dataThrough": "2026-12-13",
+ "businesses": [
+  {
+   "id": "biz_refinery",
+   "social": {
+    "source": "Meta Business Suite (Facebook and Instagram), weekly. Bookings counted from Jane, totals only.",
+    "periods": [
+     {
+      "audience": {
+       "age_men": {
+        "18-24": 0.5,
+        "25-34": 2.1,
+        "35-44": 2.7,
+        "45-54": 1.1,
+        "55-64": 0.5,
+        "65+": 0.5
+       },
+       "age_women": {
+        "18-24": 6.9,
+        "25-34": 14.9,
+        "35-44": 34.7,
+        "45-54": 20.7,
+        "55-64": 11.7,
+        "65+": 3.7
+       },
+       "cities": [
+        [
+         "Stevens Point, WI",
+         18.4
+        ],
+        [
+         "Plover, WI",
+         12.7
+        ],
+        [
+         "Bancroft, WI",
+         5.2
+        ],
+        [
+         "Wisconsin Rapids, WI",
+         4.7
+        ],
+        [
+         "Plainfield, WI",
+         3.8
+        ],
+        [
+         "Whiting, WI",
+         3.3
+        ],
+        [
+         "Almond, WI",
+         2.8
+        ],
+        [
+         "Amherst, WI",
+         2.8
+        ],
+        [
+         "Waupaca, WI",
+         2.4
+        ],
+        [
+         "Hancock, WI",
+         1.9
+        ]
+       ],
+       "men": 7.4,
+       "source": "Facebook followers, lifetime (Instagram needs 100 followers before Meta shows demographics)",
+       "women": 92.6
+      },
+      "bookings": null,
+      "conversations": 6,
+      "conversations_chg": null,
+      "daily": {
+       "conversations": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+       ],
+       "fb_views": [
+        465,
+        224,
+        2612,
+        611,
+        605,
+        981,
+        264,
+        141,
+        174,
+        489,
+        228,
+        972,
+        398,
+        132,
+        737,
+        540,
+        208,
+        116,
+        55,
+        191,
+        608,
+        1275,
+        954,
+        994,
+        761,
+        378,
+        351,
+        172
+       ],
+       "fb_visits": [
+        21,
+        25,
+        135,
+        29,
+        39,
+        29,
+        19,
+        22,
+        8,
+        18,
+        12,
+        20,
+        4,
+        17,
+        24,
+        42,
+        32,
+        13,
+        18,
+        0,
+        26,
+        19,
+        12,
+        29,
+        65,
+        24,
+        18,
+        30
+       ],
+       "interactions": [
+        3,
+        2,
+        17,
+        3,
+        0,
+        2,
+        1,
+        2,
+        0,
+        12,
+        9,
+        11,
+        2,
+        0,
+        25,
+        3,
+        0,
+        0,
+        0,
+        2,
+        5,
+        6,
+        3,
+        4,
+        1,
+        1,
+        4,
+        0
+       ],
+       "net_follows": [
+        1,
+        0,
+        3,
+        0,
+        2,
+        1,
+        1,
+        1,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        6,
+        11,
+        2,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        12,
+        6,
+        0,
+        1
+       ]
+      },
+      "daily_ig": {
+       "ig_interactions": [
+        0,
+        5,
+        0,
+        1,
+        0,
+        1,
+        0,
+        0,
+        3,
+        6,
+        7,
+        2,
+        1,
+        1,
+        3,
+        2,
+        0,
+        1,
+        0,
+        2,
+        2,
+        0,
+        0,
+        3,
+        3,
+        1,
+        0,
+        1
+       ],
+       "ig_reach": [
+        3,
+        27,
+        0,
+        14,
+        4,
+        5,
+        2,
+        6,
+        183,
+        158,
+        139,
+        21,
+        16,
+        5,
+        18,
+        2,
+        3,
+        3,
+        0,
+        14,
+        18,
+        11,
+        15,
+        15,
+        12,
+        7,
+        5,
+        3
+       ],
+       "ig_views": [
+        32,
+        111,
+        9,
+        263,
+        80,
+        36,
+        93,
+        37,
+        357,
+        368,
+        308,
+        90,
+        57,
+        25,
+        220,
+        46,
+        6,
+        13,
+        4,
+        30,
+        34,
+        19,
+        139,
+        65,
+        51,
+        16,
+        18,
+        23
+       ]
+      },
+      "daily_start": "2026-11-04",
+      "daily_video_3s": [
+       2,
+       2,
+       19,
+       1,
+       6,
+       2,
+       2,
+       2,
+       0,
+       3,
+       0,
+       0,
+       1,
+       0,
+       18,
+       15,
+       1,
+       1,
+       0,
+       1,
+       4,
+       0,
+       8,
+       10,
+       17,
+       2,
+       2,
+       2
+      ],
+      "end": "2026-12-01",
+      "extra": {
+       "fb_followers": 212,
+       "fb_interactions_from_followers": 86,
+       "fb_interactions_from_nonfollowers": 32,
+       "fb_new_contacts": 2,
+       "fb_response_rate": 100,
+       "fb_share_from_followers": 22,
+       "fb_share_from_nonfollowers": 78,
+       "fb_unfollows": 1,
+       "ig_conversations": 0,
+       "ig_followers": 65,
+       "ig_interactions": 45,
+       "ig_reach_from_followers": 45,
+       "ig_reach_from_nonfollowers": 418,
+       "ig_share_from_followers": 42.2,
+       "ig_share_from_nonfollowers": 57.8,
+       "ig_views": 1512,
+       "ig_views_total_label": "2.6K (includes 1,038 crossposted Facebook views)",
+       "video_3s": 121,
+       "watch_time": "34m 29s"
+      },
+      "fb_viewers": 4510,
+      "fb_viewers_chg": null,
+      "fb_views": 15600,
+      "fb_views_chg": null,
+      "fb_visits": 750,
+      "fb_visits_chg": null,
+      "ig_reach": 464,
+      "interactions": 118,
+      "interactions_chg": null,
+      "net_follows": 49,
+      "net_follows_chg": null,
+      "pct": {
+       "conversations": 50,
+       "fb_from_followers": -9.5,
+       "fb_from_nonfollowers": 3.1,
+       "fb_viewers": 17.8,
+       "fb_views": 28.1,
+       "fb_visits": -11.7,
+       "ig_from_followers": 33.1,
+       "ig_from_nonfollowers": -15.4,
+       "ig_interactions": 181.3,
+       "ig_reach": -7,
+       "ig_views": 58.6,
+       "interactions": 26.9,
+       "net_follows": 206.3,
+       "response_rate": 14.3,
+       "video_3s": -53.3,
+       "watch_time": -61.6
+      },
+      "source": "Meta Business Suite, Insights Overview (Facebook, 28 days)",
+      "start": "2026-11-04",
+      "top_posts": [
+       {
+        "date": "2026-11-27",
+        "platform": "Facebook",
+        "title": "Holiday Walk at Lake Pacawa",
+        "views": 191
+       },
+       {
+        "date": "2026-12-02",
+        "platform": "Facebook",
+        "title": "Photo post (Dec 2, 7:06 AM)",
+        "views": 123
+       },
+       {
+        "date": "2026-11-30",
+        "platform": "Facebook",
+        "title": "Link in Comments",
+        "views": 108
+       },
+       {
+        "date": "2026-11-23",
+        "platform": "Instagram",
+        "title": "Lip flip before and after",
+        "views": 28
+       },
+       {
+        "date": "2026-11-27",
+        "platform": "Instagram",
+        "title": "Holiday Walk at Lake Pacawa",
+        "views": 25
+       },
+       {
+        "date": "2026-11-24",
+        "platform": "Instagram",
+        "title": "Santa event announcement",
+        "views": 22
+       },
+       {
+        "date": "2026-12-02",
+        "platform": "Facebook + Instagram",
+        "title": "Santa's list reel (first hour)",
+        "views": 21
+       },
+       {
+        "date": "2026-11-26",
+        "platform": "Instagram",
+        "title": "Black Friday offer",
+        "views": 19
+       }
+      ],
+      "updated": "2026-12-03T05:30:00Z"
+     },
+     {
+      "bookings": null,
+      "conversations": null,
+      "daily": {
+       "fb_link_clicks": [
+        1,
+        0,
+        0,
+        2,
+        15,
+        16,
+        18
+       ],
+       "fb_viewers": [
+        153,
+        77,
+        159,
+        164,
+        516,
+        665,
+        816
+       ],
+       "fb_views": [
+        351,
+        172,
+        459,
+        633,
+        1424,
+        1353,
+        1943
+       ],
+       "fb_visits": [
+        18,
+        30,
+        32,
+        98,
+        105,
+        55,
+        91
+       ],
+       "interactions": [
+        4,
+        0,
+        8,
+        32,
+        23,
+        21,
+        18
+       ],
+       "net_follows": [
+        0,
+        1,
+        0,
+        3,
+        2,
+        0,
+        2
+       ]
+      },
+      "daily_ig": {
+       "ig_interactions": [
+        0,
+        1,
+        1,
+        5,
+        4,
+        2,
+        4
+       ],
+       "ig_link_clicks": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        5,
+        0
+       ],
+       "ig_views": [
+        18,
+        23,
+        143,
+        596,
+        298,
+        210,
+        512
+       ],
+       "ig_visits": [
+        0,
+        2,
+        1,
+        14,
+        6,
+        3,
+        4
+       ]
+      },
+      "daily_start": "2026-11-30",
+      "end": "2026-12-06",
+      "extra": {
+       "ig_interactions": 17,
+       "ig_link_clicks": 6,
+       "ig_profile_visits": 30,
+       "ig_views": 1800
+      },
+      "fb_link_clicks": 52,
+      "fb_viewers": 1900,
+      "fb_views": 6300,
+      "fb_visits": 429,
+      "interactions": 106,
+      "net_follows": 8,
+      "source": "Meta Business Suite, Insights Results (last 7 days), Facebook and Instagram",
+      "start": "2026-11-30",
+      "top_posts": [
+       {
+        "date": "2026-12-04",
+        "platform": "Facebook",
+        "title": "We had such a great day today, doing it again tomorrow (photo)",
+        "views": 154
+       }
+      ],
+      "updated": "2026-12-07T16:10:00Z"
+     },
+     {
+      "bookings": 4,
+      "conversations": 0,
+      "daily": {
+       "fb_link_clicks": [
+        12,
+        7,
+        8,
+        14,
+        14,
+        19,
+        0
+       ],
+       "fb_viewers": [
+        572,
+        603,
+        832,
+        696,
+        665,
+        409,
+        189
+       ],
+       "fb_views": [
+        1172,
+        1531,
+        1899,
+        1402,
+        1326,
+        1187,
+        684
+       ],
+       "fb_visits": [
+        43,
+        25,
+        46,
+        30,
+        51,
+        30,
+        46
+       ],
+       "interactions": [
+        5,
+        24,
+        32,
+        20,
+        4,
+        9,
+        4
+       ],
+       "net_follows": [
+        1,
+        0,
+        2,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "daily_ig": {
+       "ig_interactions": [
+        6,
+        2,
+        1,
+        1,
+        1,
+        5,
+        1
+       ],
+       "ig_link_clicks": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       "ig_reach": [
+        152,
+        49,
+        26,
+        23,
+        34,
+        27,
+        16
+       ],
+       "ig_views": [
+        332,
+        130,
+        80,
+        50,
+        57,
+        427,
+        300
+       ],
+       "ig_visits": [
+        6,
+        2,
+        1,
+        0,
+        0,
+        1,
+        0
+       ]
+      },
+      "daily_start": "2026-12-07",
+      "end": "2026-12-13",
+      "extra": {
+       "ig_interactions": 17,
+       "ig_link_clicks": 1,
+       "ig_profile_visits": 10,
+       "ig_reach": 245,
+       "ig_views": 1400
+      },
+      "fb_link_clicks": 74,
+      "fb_viewers": 2900,
+      "fb_views": 9200,
+      "fb_visits": 271,
+      "interactions": 98,
+      "net_follows": 3,
+      "source": "Meta Business Suite, Insights Results + Content + Messaging (last 7 days), Facebook and Instagram; Ad Center all ads (lifetime)",
+      "start": "2026-12-07",
+      "top_posts": [
+       {
+        "date": "2026-12-08",
+        "platform": "Facebook",
+        "title": "Santa's surprise stop (photo)",
+        "viewers": 791,
+        "views": 1787
+       },
+       {
+        "date": "2026-12-08",
+        "platform": "Facebook + Instagram",
+        "title": "Brianna: what natural means to me",
+        "viewers": 197,
+        "views": 850
+       },
+       {
+        "date": "2026-12-10",
+        "platform": "Facebook + Instagram",
+        "title": "Even Santa has a wish list (Pop-Up + cocoa)",
+        "viewers": 164,
+        "views": 527
+       },
+       {
+        "date": "2026-12-07",
+        "platform": "Facebook + Instagram",
+        "title": "Party season looks good on you",
+        "viewers": 100,
+        "views": 439
+       },
+       {
+        "date": "2026-12-12",
+        "platform": "Facebook + Instagram",
+        "title": "Santa is here, and so is the Grinch",
+        "viewers": 73,
+        "views": 299
+       },
+       {
+        "date": "2026-12-11",
+        "platform": "Facebook + Instagram",
+        "title": "Santa stopped in for a little pampering",
+        "viewers": 93,
+        "views": 300
+       },
+       {
+        "date": "2026-12-12",
+        "platform": "Facebook + Instagram",
+        "title": "Thank you, central Wisconsin! recap",
+        "viewers": 115,
+        "views": 235
+       },
+       {
+        "date": "2026-12-13",
+        "platform": "Facebook + Instagram",
+        "title": "Lip flip, party ready by New Year's Eve",
+        "viewers": 56,
+        "views": 173
+       }
+      ],
+      "updated": "2026-12-15T14:00:00Z"
+     }
+    ]
+   }
+  }
+ ]
+}

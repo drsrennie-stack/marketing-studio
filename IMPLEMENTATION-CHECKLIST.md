@@ -15,7 +15,7 @@ Status: Done, Partial, Placeholder (visible but labeled), Not started.
 | 6 | Workspace with 11 tabs | 1 | Done (5 working, 6 labeled by phase) |
 | 6 | Editable business information | 1 | Done |
 | 23.6 | Reusable UI components | 1 | Done (listed in design-system.md) |
-| 7 | Brand intelligence system | 2 | Partial: brand direction and AI context live; brand kit planned |
+| 7 | Brand intelligence system | 2 | Done (files over 400 KB keep details only until Phase 4 storage) |
 | 8 | Monthly campaign engine | 2 | Placeholder |
 | 11 | Campaign workflow, Kanban, table, calendar | 2 | Placeholder |
 | 12 | Content calendar | 2 | Placeholder |
@@ -28,7 +28,7 @@ Status: Done, Partial, Placeholder (visible but labeled), Not started.
 | 14 | Client approval portal | 5 | Not started |
 | 15 | Publishing automation | 6 | Placeholder |
 | 13 | AI provider APIs, server-side keys | 6 | Not started |
-| 18 | Performance analytics | 7 | Placeholder |
+| 18 | Performance analytics | 7 | Partial: daily manual entry, comparisons, drop alerts and trend live; platform connections in Phase 7 |
 | 19 | Contracts and billing workspace | 7 | Partial: per-business contract record and package prices live |
 | 19 | Projections at 5 to 50 contracts | 7 | Not started |
 | 20 | Batch production | 2 to 6 | Not started |
