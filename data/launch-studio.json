@@ -1,7 +1,7 @@
 {
  "feedVersion": 1,
- "updatedAt": "2026-12-16T17:50:00Z",
- "dataThrough": "2026-12-15",
+ "updatedAt": "2026-12-17T17:45:00Z",
+ "dataThrough": "2026-12-16 (afternoon)",
  "businesses": [
   {
    "id": "biz_launchstudio",
@@ -56,13 +56,13 @@
     "status": "Active"
    },
    "metrics": {
-    "asOf": "2026-12-15",
-    "adSpend": 23.78,
+    "asOf": "2026-12-16 2:30 PM",
+    "adSpend": 29.76,
     "impressions": 1772,
-    "landingPageViews": 33,
+    "landingPageViews": 45,
     "fbMessagesWaiting": 0,
     "fbCommentsWaiting": 0,
-    "notes": "All ads, Dec 13 to 15. Reach not summed across ads (people overlap). Form submissions are not counted yet (Kajabi does not show counts on the forms list)."
+    "notes": "Dec 13 to Dec 16 afternoon. Chrome was offline for the Dec 17 run, so impressions and today's numbers wait for the next run. Events Manager Dec 16: 215 page views, 0 Buy clicks, 0 consult clicks, 0 mockup requests."
    },
    "campaigns": [
     {
@@ -78,17 +78,18 @@
      "audience": "Vacaville, Fairfield, Napa, Davis, Woodland, Stevens Point, Wausau (+25 mi)",
      "tracking": "utm_campaign=gift. Pixel: PageView, InitiateCheckout, Schedule.",
      "results": {
-      "asOf": "2026-12-15",
-      "spend": 16.78,
+      "asOf": "2026-12-16",
+      "spend": 19.4,
       "impressions": 1402,
       "reach": 1265,
-      "landingPageViews": 21,
-      "costPerLPV": 0.8
+      "landingPageViews": 26,
+      "costPerLPV": 0.75
      },
      "itemsLabel": "By ad (Dec 13 to 15)",
      "items": [
       "Gift - reel: 14 landing page views, $0.87 each, $12.21 spent, 1,097 impressions",
-      "Gift - image: 7 landing page views, $0.65 each, $4.57 spent, 305 impressions"
+      "Gift - image: 7 landing page views, $0.65 each, $4.57 spent, 305 impressions",
+      "Dec 16: Gift - reel swapped to the upright (no italics) version; back in Meta review"
      ],
      "nextStep": "The image ad is now cheaper per visit ($0.65 vs $0.87). Recheck Dec 18 before shifting budget; no gift sales yet.",
      "links": [
@@ -111,11 +112,11 @@
      "audience": "NorCal (Vacaville/Fairfield +25 mi) vs Central WI (Stevens Point/Wausau +25 mi)",
      "tracking": "utm_campaign=mockup, utm_content=grooming|bakery|landscaping, utm_term=norcal|wisconsin. Pixel Lead on form submit.",
      "results": {
-      "asOf": "2026-12-15",
-      "spend": 7.0,
+      "asOf": "2026-12-16",
+      "spend": 10.36,
       "impressions": 370,
-      "landingPageViews": 12,
-      "costPerLPV": 0.58
+      "landingPageViews": 19,
+      "costPerLPV": 0.55
      },
      "itemsLabel": "By region and reel (Dec 15, first day)",
      "items": [
@@ -193,9 +194,33 @@
       "Posts 10 to 12 (Jan 14, 16, 19): schedule once inside Meta's 29-day window (after Dec 16 to Dec 21)"
      ],
      "itemsLabel": "Scheduled 11:30 AM PT"
+    },
+    {
+     "id": "camp_referral",
+     "name": "Referral shares (sister in local groups)",
+     "status": "Live",
+     "thisMonth": true,
+     "channel": "Organic group shares",
+     "start": "2026-12-16",
+     "goal": "Warm visits to the gift page from people who trust the referrer",
+     "tracking": "Link medmasterscollaborative.com/gift?ref=sister fires pixel event ReferralVisit",
+     "itemsLabel": "How to use",
+     "items": [
+      "Share medmasterscollaborative.com/gift?ref=sister",
+      "For others, change the end (?ref=mom, ?ref=friend)"
+     ],
+     "nextStep": "Count ReferralVisit events in Events Manager each day."
     }
    ],
    "gaps": [
+    {
+     "level": "medium",
+     "text": "Chrome was offline for the Dec 17 morning update, so ad numbers are from Dec 16 afternoon. Leave Chrome open on your computer so the daily update can read Ads Manager."
+    },
+    {
+     "level": "high",
+     "text": "No Buy clicks, bookings or mockup requests yet. Message 5 to 10 people you know who have a business or an idea, with the gift or free mockup link."
+    },
     {
      "level": "high",
      "text": "The Launch Studio Gmail inbox (medmasterslaunchstudio@gmail.com) is not connected here, so I can't see unanswered emails there. Check it daily, or connect it so the daily update can flag replies you owe."
