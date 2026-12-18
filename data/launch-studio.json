@@ -143,13 +143,7 @@
             "Day 2, 4, 7, 12 follow-ups (sequence 'Launch Studio free mockup follow-up')",
             "You add mockup-delivered after you email the mockup image (within 3 business days)"
           ],
-          "nextStep": "Watch for new requests daily. Each one needs a mockup within 3 business days.",
-          "results": {
-            "asOf": "2026-12-17",
-            "spend": 28.81,
-            "landingPageViews": 43,
-            "costPerLPV": 0.67
-          }
+          "nextStep": "Watch for new requests daily. Each one needs a mockup within 3 business days."
         },
         {
           "id": "camp_organic_dec",
