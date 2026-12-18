@@ -1,0 +1,72 @@
+{
+ "feedVersion": 2,
+ "updatedAt": "2026-12-03T06:03:27Z",
+ "dataThrough": "2026-12-01",
+ "businesses": [
+  {
+   "id": "biz_medmasters",
+   "name": "MedMasters Collaborative",
+   "social": {
+    "source": "Meta Business Suite (MedMasters Collaborative Faculty Network) and Kajabi Analytics, from the MedMasters Compass board.",
+    "periods": [
+     {
+      "bookings": null,
+      "conversations": 0,
+      "daily": {
+       "site_views": [
+        626,
+        914,
+        252,
+        95,
+        325,
+        311,
+        242,
+        74,
+        65,
+        275,
+        270,
+        197,
+        210,
+        306,
+        337,
+        465,
+        356,
+        327,
+        337,
+        132,
+        193,
+        187,
+        102,
+        357,
+        61,
+        200,
+        400,
+        337
+       ]
+      },
+      "daily_start": "2026-11-04",
+      "end": "2026-12-01",
+      "extra": {
+       "fb_followers": 0,
+       "landing_views": 3021,
+       "new_contacts": 2,
+       "offer_views": 34,
+       "page_404": 4434,
+       "revenue": 0,
+       "sales": 0,
+       "site_unique": 7263,
+       "site_views": 7953
+      },
+      "fb_viewers": 0,
+      "fb_views": 0,
+      "interactions": 0,
+      "net_follows": 0,
+      "source": "Meta Business Suite (MedMasters Collaborative Faculty Network) + Kajabi Analytics (MedMasters site)",
+      "start": "2026-11-04",
+      "updated": "2026-12-03T06:03:27Z"
+     }
+    ]
+   }
+  }
+ ]
+}

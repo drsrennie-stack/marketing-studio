@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.0, December 17, 2026 (overall analysis)
+
+Added
+- Overall analysis on the Overview (all businesses added together) and at the top of each business's Analytics tab: Today, This week, This month, This year, All time. Totals with a comparison to the same days before, and a chart (daily line, or monthly bars for Year and All time).
+- Comparisons stop at the last day each measure has data, and are skipped when the earlier window has no data, so a late Meta update never shows as a fake drop.
+- MedMasters numbers (Facebook Page and Kajabi website, Nov 4 to Dec 1) now load from data/medmasters.json.
+
 ## 0.8.0, December 16, 2026 (one combined dashboard)
 
 Combines the three marketing dashboards into this one: Marketing Studio v0.7 (this repo), the daily data feed from the marketing-studio repo, and the ticker and charts from the Compass boards.

@@ -791,7 +791,7 @@ function render(){
 
 /* ===================== v0.8: data feeds, live ticker, charts (merged from Compass and Marketing Studio v0.1) ===================== */
 /* Feeds are data/*.json in this repo. Feed-owned keys are replaced on every load; every other field only fills blanks, so your own edits stay. */
-const FEEDS=['data/profiles.json','data/refinery.json','data/launch-studio.json'];
+const FEEDS=['data/profiles.json','data/refinery.json','data/medmasters.json','data/launch-studio.json'];
 const FEED_KEYS=['campaigns','metrics','gaps','moves','social','feedUpdatedAt','feedThrough'];
 const FEED_ALIAS={biz_launchstudio:'biz_myagency'};
 let lastRefresh=null;
@@ -831,7 +831,9 @@ const SM=[
  ['fb_views','FB views','Facebook',1],['fb_viewers','FB viewers','Facebook',1],['fb_visits','Page visits','Facebook',1],['interactions','FB interactions','Facebook',1],
  ['net_follows','Net follows','Facebook',1],['fb_link_clicks','FB link clicks','Facebook',1],['conversations','Conversations','Facebook',1],
  ['ig_views','IG views','Instagram',1],['ig_reach','IG reach','Instagram',1],['ig_interactions','IG interactions','Instagram',1],['ig_link_clicks','IG link clicks','Instagram',1],
- ['video_3s','3-second video views','Video',1],['followers','Followers','Followers and results',0],['bookings','Bookings from social','Followers and results',0]];
+ ['video_3s','3-second video views','Video',1],
+ ['site_views','Site views (Kajabi)','Website',1],['site_unique','Unique site views','Website',0],['landing_views','Landing page views','Website',0],['offer_views','Checkout page views','Website',0],['page_404','Broken-page (404) views','Website',0],
+ ['new_contacts','New email contacts','Email and sales',0],['sales','Paid sales','Email and sales',0],['revenue','Revenue ($)','Email and sales',0],['followers','Followers','Followers and results',0],['bookings','Bookings from social','Followers and results',0]];
 const LEARN={
  fb_views:['How many times your posts were seen on Facebook. One person seeing a post three times counts as three views.','Views show how far your content travels. On their own they are not clients.','Post consistently, use Reels, and put something eye-catching in the first second.'],
  fb_viewers:['How many different people saw your content at least once. Meta now uses this in place of "reach".','This is the size of your audience. Views divided by viewers tells you how often each person saw you on average.','Make shareable posts (humor, local events, "send this to a friend") and tag your community.'],
@@ -846,6 +848,14 @@ const LEARN={
  ig_link_clicks:['Taps on the link in your Instagram profile or Stories.','Instagram hides links in captions, so these taps are the main path to booking from Instagram.','Say "link in bio" and keep the bio link pointed at online booking.'],
  video_3s:['How many times a video was watched for at least 3 seconds.','The first 3 seconds decide whether someone keeps watching. This shows if your opening hooks people.','Open with a face, bold text or motion in the first second, and keep videos short.'],
  followers:['Total followers on Facebook and Instagram right now.','Your owned audience. Bigger means more people see each post for free.','Grow with consistent posting, a clear bio, and posts that ask people to follow for more.'],
+ site_views:['Every page load on your Kajabi site, counted by Kajabi.','Shows how much traffic reaches your site. Some of it is search engines and bots, not people.','Link the site from every post, your email signature and your LinkedIn profile.'],
+ site_unique:['Page loads counted once per visitor per day.','Closer to the number of real visits than total views.','Give people more reasons to click through from posts and email.'],
+ landing_views:['Views of landing pages built to turn a visitor into a sign-up.','These pages do the converting.','Point every post at one landing page, not the home page.'],
+ offer_views:['Views of a checkout page.','Someone on a checkout page is close to buying. Views with no sales point to price, trust or checkout problems.','Add a short FAQ and one testimonial near the buy button.'],
+ page_404:['Visits that landed on a page that does not exist.','Each one is a visitor who hit a dead end, usually from an old link.','Find the old links and redirect them to a live page.'],
+ new_contacts:['People added to your email list.','Your email list is the audience you own.','Offer a free resource on every post and page.'],
+ sales:['Paid purchases.','The result everything else leads to.','Make one clear offer at a time and follow up by email.'],
+ revenue:['Gross dollars collected.','Shows whether the work is paying for itself.','Price for the value of the time you save people.'],
  bookings:['Appointments that came from social media, counted from the booking system. Numbers only, never names.','This is the number that matters most. It shows whether social media is turning into real clients.','Ask every new client "How did you hear about us?" and add up the social answers each week.']};
 const socialPeriods=b=>((b.social&&b.social.periods)||[]).slice().sort((x,y)=>String(y.end).localeCompare(String(x.end)));
 const pdays=L=>L&&L.start&&L.end?Math.round((parseDate(L.end)-parseDate(L.start))/864e5)+1:0;
@@ -1013,6 +1023,64 @@ function renderTicker(){
   const p=tickerPaused(); tk.classList.toggle('paused',p); const btn=$('#tkPause'); btn.innerHTML=`<i data-lucide="${p?'play':'pause'}"></i><span>${p?'Play':'Pause'}</span>`; btn.setAttribute('aria-label',p?'Play ticker':'Pause ticker');
 }
 
+/* ===================== v0.9: Overall analysis (today, week, month, year, all time) ===================== */
+const AN_PERIODS=[['today','Today'],['week','This week'],['month','This month'],['year','This year'],['all','All time']];
+let anPeriod=(()=>{ try{ return localStorage.getItem(KEY+'.anPeriod')||'month'; }catch(e){ return 'month'; } })();
+const anPick={};
+/* "This week" = Monday to today. Previous range = the same number of days just before (Year: same dates last year). */
+function anRange(p){ const t=todayISO(), d=parseDate(t);
+  if(p==='today') return {from:t,to:t,prev:[addDays(t,-1),addDays(t,-1)],prevLabel:'yesterday'};
+  if(p==='week'){ const from=addDays(t,-((d.getDay()+6)%7)), n=Math.round((parseDate(t)-parseDate(from))/864e5); return {from,to:t,prev:[addDays(from,-7),addDays(from,-7+n)],prevLabel:'same days last week'}; }
+  if(p==='month'){ const from=t.slice(0,8)+'01', pm=new Date(d.getFullYear(),d.getMonth()-1,1), pf=isoDay(pm), last=new Date(d.getFullYear(),d.getMonth(),0).getDate();
+    return {from,to:t,prev:[pf,isoDay(new Date(pm.getFullYear(),pm.getMonth(),Math.min(d.getDate(),last)))],prevLabel:'same days last month'}; }
+  if(p==='year'){ const from=t.slice(0,4)+'-01-01'; return {from,to:t,prev:[(+t.slice(0,4)-1)+'-01-01',(+t.slice(0,4)-1)+t.slice(4)],prevLabel:'same dates last year'}; }
+  return {from:'0000-01-01',to:t,prev:null,prevLabel:''}; }
+/* Daily social values by date for one business (newest period wins where periods overlap). */
+function socialDaily(b){ const m={}; socialPeriods(b).slice().reverse().forEach(p=>{ const st=p.daily_start||p.start;
+  [p.daily||{},p.daily_ig||{},p.daily_video_3s?{video_3s:p.daily_video_3s}:{}].forEach(src=>Object.entries(src).forEach(([f,arr])=>(arr||[]).forEach((v,i)=>{ const dt=addDays(st,i); (m[dt]=m[dt]||{})[f]=v; }))); }); return m; }
+/* Measures that can be added up day by day. src: r = your daily results, s = social daily numbers, w = weekly social totals */
+const AN_M=[
+ ['inq','Inquiries (calls + estimates + bookings)','r'],['bookings','Bookings','r'],['visitors','Website visitors','r'],['clicks','Link clicks','r'],['revenue','Attributed revenue','r'],['newCustomers','New customers','r'],
+ ['fb_views','Facebook views','s'],['ig_views','Instagram views','s'],['fb_visits','Facebook Page visits','s'],['interactions','Facebook interactions','s'],['ig_interactions','Instagram interactions','s'],
+ ['fb_link_clicks','Facebook link clicks','s'],['site_views','Website views (Kajabi)','s'],['net_follows','Net new followers','s'],['conversations','Message conversations','s'],['sbook','Bookings from social','w']];
+function anDayMap(list){ const m={};
+  list.forEach(b=>{ (b.results||[]).forEach(r=>{ const o=m[r.date]=m[r.date]||{}; AN_M.filter(x=>x[2]==='r').forEach(([k])=>{ const v=k==='inq'?(hasInq(r)?inquiries(r):null):(has(r[k])?+r[k]:null); if(v!=null) o[k]=(o[k]||0)+v; }); });
+    const sd=socialDaily(b); Object.entries(sd).forEach(([dt,vals])=>{ const o=m[dt]=m[dt]||{}; AN_M.filter(x=>x[2]==='s').forEach(([k])=>{ if(vals[k]!=null) o[k]=(o[k]||0)+(+vals[k]); }); }); });
+  return m; }
+function anSum(m,list,k,from,to){ const src=(AN_M.find(x=>x[0]===k)||[])[2];
+  if(src==='w'){ let s=null; list.forEach(b=>socialPeriods(b).forEach(p=>{ if(p.start>=from&&p.end<=to&&p.bookings!=null) s=(s||0)+(+p.bookings); })); return s; }
+  let s=null; for(const [dt,o] of Object.entries(m)) if(dt>=from&&dt<=to&&o[k]!=null) s=(s||0)+o[k]; return s; }
+function anLatest(list){ let r='',s=''; list.forEach(b=>{ (b.results||[]).forEach(x=>{ if(x.date>r) r=x.date; }); socialPeriods(b).forEach(p=>{ if(p.end>s) s=p.end; }); }); return {r,s}; }
+function analysisSection(list,scopeId){
+  const R=anRange(anPeriod), m=anDayMap(list), L=anLatest(list), t=todayISO();
+  const first=Object.keys(m).sort()[0]; const from=anPeriod==='all'?(first||t):R.from;
+  const span=(k)=>{ let a='',z=''; for(const [dt,o] of Object.entries(m)) if(o[k]!=null){ if(!a||dt<a) a=dt; if(dt>z) z=dt; } return [a,z]; };
+  const cards=AN_M.map(([k,l,src])=>{ const v=anSum(m,list,k,from,R.to); if(v==null) return '';
+    /* compare like with like: stop both windows at the last day this measure has data, and skip if the earlier window starts before the data does */
+    let pv=null, thru='';
+    if(src!=='w'){ const [a,z]=span(k); const eTo=z<R.to?z:R.to; if(eTo<R.to) thru=' through '+shortD(eTo);
+      if(R.prev&&eTo>=from){ const n=Math.round((parseDate(eTo)-parseDate(from))/864e5); const p0=R.prev[0], p1=addDays(p0,n); if(p0>=a&&p1<from) pv=anSum(m,list,k,p0,p1); } }
+    else if(R.prev) pv=anSum(m,list,k,R.prev[0],R.prev[1]); const pct=pv?Math.round((v-pv)/Math.abs(pv)*1000)/10:null; const [tx,c]=arrowTxt(pct);
+    const val=k==='revenue'?money(v):kfmt(v);
+    return `<div class="kcard"><span class="k">${esc(l)}</span><span class="v">${val}</span><span class="d ${c}">${tx?`${tx} <span class="muted">vs ${esc(R.prevLabel)}</span>`:R.prev?`<span class="muted">${pv===0?'Nothing in the comparison days':'No comparison yet'}</span>`:'<span class="muted">Since '+esc(fmtDate(from))+'</span>'}</span>${thru?`<span class="note">Numbers in${esc(thru)}</span>`:''}</div>`; }).filter(Boolean);
+  /* chart: one value per day over the range (weekly totals per month for Year and All time) */
+  const avail=AN_M.filter(([k,,src])=>src!=='w'&&anSum(m,list,k,from,R.to)!=null); let k=anPick[scopeId]; if(!avail.find(x=>x[0]===k)) k=(avail[0]||[])[0];
+  let chart='';
+  if(k){ const lab=avail.find(x=>x[0]===k)[1];
+    if(anPeriod==='year'||anPeriod==='all'){ const months=[]; let d=parseDate(from); d=new Date(d.getFullYear(),d.getMonth(),1); const end=parseDate(R.to);
+      while(d<=end){ const a=isoDay(d), e=isoDay(new Date(d.getFullYear(),d.getMonth()+1,0)); months.push([a,anSum(m,list,k,a,e<R.to?e:R.to)]); d=new Date(d.getFullYear(),d.getMonth()+1,1); }
+      const mx=Math.max(1,...months.map(x=>x[1]||0));
+      chart=`<div class="sec-b" role="img" aria-label="${esc(lab)} by month: ${months.map(x=>parseDate(x[0]).toLocaleDateString('en-US',{month:'short',year:'numeric'})+' '+(x[1]==null?'none':x[1])).join(', ')}">${months.map(([a,v],i)=>hbar(parseDate(a).toLocaleDateString('en-US',{month:'short',year:'numeric'}),v||0,mx,0,'',i===months.length-1)).join('')}</div>`; }
+    else if(anPeriod!=='today'){ const n=Math.round((parseDate(R.to)-parseDate(from))/864e5)+1; const vals=Array.from({length:n},(_,i)=>{ const o=m[addDays(from,i)]; return o&&o[k]!=null?o[k]:null; }); chart=lineChart(vals,from,lab); } }
+  const note=[L.s?`Facebook and Instagram numbers are in through ${shortD(L.s)} (they arrive with the Monday update).`:'',L.r?`Your daily results are in through ${shortD(L.r)}.`:'No daily results entered yet.'].filter(Boolean).join(' ');
+  return `<section class="sec" aria-labelledby="anH${esc(scopeId)}" style="margin-bottom:16px"><div class="sec-h"><h2 id="anH${esc(scopeId)}">Overall analysis</h2><span class="spacer"></span>
+    <div class="seg" role="group" aria-label="Time period">${AN_PERIODS.map(([p,l])=>`<button type="button" data-anp="${p}" aria-pressed="${p===anPeriod}">${l}</button>`).join('')}</div></div>
+    <div class="sec-b"><p class="note" style="margin-bottom:10px">${esc(anPeriod==='all'?'Everything on record'+(first?' since '+fmtDate(first):''):fmtDate(from)+(from!==R.to?' to '+fmtDate(R.to):''))}${list.length>1?' · all businesses added together':''}. ${esc(note)}</p>
+    ${cards.length?`<div class="kgrid">${cards.join('')}</div>`:`<div class="empty"><b>Nothing recorded for ${esc((AN_PERIODS.find(x=>x[0]===anPeriod)||[])[1].toLowerCase())} yet</b>${esc(note)} Try a longer period.</div>`}</div>
+    ${chart?`<div class="chseg" role="group" aria-label="Choose what the chart shows">${avail.map(([f,l])=>`<button type="button" data-anm="${esc(scopeId)}" data-f="${f}" aria-pressed="${f===k}">${esc(l)}</button>`).join('')}</div>${chart}`:''}
+    <div class="tfoot"><span>Only numbers that add up day by day are totaled here. Reach and viewers count people, so they stay on each business's Analytics tab.</span></div></section>`;
+}
+
 /* ===================== Views ===================== */
 let logFilter='All', logAll=false, alertsAll=false;
 function viewOverview(){
@@ -1041,6 +1109,7 @@ function viewOverview(){
       ${tile('circle-check','Approvals',m.awaiting?'c-warn':'c-mute',m.awaiting?`${m.awaiting} waiting`:'Clear','Internal and client review','appr')}
       ${tile('send','Publishing','c-mute','Off','Not connected until Phase 6','pub')}
     </div></section>
+    ${analysisSection(db.businesses,"all")}
     ${liveCards()}
     <div class="minis" aria-label="More counts"><span>Businesses<b class="num">${m.count}</b></span><span>Website projects<b class="num">${m.webProjects}</b></span><span>Renewals, next 60 days<b class="num">${m.renewals.length}</b></span><span>Overdue tasks<b class="num">0</b></span><span>Inquiries today<b class="num">${inqToday===null?'Not entered':inqToday}</b></span></div>
 
@@ -1204,7 +1273,7 @@ function tabPanel(b){
     </div></div>`;
   if(wsTab==='Brand') return brandTab(b);
   if(wsTab==='Website') return `<div class="ws"><div class="stackv">${group(b.web,WEB_FIELDS,'w')}</div><div class="callout">The client keeps ownership of their domain and business accounts. Record where they live here, never the passwords.</div></div>`;
-  if(wsTab==='Analytics') return feedPanels(b)+socialSection(b)+resultsChart(b)+resultsTab(b);
+  if(wsTab==='Analytics') return analysisSection([b],b.id)+feedPanels(b)+socialSection(b)+resultsChart(b)+resultsTab(b);
   if(wsTab==='Campaigns' && (b.campaigns||[]).length) return campaignsPanel(b);
   if(wsTab==='Contract' && isOwn(b)) return `<section class="sec"><div class="empty" style="padding:48px 14px"><b>No contract needed</b>${esc(bizName(b))} is marked as ${esc(b.relationship.toLowerCase())}, so it has no client contract and is left out of revenue and renewal alerts.<br>To change that, edit Relationship in the Identity section of the Overview tab.</div></section>`;
   if(wsTab==='Contract') return `<div class="ws"><div class="stackv">${group(b.contract,CONTRACT_FIELDS,'c')}</div>
@@ -1607,6 +1676,9 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme)
 window.addEventListener('hashchange',()=>{ render(); });
 renderQuick(); syncCollapse(); render(); applyTheme();
 document.addEventListener('click', e=>{
+  const ap=e.target.closest('[data-anp],[data-anm]');
+  if(ap){ if(ap.dataset.anp){ anPeriod=ap.dataset.anp; try{ localStorage.setItem(KEY+'.anPeriod',anPeriod); }catch(err){} render(); document.querySelector(`[data-anp="${anPeriod}"]`)?.focus(); announce('Showing '+ap.textContent.trim().toLowerCase()); }
+    else { anPick[ap.dataset.anm]=ap.dataset.f; render(); document.querySelector(`[data-anm="${CSS.escape(ap.dataset.anm)}"][data-f="${CSS.escape(ap.dataset.f)}"]`)?.focus(); } return; }
   const t=e.target.closest('[data-chm],[data-rcm]');
   if(t){ const isR=t.hasAttribute('data-rcm'), id=isR?t.dataset.rcm:t.dataset.chm; (isR?resPick:chartPick)[id]=t.dataset.f; render();
     const again=document.querySelector(`[data-${isR?'rcm':'chm'}="${CSS.escape(id)}"][data-f="${CSS.escape(t.dataset.f)}"]`); again&&again.focus(); }
