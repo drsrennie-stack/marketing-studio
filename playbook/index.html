@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Client build walkthrough</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#FAF9F6,#151514);--panel:light-dark(#FFFFFF,#1C1C1A);--sunken:light-dark(#F3F1EC,#111110);--line:light-dark(#E4E0D8,#2C2B28);--line2:light-dark(#D3CEC3,#3D3B37);--field:light-dark(#8A857B,#75716A);
+ --ink:light-dark(#1D1D1B,#ECEAE4);--ink2:light-dark(#45433F,#C4C1B9);--ink3:light-dark(#66635D,#9A978F);--accent:light-dark(#2F3A47,#D9DDE2);--on:light-dark(#FFFFFF,#151514);--ok:light-dark(#2F6B47,#7FBF97);--info:light-dark(#2F5878,#8DB6D6)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 Inter,Helvetica,Arial,sans-serif;overflow-x:clip}
+a{color:var(--info)}
+:focus-visible{outline:3px solid var(--info);outline-offset:2px}
+.skip{position:absolute;left:-9999px}.skip:focus{left:12px;top:12px;background:var(--accent);color:var(--on);padding:10px 14px;border-radius:4px;z-index:9}
+header{background:var(--panel);border-bottom:1px solid var(--line)}
+header .in{max-width:1180px;margin:0 auto;padding:22px 24px}
+h1{font-size:30px;line-height:1.1;margin:0 0 6px;font-weight:700}
+.lede{color:var(--ink2);margin:0;max-width:70ch}
+main{max-width:1180px;margin:0 auto;padding:20px 24px 60px;display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+@media(min-width:980px){main{grid-template-columns:260px minmax(0,1fr)}}
+nav.toc{align-self:start}
+@media(min-width:980px){nav.toc{position:sticky;top:16px}}
+nav.toc ol{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+nav.toc a{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:8px;align-items:center;text-decoration:none;color:var(--ink);padding:8px 10px;border-radius:4px;min-height:44px}
+nav.toc a:hover{background:var(--sunken)}
+.mini{height:6px;border-radius:3px;background:var(--line);overflow:hidden}.mini i{display:block;height:100%;background:var(--ok)}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:20px}
+.client{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+label{font-size:12px;font-weight:500;color:var(--ink3);display:block;margin-bottom:4px}
+input[type=text],select{width:100%;min-height:44px;font:16px Inter,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--field);border-radius:4px;padding:8px 10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+button{min-height:44px;padding:10px 16px;border-radius:4px;border:1px solid var(--line2);background:var(--panel);color:var(--ink);font:500 14px Inter,sans-serif;cursor:pointer}
+button.main{background:var(--accent);color:var(--on);border-color:var(--accent)}
+.overall{display:flex;gap:12px;align-items:center;margin-top:14px;flex-wrap:wrap}
+.overall .bar{flex:1 1 200px;height:10px;border-radius:5px;background:var(--line);overflow:hidden}.overall .bar i{display:block;height:100%;background:var(--ok);transition:width 300ms ease}
+section.step{scroll-margin-top:16px}
+.step h2{font-size:20px;margin:0 0 4px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.step h2 .n{color:var(--ink3);font-weight:600;font-size:14px}
+.why{color:var(--ink2);margin:0 0 12px}
+h3{font-size:13px;font-weight:600;color:var(--ink3);margin:16px 0 8px}
+ul.checks{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+ul.checks label{display:flex;gap:10px;align-items:flex-start;font-size:15px;font-weight:400;color:var(--ink);margin:0;min-height:36px;padding:6px 0;cursor:pointer}
+ul.checks input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--ok)}
+ul.checks input:checked+span{color:var(--ink3);text-decoration:line-through}
+.copy{border:1px solid var(--line);border-radius:6px;margin-top:10px;overflow:hidden}
+.copy .top{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--sunken);padding:6px 6px 6px 12px;flex-wrap:wrap}
+.copy .top b{font-size:13px;font-weight:600}
+.copy pre{margin:0;padding:12px;white-space:pre-wrap;font:13px/1.55 Inter,sans-serif;color:var(--ink2);max-height:280px;overflow:auto}
+.tag{font-size:12px;color:var(--ink3);font-weight:500}
+#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--accent);color:var(--on);padding:10px 16px;border-radius:4px;opacity:0;transition:opacity 200ms ease;pointer-events:none}
+#toast.on{opacity:1}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media print{
+ @page{margin:14mm}
+ body{background:#fff;color:#000;font-size:11pt}
+ nav.toc,.row,.copy .top button,#toast,.skip,.overall .bar{display:none!important}
+ main{display:block;padding:0}.box{border:0;padding:0 0 10pt;break-inside:auto}
+ .copy pre{max-height:none;overflow:visible;color:#000}
+ section.step{break-before:auto}
+ ul.checks input:checked+span{text-decoration:none}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#steps">Skip to the steps</a>
+<header><div class="in">
+  <h1>Client build walkthrough</h1>
+  <p class="lede">The same ten steps for every client website, in order. Type the client's details once and every copy block below fills in with their name. Tick boxes as you go; they save in this browser for each client.</p>
+</div></header>
+<main>
+  <nav class="toc" aria-label="Steps"><ol id="toc"></ol></nav>
+  <div id="steps" style="display:grid;gap:18px">
+    <section class="box" aria-labelledby="c-h">
+      <h2 id="c-h" style="font-size:18px;margin:0 0 12px">Client</h2>
+      <div class="client">
+        <div><label for="pick">Saved clients</label><select id="pick"></select></div>
+        <div><label for="biz">Business name</label><input type="text" id="biz" placeholder="Apex Tree Service"></div>
+        <div><label for="contact">Owner's first name</label><input type="text" id="contact" placeholder="Jason"></div>
+        <div><label for="domain">Domain (if they have one)</label><input type="text" id="domain" placeholder="apextreeservicewi.com"></div>
+        <div><label for="slug">Short name (repo and page names)</label><input type="text" id="slug" placeholder="apex-tree-service"></div>
+      </div>
+      <div class="row"><button type="button" class="main" id="saveClient">Save this client</button><button type="button" id="newClient">New client</button><button type="button" id="pdf">Download PDF</button><button type="button" id="copyAll">Copy everything</button></div>
+      <div class="overall"><strong id="overallTxt">0 of 0 done</strong><div class="bar" aria-hidden="true"><i id="overallBar"></i></div></div>
+    </section>
+    <div id="list"></div>
+  </div>
+</main>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+{
+const INBOX = 'https://script.google.com/macros/s/AKfycby1D3sIlCUNMcrcFItGK80NB7Dg-X0vGKuzpxNRil2tCejVzR7WKbMnldZZKb3ltMBYBA/exec';
+const INBOX_PAGE = 'https://drsrennie-stack.github.io/marketing-studio/review/inbox/';
+/* Each step: title, why it matters, checklist, and copy blocks. {BIZ} {NAME} {SLUG} {DOMAIN} {SITE} fill in from the client form. */
+const STEPS = [
+{ t: 'Standing rules for the client project', why: 'Paste this into the Claude project instructions for this client once, before any building. Every build after that follows the same rules.',
+  checks: ['Created a Claude project for {BIZ}', 'Pasted the standing rules below into its instructions', 'Made a Google Drive folder: Launch Studio Client Uploads / {BIZ}'],
+  copies: [{ label: 'Project instructions (paste once)', text:
+`Client: {BIZ}. Owner: {NAME}. Repo: drsrennie-stack/{SLUG} (GitHub Pages). Domain: {DOMAIN}.
+
+Build rules:
+- Deliver complete, ready-to-push files. Plain language. No em dashes.
+- Only put facts on the site that {NAME} confirmed in writing (licenses, insurance, years, service area, prices). Never invent testimonials, reviews, credentials or results. If something is unknown, leave it off and ask me.
+- No street address unless {NAME} asks for it. Phone and email only.
+- WCAG 2.2 AA minimum: semantic HTML, one h1 per page, labels on every field, 44px targets, visible focus, skip link, alt text, reduced motion. Every project ships compliance-notes.md.
+- Every HTML file gets the iframe height-sender script before the closing body tag. Internal links use target="_top"; outside links use target="_blank" rel="noopener".
+- Stock photos only from free-license sources, credited in the README. Replace with the client's own photos when they arrive.
+
+Review Inbox: before finishing any questionnaire, intake form, feedback or review page, ask me "Do you want the answers saved in your Review Inbox?" If yes, the page POSTs to ${INBOX} with Content-Type text/plain;charset=utf-8 and JSON { kind ("form" for questionnaires), business: "{BIZ}", page, pageTitle, reviewer, overall, items: [{ id, date (section), title (question or item), choice ("" or Approve/Changes), notes (answer) }], website: "" }. Only say sent when the reply is {"ok":true}; otherwise keep answers and offer Try again, Copy and Email. Save answers in the browser as they go, and give the person Copy my answers and Save as PDF at the end. Never collect health details, passwords or payment info this way.` }] },
+{ t: 'Intake questionnaire', why: 'Gets every fact for the site in writing before you build, so nothing on the site is a guess.',
+  checks: ['Questionnaire page built in the {SLUG} repo (questionnaire.html)', 'Connected to the Review Inbox and tested with "Test from Claude"', 'Deleted the test row from the sheet', 'Added it to review/pages.json in marketing-studio', 'Sent the link to {NAME}', 'Answers arrived in the inbox'],
+  copies: [{ label: 'Ask Claude to build it', text:
+`Build an intake questionnaire for {BIZ} at questionnaire.html in drsrennie-stack/{SLUG}. One short section per screen, about 10 minutes, saves as they go. Sections: business basics (name as shown, town, years, hours, can customers text), service area, services offered (tick list), insurance and credentials (only what they have in writing), how a job works, payment, crew, links and photos, in your own words. Save answers to my Review Inbox (kind "form", page "{SLUG}-intake", pageTitle "Website questions"). Test it once and tell me the link.` },
+  { label: 'Text to {NAME}', text:
+`Hi {NAME}, it's Sharilyn. Here are a few quick questions so everything on the {BIZ} website is accurate: {SITE}questionnaire.html
+It takes about 10 minutes and saves as you go, so you can stop and come back on the same phone. When you tap Finish, it comes straight to me.` }] },
+{ t: 'Brand, photos and permissions', why: 'The look comes from the client\'s own logo and photos. Permission in writing protects you both.',
+  checks: ['Logo files received (PNG with a clear background, or the original file)', 'Brand colors and fonts noted, or chosen together', 'Client photos received, or stock chosen as a placeholder', 'Written OK for any photo showing a customer or employee', 'Social links collected (Facebook, Instagram, Google Business Profile)'],
+  copies: [{ label: 'Text to {NAME}', text:
+`Hi {NAME}, for the {BIZ} site could you send me:
+1. Your logo (the original file if you have it, or the clearest picture)
+2. Any job photos you like, before-and-after especially. No customer faces unless they said yes.
+3. A photo of you and anyone on the crew, one at a time
+4. Your Facebook, Instagram and Google Business Profile links
+You can text them here or drop them in this folder: (paste the Drive folder link)` }] },
+{ t: 'Build the site', why: 'Home page plus focused pages for the services people search for, all following the standing rules.',
+  checks: ['Home page', 'One page per main service people search for', 'Booking or contact page', 'Phone, email and service area match the questionnaire', 'README with quick edits (phone, links, hours)', 'Iframe height sender and link targets on every page'],
+  copies: [{ label: 'Ask Claude to build it', text:
+`Build the {BIZ} website in drsrennie-stack/{SLUG} from {NAME}'s questionnaire answers in my Review Inbox and the files in the client Drive folder. Pages: index.html (home), one landing page for each main service, and book.html (pick service, day and time of day; request saves to my Review Inbox, kind "form", page "{SLUG}-booking"). Follow the project's build rules. Add a README with quick edits and a compliance-notes.md.` }] },
+{ t: 'Client review round', why: 'The client approves or asks for changes on each page in one place, and nothing gets lost in texts.',
+  checks: ['Review page made (Approve or Changes for each page)', 'Link sent to {NAME}', 'Review arrived in the inbox', 'All changes made', 'Second round sent if needed'],
+  copies: [{ label: 'Ask Claude to make the review page', text:
+`Make an approve-or-change review page for the {BIZ} website in marketing-studio/review/{SLUG}-site-review/ using the review template. One item per page of the site with a full-page screenshot, brand "neutral". Add it to review/pages.json and give me the link.` },
+  { label: 'Text to {NAME}', text:
+`Hi {NAME}, the first version of the {BIZ} site is ready for you to look over: https://drsrennie-stack.github.io/marketing-studio/review/{SLUG}-site-review/
+Tap Approve or Changes on each page and type anything you want different, then press Send at the bottom. It comes straight to me.` }] },
+{ t: 'Accessibility check', why: 'Every site meets WCAG 2.2 AA before launch and has its compliance notes on file.',
+  checks: ['Audit run on every page', 'Fixes made', 'compliance-notes.md saved in the repo', 'Checked on a phone with keyboard and zoom'],
+  copies: [{ label: 'Ask Claude', text: `Run the wcag-audit on every page in drsrennie-stack/{SLUG}, fix what can be fixed, and update compliance-notes.md with the contrast table, keyboard flow and known limits.` }] },
+{ t: 'Domain and GitHub Pages', why: 'Puts the site on the client\'s own web address with a secure (https) connection.',
+  checks: ['Repo Settings > Pages: Deploy from branch main, folder / (root)', 'CNAME file in the repo with www.{DOMAIN}', 'DNS records added at the domain company (below)', 'Enforce HTTPS ticked once the certificate is ready', 'Site opens at https://www.{DOMAIN}'],
+  copies: [{ label: 'DNS records to add', text:
+`CNAME  host: www   points to: drsrennie-stack.github.io
+A      host: @     points to: 185.199.108.153
+A      host: @     points to: 185.199.109.153
+A      host: @     points to: 185.199.110.153
+A      host: @     points to: 185.199.111.153
+Remove any old A record or "parked" forwarding for @ first. Do not touch MX (email) records.` }] },
+{ t: 'Google and search', why: 'Helps local customers find the business on Google and Maps.',
+  checks: ['Every page has its own title and description', 'LocalBusiness details (name, phone, area, hours) in the home page code', 'Google Business Profile: category, hours, description, website link', 'Google Search Console: site verified and sitemap sent', 'Asked {NAME} for 3 to 5 happy customers to ask for Google reviews'],
+  copies: [{ label: 'Ask Claude', text: `Check SEO on every page of drsrennie-stack/{SLUG}: unique titles and descriptions, one h1, alt text, LocalBusiness JSON-LD on the home page using only confirmed facts, a sitemap.xml and robots.txt. Then draft a Google Business Profile description (under 750 characters, no prices, no claims we can't back up).` }] },
+{ t: 'Forms and booking go live', why: 'Every form is tested end to end on the live site before anyone else uses it.',
+  checks: ['Each form sent once from the live site', 'Each test arrived in the Review Inbox and email', 'Test rows deleted', '{NAME} knows how requests reach them and how fast to answer'],
+  copies: [{ label: 'Check the inbox', text: INBOX_PAGE }] },
+{ t: 'Launch and handoff', why: 'The client knows what they have, how to reach you, and what happens next.',
+  checks: ['Final walk-through with {NAME}', 'Handoff message sent', 'README quick edits explained', '30-day check-in on the calendar', 'Added to the Marketing Studio dashboard'],
+  copies: [{ label: 'Handoff message to {NAME}', text:
+`Hi {NAME}, the {BIZ} website is live at https://www.{DOMAIN}
+What you have:
+- Home page and a page for each main service
+- A booking page. Requests come to me and I pass them to you (or straight to you once you choose)
+- Works on phones and meets accessibility standards
+Next steps: please ask 3 to 5 happy customers to leave a Google review, and send me any new job photos. I'll check in about 30 days from now with how the site is doing.` }] }
+];
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = { get(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch(e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} } };
+const slugify = s => s.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+let clients = store.get('playbook-clients') || {};
+let cur = store.get('playbook-current') || '';
+const val = () => {
+  const biz = $('biz').value.trim(), slug = $('slug').value.trim() || slugify(biz);
+  return { BIZ: biz || '(business name)', NAME: $('contact').value.trim() || '(owner)', SLUG: slug || '(short-name)', DOMAIN: $('domain').value.trim() || '(domain)', SITE: slug ? `https://drsrennie-stack.github.io/${slug}/` : '(site link)/' };
+};
+const fill = s => { const v = val(); return s.replace(/\{(BIZ|NAME|SLUG|DOMAIN|SITE)\}/g, (_, k) => v[k]); };
+const ticks = () => (clients[cur] && clients[cur].ticks) || {};
+
+function draw() {
+  const tk = ticks();
+  $('list').innerHTML = STEPS.map((s, i) => `<section class="box step" id="step-${i + 1}" aria-labelledby="h-${i + 1}">
+    <h2 id="h-${i + 1}"><span class="n">Step ${i + 1}</span> ${esc(fill(s.t))}</h2><p class="why">${esc(fill(s.why))}</p>
+    <h3>Checklist</h3><ul class="checks">${s.checks.map((c, j) => `<li><label for="t-${i}-${j}"><input type="checkbox" id="t-${i}-${j}" data-k="${i}-${j}"${tk[i + '-' + j] ? ' checked' : ''}><span>${esc(fill(c))}</span></label></li>`).join('')}</ul>
+    ${s.copies.length ? '<h3>Copy and paste</h3>' : ''}${s.copies.map((c, j) => `<div class="copy"><div class="top"><b>${esc(fill(c.label))}</b><button type="button" data-copy="${i}-${j}">Copy</button></div><pre tabindex="0" aria-label="${esc(fill(c.label))}">${esc(fill(c.text))}</pre></div>`).join('')}
+  </section>`).join('');
+  progress();
+}
+function progress() {
+  const tk = ticks(); let all = 0, done = 0;
+  $('toc').innerHTML = STEPS.map((s, i) => { const n = s.checks.length, d = s.checks.filter((_, j) => tk[i + '-' + j]).length; all += n; done += d;
+    return `<li><a href="#step-${i + 1}"><span>${i + 1}. ${esc(fill(s.t))}</span><span class="mini" role="img" aria-label="${d} of ${n} done"><i style="width:${n ? d / n * 100 : 0}%"></i></span></a></li>`; }).join('');
+  $('overallTxt').textContent = `${done} of ${all} done` + (cur ? ` for ${cur}` : '');
+  $('overallBar').style.width = (all ? done / all * 100 : 0) + '%';
+}
+function picker() {
+  const names = Object.keys(clients).sort();
+  $('pick').innerHTML = '<option value="">Choose a client</option>' + names.map(n => `<option${n === cur ? ' selected' : ''}>${esc(n)}</option>`).join('');
+}
+function load(name) {
+  cur = name; store.set('playbook-current', cur);
+  const c = clients[name] || {};
+  $('biz').value = c.biz || ''; $('contact').value = c.contact || ''; $('domain').value = c.domain || ''; $('slug').value = c.slug || '';
+  picker(); draw();
+}
+function saveClient(quiet) {
+  const biz = $('biz').value.trim(); if (!biz) { if (!quiet) toast('Type the business name first.'); return; }
+  const old = clients[cur] || {};
+  if (cur && cur !== biz) delete clients[cur];
+  clients[biz] = { biz, contact: $('contact').value.trim(), domain: $('domain').value.trim(), slug: $('slug').value.trim() || slugify(biz), ticks: old.ticks || {} };
+  cur = biz; store.set('playbook-clients', clients); store.set('playbook-current', cur); picker(); progress();
+  if (!quiet) toast('Saved ' + biz + '.');
+}
+let tt; const toast = m => { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 1800); };
+
+['biz', 'contact', 'domain', 'slug'].forEach(id => $(id).addEventListener('input', () => { if (id === 'biz' && !$('slug').dataset.touched) $('slug').placeholder = slugify($('biz').value) || 'apex-tree-service'; if (cur && $('biz').value.trim()) saveClient(true); draw(); }));
+$('slug').addEventListener('input', () => $('slug').dataset.touched = '1');
+$('pick').addEventListener('change', e => load(e.target.value));
+$('saveClient').addEventListener('click', () => saveClient());
+$('newClient').addEventListener('click', () => { cur = ''; store.set('playbook-current', ''); ['biz', 'contact', 'domain', 'slug'].forEach(id => $(id).value = ''); picker(); draw(); $('biz').focus(); });
+$('pdf').addEventListener('click', () => window.print());
+$('copyAll').addEventListener('click', async () => {
+  const txt = STEPS.map((s, i) => `STEP ${i + 1}: ${fill(s.t)}\n${fill(s.why)}\n` + s.checks.map(c => `[ ] ${fill(c)}`).join('\n') + s.copies.map(c => `\n\n${fill(c.label)}:\n${fill(c.text)}`).join('')).join('\n\n');
+  try { await navigator.clipboard.writeText(txt); toast('Copied the whole walkthrough.'); } catch(e) { toast('Copy did not work here.'); }
+});
+document.addEventListener('change', e => {
+  const k = e.target.dataset && e.target.dataset.k; if (!k) return;
+  if (!cur) saveClient(true);
+  if (!cur) { e.target.checked = false; toast('Type the business name first so ticks save for that client.'); return; }
+  const c = clients[cur]; c.ticks = c.ticks || {}; c.ticks[k] = e.target.checked; store.set('playbook-clients', clients); progress();
+});
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-copy]'); if (!b) return;
+  const [i, j] = b.dataset.copy.split('-').map(Number);
+  try { await navigator.clipboard.writeText(fill(STEPS[i].copies[j].text)); b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy', 1600); }
+  catch(x) { toast('Copy did not work here. Select the text and copy it.'); }
+});
+load(cur);
+
+/* Height sender for iframes (Kajabi) */
+const sendHeight = () => { if (parent !== window) parent.postMessage({ id: 'client-build-walkthrough', height: document.documentElement.scrollHeight }, '*'); };
+const ro = new ResizeObserver(sendHeight); ro.observe(document.body);
+addEventListener('load', sendHeight); addEventListener('resize', sendHeight);
+}
+</script>
+</body>
+</html>
