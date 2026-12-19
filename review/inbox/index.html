@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Review inbox</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#FAF9F6,#151514);--panel:light-dark(#FFFFFF,#1C1C1A);--sunken:light-dark(#F3F1EC,#111110);--line:light-dark(#E4E0D8,#2C2B28);--line2:light-dark(#D3CEC3,#3D3B37);--field:light-dark(#8A857B,#75716A);
+ --ink:light-dark(#1D1D1B,#ECEAE4);--ink2:light-dark(#45433F,#C4C1B9);--ink3:light-dark(#66635D,#9A978F);--accent:light-dark(#2F3A47,#D9DDE2);--on:light-dark(#FFFFFF,#151514);--ok:light-dark(#2F6B47,#7FBF97);--risk:light-dark(#A3321F,#EE8E7C);--info:light-dark(#2F5878,#8DB6D6)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 Inter,Helvetica,Arial,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
+a{color:var(--info)}
+:focus-visible{outline:3px solid var(--info);outline-offset:2px}
+.skip{position:absolute;left:-9999px}.skip:focus{left:12px;top:12px;background:var(--accent);color:var(--on);padding:10px 14px;border-radius:4px;z-index:9}
+header{border-bottom:1px solid var(--line);background:var(--panel)}
+header div{max-width:1240px;margin:0 auto;padding:16px 24px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+h1{font-size:22px;font-weight:700;margin:0;flex:1 1 auto}
+main{max-width:1240px;margin:0 auto;padding:20px 24px 60px}
+h2{font-size:15px;font-weight:600;margin:0 0 12px}
+section.box{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:18px;margin-bottom:18px}
+button,.btn{min-height:44px;padding:10px 16px;border-radius:4px;border:1px solid var(--line2);background:var(--panel);color:var(--ink);font:500 14px Inter,sans-serif;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+button.main{background:var(--accent);color:var(--on);border-color:var(--accent)}
+input,select{min-height:44px;font:16px Inter,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--field);border-radius:4px;padding:8px 10px}
+label{font-size:12px;color:var(--ink3);display:block;margin-bottom:4px;font-weight:500}
+.filters{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+.filters>div{flex:1 1 180px}
+.filters input,.filters select{width:100%}
+.check{display:flex;gap:8px;align-items:center;min-height:44px;font-size:14px;color:var(--ink)}
+.check input{min-height:0;width:20px;height:20px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.kpi{border:1px solid var(--line);border-radius:6px;padding:12px}
+.kpi b{display:block;font-size:26px;font-weight:700}
+.kpi span{color:var(--ink3);font-size:12px}
+.pagebars{display:grid;gap:12px}
+.pb .top{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13px}
+.track{display:flex;height:14px;border-radius:3px;overflow:hidden;background:var(--sunken);margin-top:6px}
+.track i{display:block;height:100%}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--ink2);margin-top:10px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.list{display:grid;gap:12px}
+details.rv{background:var(--panel);border:1px solid var(--line);border-radius:6px;transition:transform 200ms ease,box-shadow 200ms ease}
+details.rv:hover{transform:translateY(-2px);box-shadow:0 8px 16px rgba(0,0,0,.08)}
+details.rv>summary{list-style:none;cursor:pointer;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center}
+details.rv>summary::-webkit-details-marker{display:none}
+.who{font-size:15px;font-weight:600}
+.meta{color:var(--ink3);font-size:13px}
+.tally{font-size:13px;white-space:nowrap}
+.rv .body{padding:0 16px 16px;border-top:1px solid var(--line)}
+.overall{background:var(--sunken);border-radius:4px;padding:10px 12px;margin:12px 0 0}
+table{width:100%;border-collapse:collapse;margin-top:12px;font-size:13px}
+th{text-align:left;color:var(--ink3);font-weight:500;padding:8px;border-bottom:1px solid var(--line2)}
+td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+.empty{color:var(--ink3);text-align:center;padding:30px}
+.pages{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:12px}
+.pg{border:1px solid var(--line);border-radius:6px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.pg .row{display:flex;gap:8px;flex-wrap:wrap}
+#status{min-height:1.5em;color:var(--ink2)}
+.lock{max-width:480px}
+.lock .row{display:flex;gap:8px;flex-wrap:wrap}.lock input{flex:1 1 220px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--ink3)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}details.rv:hover{transform:none}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to reviews</a>
+<header><div><h1>Review inbox</h1>
+<a class="btn" id="sheetLink" href="#" target="_blank" rel="noopener">Open the Google Sheet</a>
+<button type="button" class="main" id="refresh">Refresh</button></div></header>
+<main id="main">
+  <section class="box lock" id="lock" hidden aria-labelledby="lock-h">
+    <h2 id="lock-h">Unlock your inbox</h2>
+    <p>Paste the inbox key from the Settings tab of your Review Inbox sheet. This browser will remember it.</p>
+    <form id="keyForm" class="row"><label class="sr" for="key" style="position:absolute;left:-9999px">Inbox key</label><input id="key" type="text" autocomplete="off" spellcheck="false" placeholder="Inbox key"><button class="main" type="submit">Unlock</button></form>
+  </section>
+  <p id="status" role="status" aria-live="polite"></p>
+  <div id="app" hidden>
+    <section class="box" aria-labelledby="sum-h"><h2 id="sum-h">At a glance</h2><div class="kpis" id="kpis"></div></section>
+    <section class="box" aria-labelledby="pb-h"><h2 id="pb-h">Decisions by review page</h2><div class="pagebars" id="pagebars"></div>
+      <div class="legend"><span><i class="dot" style="background:var(--ok)"></i>Approved</span><span><i class="dot" style="background:var(--risk)"></i>Changes</span><span><i class="dot" style="background:var(--line2)"></i>Not marked</span></div></section>
+    <section class="box" aria-labelledby="f-h"><h2 id="f-h">Reviews</h2>
+      <div class="filters">
+        <div><label for="fBiz">Business</label><select id="fBiz"></select></div>
+        <div><label for="fPage">Review page</label><select id="fPage"></select></div>
+        <div><label for="fText">Search names and notes</label><input id="fText" type="search"></div>
+        <div><label class="check" for="fChanges"><input type="checkbox" id="fChanges"> Only items that need changes</label></div>
+      </div>
+      <div class="list" id="list" style="margin-top:16px"></div>
+    </section>
+  </div>
+  <section class="box" aria-labelledby="pages-h"><h2 id="pages-h">Your review pages</h2><p class="meta">Copy a link and text or email it to whoever should review.</p><div class="pages" id="pages"></div></section>
+</main>
+<script src="../config.js"></script>
+<script>
+{
+const CFG = window.REVIEW_CONFIG || {};
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const get = k => { try { return localStorage.getItem(k); } catch(e) { return null; } };
+const put = (k,v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch(e) {} };
+const when = s => { const d = new Date(s); return isNaN(d) ? '' : d.toLocaleString([], { month:'short', day:'numeric', year:'numeric', hour:'numeric', minute:'2-digit' }); };
+let data = { reviews: [], items: [] };
+$('sheetLink').href = CFG.sheet || '#';
+
+async function pages() {
+  let list = [];
+  try { list = await (await fetch('../pages.json', { cache: 'no-cache' })).json(); } catch(e) {}
+  const base = new URL('../', location.href).href;
+  $('pages').innerHTML = list.length ? list.map(p => `<div class="pg"><div><div class="meta">${esc(p.business)}</div><strong>${esc(p.title)}</strong></div>
+    <div class="row"><a class="btn" href="${esc(base + p.slug + '/')}" target="_blank" rel="noopener">Open</a><button type="button" data-copy="${esc(base + p.slug + '/')}">Copy link</button></div></div>`).join('') : '<p class="empty">No review pages yet.</p>';
+}
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-copy]'); if (!b) return;
+  try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy link', 1800); }
+  catch(x) { $('status').textContent = 'Copy did not work here. The link is: ' + b.dataset.copy; }
+});
+
+async function load() {
+  const key = get('review-inbox-key');
+  if (!CFG.endpoint) { $('status').textContent = 'The inbox is not connected yet. It switches on once the Apps Script is deployed.'; return; }
+  if (!key) { $('lock').hidden = false; $('app').hidden = true; return; }
+  $('status').textContent = 'Loading reviews...';
+  try {
+    const res = await fetch(CFG.endpoint + '?key=' + encodeURIComponent(key));
+    const out = await res.json();
+    if (!out.ok) { put('review-inbox-key', null); $('lock').hidden = false; $('app').hidden = true; $('status').textContent = 'That key did not work. Check the Settings tab of the sheet.'; return; }
+    data = out; if (out.sheet) $('sheetLink').href = out.sheet;
+    $('lock').hidden = true; $('app').hidden = false;
+    $('status').textContent = `Updated ${when(new Date())}.`;
+    fillFilters(); draw();
+  } catch(e) { $('status').textContent = 'Could not reach the sheet. Check your connection and press Refresh.'; }
+}
+
+function fillFilters() {
+  const opt = (arr, all) => `<option value="">${all}</option>` + arr.map(v => `<option>${esc(v)}</option>`).join('');
+  const keepB = $('fBiz').value, keepP = $('fPage').value;
+  $('fBiz').innerHTML = opt([...new Set(data.reviews.map(r => r['Business']))].filter(Boolean).sort(), 'All businesses');
+  $('fPage').innerHTML = opt([...new Set(data.reviews.map(r => r['Page title'] || r['Page']))].filter(Boolean).sort(), 'All pages');
+  $('fBiz').value = keepB; $('fPage').value = keepP;
+}
+
+function draw() {
+  const b = $('fBiz').value, p = $('fPage').value, q = $('fText').value.trim().toLowerCase(), onlyCh = $('fChanges').checked;
+  const itemsOf = id => data.items.filter(i => i['Review ID'] === id);
+  let rv = data.reviews.filter(r => (!b || r['Business'] === b) && (!p || (r['Page title'] || r['Page']) === p));
+  if (q) rv = rv.filter(r => [r['Reviewer'], r['Overall notes'], ...itemsOf(r['Review ID']).map(i => i['Notes'] + ' ' + i['Item'])].join(' ').toLowerCase().includes(q));
+  rv.sort((a, c) => new Date(c['Received']) - new Date(a['Received']));
+  const sum = k => rv.reduce((s, r) => s + (+r[k] || 0), 0);
+  $('kpis').innerHTML = [[rv.length, 'Reviews'], [new Set(rv.map(r => r['Reviewer'])).size, 'People'], [sum('Approved'), 'Items approved'], [sum('Changes'), 'Items needing changes']]
+    .map(([v, l]) => `<div class="kpi"><b>${v}</b><span>${l}</span></div>`).join('');
+  // One bar per page, built from each person's newest review of that page.
+  const latest = {};
+  rv.forEach(r => { const k = (r['Page title'] || r['Page']) + '|' + r['Reviewer']; if (!latest[k]) latest[k] = r; });
+  const byPage = {};
+  Object.values(latest).forEach(r => { const k = r['Page title'] || r['Page']; const o = byPage[k] = byPage[k] || { biz: r['Business'], a: 0, c: 0, n: 0, people: [] }; o.a += +r['Approved'] || 0; o.c += +r['Changes'] || 0; o.n += +r['Not marked'] || 0; o.people.push(r['Reviewer']); });
+  $('pagebars').innerHTML = Object.keys(byPage).length ? Object.entries(byPage).map(([k, o]) => { const t = o.a + o.c + o.n || 1;
+    return `<div class="pb"><div class="top"><span><strong>${esc(k)}</strong> <span class="meta">${esc(o.biz)} · ${esc(o.people.join(', '))}</span></span><span>${o.a} approved · ${o.c} changes · ${o.n} not marked</span></div>
+    <div class="track" role="img" aria-label="${esc(k)}: ${o.a} approved, ${o.c} changes, ${o.n} not marked"><i style="width:${o.a/t*100}%;background:var(--ok)"></i><i style="width:${o.c/t*100}%;background:var(--risk)"></i><i style="width:${o.n/t*100}%;background:var(--line2)"></i></div></div>`; }).join('') : '<p class="empty">No reviews yet.</p>';
+  $('list').innerHTML = rv.length ? rv.map((r, i) => {
+    let its = itemsOf(r['Review ID']);
+    if (onlyCh) its = its.filter(x => x['Decision'] && x['Decision'] !== 'Approve' && x['Decision'] !== 'Not marked');
+    if (onlyCh && !its.length) return '';
+    const col = d => d === 'Approve' ? 'var(--ok)' : d === 'Not marked' ? 'var(--line2)' : 'var(--risk)';
+    return `<details class="rv"${i === 0 ? ' open' : ''}><summary><span><span class="who">${esc(r['Reviewer'])}</span> <span class="meta">reviewed ${esc(r['Page title'] || r['Page'])} · ${esc(r['Business'])} · ${esc(when(r['Received']))}</span></span>
+      <span class="tally"><i class="dot" style="background:var(--ok)"></i>${+r['Approved'] || 0} &nbsp;<i class="dot" style="background:var(--risk)"></i>${+r['Changes'] || 0}</span></summary>
+      <div class="body">${r['Overall notes'] ? `<p class="overall"><strong>Overall:</strong> ${esc(r['Overall notes'])}</p>` : ''}
+      <table class="stack"><thead><tr><th>Date</th><th>Item</th><th>Decision</th><th>Notes</th></tr></thead><tbody>${its.map(x => `<tr><td data-l="Date">${esc(x['Item date'])}</td><td data-l="Item">${esc(x['Item'])}</td><td data-l="Decision"><i class="dot" style="background:${col(x['Decision'])}"></i>${esc(x['Decision'])}</td><td data-l="Notes">${esc(x['Notes'])}</td></tr>`).join('')}</tbody></table></div></details>`;
+  }).join('') || '<p class="empty">Nothing matches these filters.</p>' : '<p class="empty">No reviews yet. When someone presses Send, it shows up here and in your email.</p>';
+}
+
+['fBiz', 'fPage', 'fText', 'fChanges'].forEach(id => $(id).addEventListener('input', draw));
+$('keyForm').addEventListener('submit', e => { e.preventDefault(); const k = $('key').value.trim(); if (k) { put('review-inbox-key', k); load(); } });
+$('refresh').addEventListener('click', load);
+pages(); load();
+}
+</script>
+</body>
+</html>

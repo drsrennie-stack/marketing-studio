@@ -1,0 +1,380 @@
+{
+ "slug": "refinery-january-2027",
+ "business": "Refinery Aesthetics",
+ "brand": "refinery",
+ "title": "January videos",
+ "logo": "logo.png",
+ "intro": "Sixteen short videos posting on Facebook and Instagram at 9 AM Central. Each one shows a still on the left and the video on the right. Watch, mark Approve or Changes, then press Send at the bottom.",
+ "choices": [
+  "Approve",
+  "Changes"
+ ],
+ "moreLabel": "Footage ideas for this one",
+ "tips": {
+  "title": "Want to swap in real local footage?",
+  "text": "These videos use stock photos for now. Short clips of real central Wisconsin will make people recognize home. If you film something, text it to Sharilyn and she can swap it in. Each video below has ideas.",
+  "list": [
+   "Hold the phone upright (vertical) and keep it still, or move slowly.",
+   "5 to 10 seconds a clip is plenty. Film two or three takes.",
+   "No faces, license plates or house numbers. Hands, scenery and objects are perfect.",
+   "Best light: mid-morning or late afternoon sun on snow.",
+   "Local spots people know: Schmeeckle Reserve, the Green Circle Trail, Pfiffner Pioneer Park, the Wisconsin River, Lake DuBay, downtown Stevens Point, the Plover village sign, County Road W into Bancroft.",
+   "Turn the sound off or ignore it. We add music."
+  ]
+ },
+ "footer": "Refinery Aesthetics \u00b7 Serving Stevens Point, Plover and Bancroft",
+ "items": [
+  {
+   "id": "01-jan05-january-is-for-you",
+   "group": "Week 1",
+   "date": "Tue, Jan 5",
+   "title": "January is for you",
+   "description": "You took care of everyone in December. Now book a little time for yourself.",
+   "more": "Steam rising from a mug by a frosty window. A blanket and a book by the fire. Snow falling outside at dusk.",
+   "media": [
+    {
+     "type": "image",
+     "src": "media/01-jan05-january-is-for-you-still.jpg",
+     "alt": "Still image for January is for you",
+     "label": "Still"
+    },
+    {
+     "type": "video",
+     "src": "media/01-jan05-january-is-for-you.mp4",
+     "poster": "media/01-jan05-january-is-for-you-poster.jpg",
+     "label": "Video"
+    }
+   ]
+  },
+  {
+   "id": "02-jan06-winter-skin",
+   "group": "Week 1",
+   "date": "Wed, Jan 6",
+   "title": "Winter skin",
+   "description": "Why skin feels tight in a Wisconsin winter, plus two easy fixes.",
+   "more": "Frost on a window up close. Your breath in cold morning air. A humidifier misting on a nightstand. Hands rubbing in lotion.",
+   "media": [
+    {
+     "type": "image",
+     "src": "media/02-jan06-winter-skin-still.jpg",
+     "alt": "Still image for Winter skin",
+     "label": "Still"
+    },
+    {
+     "type": "video",
+     "src": "media/02-jan06-winter-skin.mp4",
+     "poster": "media/02-jan06-winter-skin-poster.jpg",
+     "label": "Video"
+    }
+   ]
+  },
+  {
+   "id": "03-jan07-resolutions",
+   "group": "Week 1",
+   "date": "Thu, Jan 7",
+   "title": "Resolutions you can keep",
+   "description": "SPF every day, moisturize twice a day, and one appointment for you.",
+   "more": "A new planner opening to January. Sunscreen on a bathroom counter with snow outside the window. A pen circling a date.",
+   "media": [
+    {
+     "type": "image",
+     "src": "media/03-jan07-resolutions-still.jpg",
+     "alt": "Still image for Resolutions you can keep",
+     "label": "Still"
+    },
+    {
+     "type": "video",
+     "src": "media/03-jan07-resolutions.mp4",
+     "poster": "media/03-jan07-resolutions-poster.jpg",
+     "label": "Video"
+    }
+   ]
+  },
+  {
+   "id": "04-jan08-central-wisconsin-winter",
+   "group": "Week 1",
+   "date": "Fri, Jan 8",
+   "title": "Central Wisconsin winter",
+   "description": "Snowboarding at Rib Mountain, cross-country skiing, ice fishing, snowmobiling to fish fry and the Badger State Winter Games.",
+   "more": "Snowboarders on Rib Mountain from far away. Cross-country ski tracks on a local trail. Ice shanties on Lake DuBay. Snowmobiles parked outside a supper club for fish fry. Badger State Winter Games signs or race course (no close-up faces).",
+   "media": [
+    {
+     "type": "image",
+     "src": "media/04-jan08-central-wisconsin-winter-still.jpg",
+     "alt": "Still image for Central Wisconsin winter",
+     "label": "Still"
+    },
+    {
+     "type": "video",
+     "src": "media/04-jan08-central-wisconsin-winter.mp4",
+     "poster": "media/04-jan08-central-wisconsin-winter-poster.jpg",
+     "label": "Video"
+    }
+   ]
+  },
+  {
+   "id": "05-jan12-collagen-elastin",
+   "group": "Week 2",
+   "date": "Tue, Jan 12",
+   "title": "Collagen and elastin",
+   "description": "What keeps skin firm and springy, why daily SPF matters, and an invite to ask about wrinkle relaxers.",
+   "more": "Slow pan of snowy pines at Schmeeckle Reserve. Sun coming through frosty branches. Any calm, pretty winter scene.",
+   "media": [
+    {
+     "type": "image",
+     "src": "media/05-jan12-collagen-elastin-still.jpg",
+     "alt": "Still image for Collagen and elastin",
+     "label": "Still"
+    },
+    {
+     "type": "video",
+     "src": "media/05-jan12-collagen-elastin.mp4",
+     "poster": "media/05-jan12-collagen-elastin-poster.jpg",
+     "label": "Video"
+    }
+   ]
+  },
+  {
+   "id": "bridal-party-video-1",
+   "group": "Week 2",
+   "date": "Wed, Jan 13",
+   "title": "Bring your bridal party",
+   "description": "Wedding Wednesday: lip flips, wrinkle relaxers and skin consults for the whole crew.",
+   "more": "Bouquets on a table. Dresses on hangers. A local venue all decorated (Megan's To Have and Hold setups are perfect). Hands only, no faces.",
+   "media": [
+    {
+     "type": "image",
+     "src": "media/bridal-party-video-1-still.jpg",
+     "alt": "Still image for Bring your bridal party",
+     "label": "Still"
+    },
+    {
+     "type": "video",
+     "src": "media/bridal-party-video-1.mp4",
+     "poster": "media/bridal-party-video-1-poster.jpg",
+     "label": "Video"
+    }
+   ]
+  },
+  {
+   "id": "06-jan14-first-visit",
+   "group": "Week 2",
+   "date": "Thu, Jan 14",
+   "title": "Your first visit",
+   "description": "What happens at a first visit, starting with a free consultation.",
+   "more": "The Refinery front door opening. The empty treatment room. The sign out front. A cup of tea waiting on the counter.",
+   "media": [
+    {
+     "type": "image",
+     "src": "media/06-jan14-first-visit-still.jpg",
+     "alt": "Still image for Your first visit",
+     "label": "Still"
+    },
+    {
+     "type": "video",
+     "src": "media/06-jan14-first-visit.mp4",
+     "poster": "media/06-jan14-first-visit-poster.jpg",
+     "label": "Video"
+    }
+   ]
+  },
+  {
+   "id": "07-jan15-close-to-home",
+   "group": "Week 2",
+   "date": "Fri, Jan 15",
+   "title": "Close to home",
+   "description": "Quiet, private, and close to Plover and Stevens Point.",
+   "more": "The drive on County Road W with snowy fields. The Bancroft sign. A short clip from the car showing how quick the trip is.",
+   "media": [
+    {
+     "type": "image",
+     "src": "media/07-jan15-close-to-home-still.jpg",
+     "alt": "Still image for Close to home",
+     "label": "Still"
+    },
+    {
+     "type": "video",
+     "src": "media/07-jan15-close-to-home.mp4",
+     "poster": "media/07-jan15-close-to-home-poster.jpg",
+     "label": "Video"
+    }
+   ]
+  },
+  {
+   "id": "08-jan19-frown-lines",
+   "group": "Week 3",
+   "date": "Tue, Jan 19",
+   "title": "Frown lines",
+   "description": "The two small muscles behind the 11s and the line across the nose.",
+   "more": "Not needed. This one is anatomy text. A quiet snowy morning shot could sit behind the last line.",
+   "media": [
+    {
+     "type": "image",
+     "src": "media/08-jan19-frown-lines-still.jpg",
+     "alt": "Still image for Frown lines",
+     "label": "Still"
+    },
+    {
+     "type": "video",
+     "src": "media/08-jan19-frown-lines.mp4",
+     "poster": "media/08-jan19-frown-lines-poster.jpg",
+     "label": "Video"
+    }
+   ]
+  },
+  {
+   "id": "bridal-party-video-2",
+   "group": "Week 3",
+   "date": "Wed, Jan 20",
+   "title": "Bridal Party Day",
+   "description": "Wedding Wednesday: a pre-wedding appointment for the bride, bridesmaids and moms.",
+   "more": "Robes hanging up. Glasses on a tray. A getting-ready room with good light. Hands toasting, no faces.",
+   "media": [
+    {
+     "type": "image",
+     "src": "media/bridal-party-video-2-still.jpg",
+     "alt": "Still image for Bridal Party Day",
+     "label": "Still"
+    },
+    {
+     "type": "video",
+     "src": "media/bridal-party-video-2.mp4",
+     "poster": "media/bridal-party-video-2-poster.jpg",
+     "label": "Video"
+    }
+   ]
+  },
+  {
+   "id": "09-jan21-plover-coming",
+   "group": "Week 3",
+   "date": "Thu, Jan 21",
+   "title": "Plover is coming",
+   "description": "Our Plover location opens in February 2027.",
+   "more": "The Plover village sign or water tower. The new Plover building from outside. A drive into Plover in the snow.",
+   "media": [
+    {
+     "type": "image",
+     "src": "media/09-jan21-plover-coming-still.jpg",
+     "alt": "Still image for Plover is coming",
+     "label": "Still"
+    },
+    {
+     "type": "video",
+     "src": "media/09-jan21-plover-coming.mp4",
+     "poster": "media/09-jan21-plover-coming-poster.jpg",
+     "label": "Video"
+    }
+   ]
+  },
+  {
+   "id": "10-jan22-lip-flip-faq",
+   "group": "Week 3",
+   "date": "Fri, Jan 22",
+   "title": "Lip flip FAQ",
+   "description": "How a lip flip works, when you see results and how long it lasts.",
+   "more": "Lip balm or lipstick on a vanity. A hand mirror on a counter. No treatment footage and no needles.",
+   "media": [
+    {
+     "type": "image",
+     "src": "media/10-jan22-lip-flip-faq-still.jpg",
+     "alt": "Still image for Lip flip FAQ",
+     "label": "Still"
+    },
+    {
+     "type": "video",
+     "src": "media/10-jan22-lip-flip-faq.mp4",
+     "poster": "media/10-jan22-lip-flip-faq-poster.jpg",
+     "label": "Video"
+    }
+   ]
+  },
+  {
+   "id": "11-jan26-galentines",
+   "group": "Week 4",
+   "date": "Tue, Jan 26",
+   "title": "Galentine's",
+   "description": "Get four or more friends together for a group night.",
+   "more": "Friends' hands clinking mocktails. A table set for a girls' night. Candles and treats.",
+   "media": [
+    {
+     "type": "image",
+     "src": "media/11-jan26-galentines-still.jpg",
+     "alt": "Still image for Galentine's",
+     "label": "Still"
+    },
+    {
+     "type": "video",
+     "src": "media/11-jan26-galentines.mp4",
+     "poster": "media/11-jan26-galentines-poster.jpg",
+     "label": "Video"
+    }
+   ]
+  },
+  {
+   "id": "bridal-party-video-3",
+   "group": "Week 4",
+   "date": "Wed, Jan 27",
+   "title": "Bride's planning tip",
+   "description": "Wedding Wednesday: when to book before the big day.",
+   "more": "A calendar with the wedding date circled. A bouquet on a table. Rings in a dish.",
+   "media": [
+    {
+     "type": "image",
+     "src": "media/bridal-party-video-3-still.jpg",
+     "alt": "Still image for Bride's planning tip",
+     "label": "Still"
+    },
+    {
+     "type": "video",
+     "src": "media/bridal-party-video-3.mp4",
+     "poster": "media/bridal-party-video-3-poster.jpg",
+     "label": "Video"
+    }
+   ]
+  },
+  {
+   "id": "12-jan28-valentines-gift-cards",
+   "group": "Week 4",
+   "date": "Thu, Jan 28",
+   "title": "Valentine's gift cards",
+   "description": "A Refinery gift card works for any service.",
+   "more": "A gift card going into an envelope. Ribbon being tied. A wrapped box on a snowy porch.",
+   "media": [
+    {
+     "type": "image",
+     "src": "media/12-jan28-valentines-gift-cards-still.jpg",
+     "alt": "Still image for Valentine's gift cards",
+     "label": "Still"
+    },
+    {
+     "type": "video",
+     "src": "media/12-jan28-valentines-gift-cards.mp4",
+     "poster": "media/12-jan28-valentines-gift-cards-poster.jpg",
+     "label": "Video"
+    }
+   ]
+  },
+  {
+   "id": "13-jan29-snow-uv",
+   "group": "Week 4",
+   "date": "Fri, Jan 29",
+   "title": "Snow and UV",
+   "description": "Fresh snow reflects UV, so SPF matters in January too.",
+   "more": "Bright sun glaring off fresh snow. The Green Circle Trail in the sun. Sunscreen pulled from a coat pocket.",
+   "media": [
+    {
+     "type": "image",
+     "src": "media/13-jan29-snow-uv-still.jpg",
+     "alt": "Still image for Snow and UV",
+     "label": "Still"
+    },
+    {
+     "type": "video",
+     "src": "media/13-jan29-snow-uv.mp4",
+     "poster": "media/13-jan29-snow-uv-poster.jpg",
+     "label": "Video"
+    }
+   ]
+  }
+ ]
+}
