@@ -47,6 +47,7 @@ details.rv:hover{transform:translateY(-2px);box-shadow:0 8px 16px rgba(0,0,0,.08
 details.rv>summary{list-style:none;cursor:pointer;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center}
 details.rv>summary::-webkit-details-marker{display:none}
 .who{font-size:15px;font-weight:600}
+.new{display:inline-block;background:var(--info);color:var(--on);font-size:11px;font-weight:600;padding:1px 8px;border-radius:10px;margin-left:6px;vertical-align:middle}
 .meta{color:var(--ink3);font-size:13px}
 .tally{font-size:13px;white-space:nowrap}
 .rv .body{padding:0 16px 16px;border-top:1px solid var(--line)}
@@ -62,6 +63,19 @@ td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
 .lock{max-width:480px}
 .lock .row{display:flex;gap:8px;flex-wrap:wrap}.lock input{flex:1 1 220px}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--ink3)}}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.printhead{display:none}
+@media print{
+  @page{margin:16mm}
+  body{background:#fff;color:#000;font-size:12pt}
+  body.printing header,body.printing #status,body.printing .lock,body.printing section.box:not(.hold),body.printing .filters,body.printing h2#f-h,body.printing .acts,body.printing summary .tally{display:none!important}
+  body.printing section.box.hold{border:0;padding:0}
+  body.printing details.rv{display:none}
+  body.printing details.rv.printing{display:block;border:0;box-shadow:none;transform:none}
+  body.printing .printhead{display:block;margin-bottom:8pt}
+  body.printing details.rv.printing>summary{display:none}
+  td,th{color:#000;border-color:#999}
+}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}details.rv:hover{transform:none}}
 </style>
 </head>
@@ -69,6 +83,7 @@ td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
 <a class="skip" href="#main">Skip to reviews</a>
 <header><div><h1>Review inbox</h1>
 <a class="btn" id="sheetLink" href="#" target="_blank" rel="noopener">Open the Google Sheet</a>
+<button type="button" id="alerts">Turn on pop-up alerts</button>
 <button type="button" class="main" id="refresh">Refresh</button></div></header>
 <main id="main">
   <section class="box lock" id="lock" hidden aria-labelledby="lock-h">
@@ -81,7 +96,7 @@ td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
     <section class="box" aria-labelledby="sum-h"><h2 id="sum-h">At a glance</h2><div class="kpis" id="kpis"></div></section>
     <section class="box" aria-labelledby="pb-h"><h2 id="pb-h">Decisions by review page</h2><div class="pagebars" id="pagebars"></div>
       <div class="legend"><span><i class="dot" style="background:var(--ok)"></i>Approved</span><span><i class="dot" style="background:var(--risk)"></i>Changes</span><span><i class="dot" style="background:var(--line2)"></i>Not marked</span></div></section>
-    <section class="box" aria-labelledby="f-h"><h2 id="f-h">Reviews</h2>
+    <section class="box hold" aria-labelledby="f-h"><h2 id="f-h">Reviews</h2>
       <div class="filters">
         <div><label for="fBiz">Business</label><select id="fBiz"></select></div>
         <div><label for="fPage">Review page</label><select id="fPage"></select></div>
@@ -98,19 +113,25 @@ td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
 {
 const CFG = window.REVIEW_CONFIG || {};
 const $ = id => document.getElementById(id);
+// A questionnaire (kind "form") saves Decision "Answer". Older script versions saved "Not marked", so check both.
+const isForm = (r, its) => its.length && +r['Approved'] === 0 && +r['Changes'] === 0 && its.every(x => x['Decision'] === 'Answer' || x['Decision'] === 'Not marked') && its.some(x => String(x['Notes'] || '').trim());
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const get = k => { try { return localStorage.getItem(k); } catch(e) { return null; } };
 const put = (k,v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch(e) {} };
 const when = s => { const d = new Date(s); return isNaN(d) ? '' : d.toLocaleString([], { month:'short', day:'numeric', year:'numeric', hour:'numeric', minute:'2-digit' }); };
 let data = { reviews: [], items: [] };
+// "New" = arrived since you last opened this inbox. Checked again every minute while the page is open.
+let seenBefore = new Date(get('review-inbox-seen') || 0), known = null;
+const alertsOn = () => 'Notification' in window && Notification.permission === 'granted';
+const setAlertBtn = () => { const b = $('alerts'); if (!('Notification' in window)) { b.hidden = true; return; } b.textContent = alertsOn() ? 'Pop-up alerts on' : 'Turn on pop-up alerts'; b.disabled = alertsOn(); };
 $('sheetLink').href = CFG.sheet || '#';
 
 async function pages() {
   let list = [];
   try { list = await (await fetch('../pages.json', { cache: 'no-cache' })).json(); } catch(e) {}
   const base = new URL('../', location.href).href;
-  $('pages').innerHTML = list.length ? list.map(p => `<div class="pg"><div><div class="meta">${esc(p.business)}</div><strong>${esc(p.title)}</strong></div>
-    <div class="row"><a class="btn" href="${esc(base + p.slug + '/')}" target="_blank" rel="noopener">Open</a><button type="button" data-copy="${esc(base + p.slug + '/')}">Copy link</button></div></div>`).join('') : '<p class="empty">No review pages yet.</p>';
+  $('pages').innerHTML = list.length ? list.map(p => ({ ...p, href: p.url || base + p.slug + '/' })).map(p => `<div class="pg"><div><div class="meta">${esc(p.business)}</div><strong>${esc(p.title)}</strong></div>
+    <div class="row"><a class="btn" href="${esc(p.href)}" target="_blank" rel="noopener">Open</a><button type="button" data-copy="${esc(p.href)}">Copy link</button></div></div>`).join('') : '<p class="empty">No review pages yet.</p>';
 }
 document.addEventListener('click', async e => {
   const b = e.target.closest('[data-copy]'); if (!b) return;
@@ -127,9 +148,15 @@ async function load() {
     const res = await fetch(CFG.endpoint + '?key=' + encodeURIComponent(key));
     const out = await res.json();
     if (!out.ok) { put('review-inbox-key', null); $('lock').hidden = false; $('app').hidden = true; $('status').textContent = 'That key did not work. Check the Settings tab of the sheet.'; return; }
+    const ids = out.reviews.map(r => r['Review ID']);
+    if (known) { const fresh = out.reviews.filter(r => !known.has(r['Review ID']));
+      if (fresh.length && alertsOn()) fresh.forEach(r => { try { new Notification('New review: ' + r['Reviewer'], { body: (r['Page title'] || r['Page']) + ' · ' + r['Business'] }); } catch(e) {} }); }
+    known = new Set(ids);
     data = out; if (out.sheet) $('sheetLink').href = out.sheet;
+    const newCount = out.reviews.filter(r => new Date(r['Received']) > seenBefore).length;
+    document.title = (newCount ? '(' + newCount + ') ' : '') + 'Review inbox';
     $('lock').hidden = true; $('app').hidden = false;
-    $('status').textContent = `Updated ${when(new Date())}.`;
+    $('status').textContent = `Updated ${when(new Date())}. Checks for new reviews every minute while this page is open.`;
     fillFilters(); draw();
   } catch(e) { $('status').textContent = 'Could not reach the sheet. Check your connection and press Refresh.'; }
 }
@@ -155,26 +182,62 @@ function draw() {
   const latest = {};
   rv.forEach(r => { const k = (r['Page title'] || r['Page']) + '|' + r['Reviewer']; if (!latest[k]) latest[k] = r; });
   const byPage = {};
-  Object.values(latest).forEach(r => { const k = r['Page title'] || r['Page']; const o = byPage[k] = byPage[k] || { biz: r['Business'], a: 0, c: 0, n: 0, people: [] }; o.a += +r['Approved'] || 0; o.c += +r['Changes'] || 0; o.n += +r['Not marked'] || 0; o.people.push(r['Reviewer']); });
+  Object.values(latest).filter(r => !isForm(r, data.items.filter(x => x['Review ID'] === r['Review ID']))).forEach(r => { const k = r['Page title'] || r['Page']; const o = byPage[k] = byPage[k] || { biz: r['Business'], a: 0, c: 0, n: 0, people: [] }; o.a += +r['Approved'] || 0; o.c += +r['Changes'] || 0; o.n += +r['Not marked'] || 0; o.people.push(r['Reviewer']); });
   $('pagebars').innerHTML = Object.keys(byPage).length ? Object.entries(byPage).map(([k, o]) => { const t = o.a + o.c + o.n || 1;
     return `<div class="pb"><div class="top"><span><strong>${esc(k)}</strong> <span class="meta">${esc(o.biz)} · ${esc(o.people.join(', '))}</span></span><span>${o.a} approved · ${o.c} changes · ${o.n} not marked</span></div>
-    <div class="track" role="img" aria-label="${esc(k)}: ${o.a} approved, ${o.c} changes, ${o.n} not marked"><i style="width:${o.a/t*100}%;background:var(--ok)"></i><i style="width:${o.c/t*100}%;background:var(--risk)"></i><i style="width:${o.n/t*100}%;background:var(--line2)"></i></div></div>`; }).join('') : '<p class="empty">No reviews yet.</p>';
+    <div class="track" role="img" aria-label="${esc(k)}: ${o.a} approved, ${o.c} changes, ${o.n} not marked"><i style="width:${o.a/t*100}%;background:var(--ok)"></i><i style="width:${o.c/t*100}%;background:var(--risk)"></i><i style="width:${o.n/t*100}%;background:var(--line2)"></i></div></div>`; }).join('') : '<p class="empty">No approve-or-change reviews yet. Questionnaire answers are listed below.</p>';
   $('list').innerHTML = rv.length ? rv.map((r, i) => {
     let its = itemsOf(r['Review ID']);
     if (onlyCh) its = its.filter(x => x['Decision'] && x['Decision'] !== 'Approve' && x['Decision'] !== 'Not marked');
     if (onlyCh && !its.length) return '';
+    const form = isForm(r, its);
+    const isNew = new Date(r['Received']) > seenBefore;
     const col = d => d === 'Approve' ? 'var(--ok)' : d === 'Not marked' ? 'var(--line2)' : 'var(--risk)';
-    return `<details class="rv"${i === 0 ? ' open' : ''}><summary><span><span class="who">${esc(r['Reviewer'])}</span> <span class="meta">reviewed ${esc(r['Page title'] || r['Page'])} · ${esc(r['Business'])} · ${esc(when(r['Received']))}</span></span>
+    if (form) return `<details class="rv" data-rid="${esc(r['Review ID'])}"${i === 0 || isNew ? ' open' : ''}><summary><span><span class="who">${esc(r['Reviewer'])}</span>${isNew ? '<span class="new">New</span>' : ''} <span class="meta">answered ${esc(r['Page title'] || r['Page'])} · ${esc(r['Business'])} · ${esc(when(r['Received']))}</span></span>
+      <span class="tally">${its.filter(x => String(x['Notes'] || '').trim()).length} answers</span></summary>
+      <div class="body"><p class="printhead"><strong>${esc(r['Business'])}</strong><br>${esc(r['Page title'] || r['Page'])}, answers from ${esc(r['Reviewer'])}, ${esc(when(r['Received']))}</p><div class="acts"><button type="button" data-act="copy" data-id="${esc(r['Review ID'])}">Copy all</button><button type="button" data-act="pdf" data-id="${esc(r['Review ID'])}">Download PDF</button></div><table class="stack"><thead><tr><th>Section</th><th>Question</th><th>Answer</th></tr></thead><tbody>${its.map(x => `<tr><td data-l="Section">${esc(x['Item date'])}</td><td data-l="Question">${esc(x['Item'])}</td><td data-l="Answer">${esc(x['Notes']) || '<span class="meta">(blank)</span>'}</td></tr>`).join('')}</tbody></table></div></details>`;
+    return `<details class="rv" data-rid="${esc(r['Review ID'])}"${i === 0 || isNew ? ' open' : ''}><summary><span><span class="who">${esc(r['Reviewer'])}</span>${isNew ? '<span class="new">New</span>' : ''} <span class="meta">reviewed ${esc(r['Page title'] || r['Page'])} · ${esc(r['Business'])} · ${esc(when(r['Received']))}</span></span>
       <span class="tally"><i class="dot" style="background:var(--ok)"></i>${+r['Approved'] || 0} &nbsp;<i class="dot" style="background:var(--risk)"></i>${+r['Changes'] || 0}</span></summary>
-      <div class="body">${r['Overall notes'] ? `<p class="overall"><strong>Overall:</strong> ${esc(r['Overall notes'])}</p>` : ''}
+      <div class="body"><p class="printhead"><strong>${esc(r['Business'])}</strong><br>${esc(r['Page title'] || r['Page'])}, review from ${esc(r['Reviewer'])}, ${esc(when(r['Received']))}</p><div class="acts"><button type="button" data-act="copy" data-id="${esc(r['Review ID'])}">Copy all</button><button type="button" data-act="pdf" data-id="${esc(r['Review ID'])}">Download PDF</button></div>${r['Overall notes'] ? `<p class="overall"><strong>Overall:</strong> ${esc(r['Overall notes'])}</p>` : ''}
       <table class="stack"><thead><tr><th>Date</th><th>Item</th><th>Decision</th><th>Notes</th></tr></thead><tbody>${its.map(x => `<tr><td data-l="Date">${esc(x['Item date'])}</td><td data-l="Item">${esc(x['Item'])}</td><td data-l="Decision"><i class="dot" style="background:${col(x['Decision'])}"></i>${esc(x['Decision'])}</td><td data-l="Notes">${esc(x['Notes'])}</td></tr>`).join('')}</tbody></table></div></details>`;
   }).join('') || '<p class="empty">Nothing matches these filters.</p>' : '<p class="empty">No reviews yet. When someone presses Send, it shows up here and in your email.</p>';
 }
 
+// Copy all = plain text grouped by section, ready to paste. Download PDF = the browser's print dialog, choose Save as PDF.
+const asText = id => {
+  const r = data.reviews.find(x => x['Review ID'] === id); if (!r) return '';
+  const its = data.items.filter(x => x['Review ID'] === id);
+  const form = isForm(r, its);
+  let out = `${r['Business']}\n${r['Page title'] || r['Page']}, from ${r['Reviewer']}, ${when(r['Received'])}\n`;
+  if (r['Overall notes']) out += `\nOverall: ${r['Overall notes']}\n`;
+  let sec = null;
+  its.forEach(x => {
+    if (form) { if (x['Item date'] !== sec) { sec = x['Item date']; out += `\n${String(sec).toUpperCase()}\n`; } out += `- ${x['Item']}: ${x['Notes'] || '(blank)'}\n`; }
+    else out += `- ${x['Item date'] ? x['Item date'] + ' ' : ''}${x['Item']}: ${x['Decision']}${x['Notes'] ? '. ' + x['Notes'] : ''}\n`;
+  });
+  return out.replace(/\u00A0/g, ' ');
+};
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  if (b.dataset.act === 'copy') {
+    try { await navigator.clipboard.writeText(asText(b.dataset.id)); b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy all', 1800); }
+    catch(x) { $('status').textContent = 'Copy did not work in this browser.'; }
+  } else {
+    const d = document.querySelector(`details[data-rid="${CSS.escape(b.dataset.id)}"]`); if (!d) return;
+    d.open = true; d.classList.add('printing'); document.body.classList.add('printing');
+    const done = () => { d.classList.remove('printing'); document.body.classList.remove('printing'); removeEventListener('afterprint', done); };
+    addEventListener('afterprint', done); window.print();
+  }
+});
 ['fBiz', 'fPage', 'fText', 'fChanges'].forEach(id => $(id).addEventListener('input', draw));
 $('keyForm').addEventListener('submit', e => { e.preventDefault(); const k = $('key').value.trim(); if (k) { put('review-inbox-key', k); load(); } });
 $('refresh').addEventListener('click', load);
-pages(); load();
+$('alerts').addEventListener('click', async () => { try { await Notification.requestPermission(); } catch(e) {} setAlertBtn(); });
+// Leaving the page marks everything as seen.
+addEventListener('pagehide', () => put('review-inbox-seen', new Date().toISOString()));
+setInterval(() => { if (!document.hidden) load(); }, 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
+setAlertBtn(); pages(); load();
 }
 </script>
 </body>
