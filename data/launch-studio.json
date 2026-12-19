@@ -1,7 +1,7 @@
 {
   "feedVersion": 1,
-  "updatedAt": "2026-12-18T17:50:00Z",
-  "dataThrough": "2026-12-17",
+  "updatedAt": "2026-12-19T17:45:00Z",
+  "dataThrough": "2026-12-18",
   "businesses": [
     {
       "id": "biz_launchstudio",
@@ -56,12 +56,13 @@
         "status": "Active"
       },
       "metrics": {
-        "asOf": "2026-12-18 9:45 AM",
-        "adSpend": 57.92,
-        "landingPageViews": 77,
+        "asOf": "2026-12-19 9:45 AM",
+        "adSpend": 78.44,
+        "landingPageViews": 100,
         "fbMessagesWaiting": 0,
         "fbCommentsWaiting": 0,
-        "notes": "Dec 13 to Dec 17. Spend is estimated from results x cost per result (the table would not show the spend column this run). Gift 34 visits at $0.82, mockup test 43 visits at $0.67, Project Spark boost 246 ThruPlays at half a cent. Impressions not read this run."
+        "notes": "Dec 13 to Dec 18, all 3 campaigns. Gift $34.01, 3,007 impressions, 41 visits ($0.83 each). Mockup test $40.00, 3,040 impressions, 59 visits ($0.68 each). Project Spark boost $4.43, 516 impressions, 406 video plays (ends today at noon). No sales or form submissions yet.",
+        "impressions": 6563
       },
       "campaigns": [
         {
@@ -77,10 +78,11 @@
           "audience": "Vacaville, Fairfield, Napa, Davis, Woodland, Stevens Point, Wausau (+25 mi)",
           "tracking": "utm_campaign=gift. Pixel: PageView, InitiateCheckout, Schedule.",
           "results": {
-            "asOf": "2026-12-17",
-            "spend": 27.88,
-            "landingPageViews": 34,
-            "costPerLPV": 0.82
+            "asOf": "2026-12-18",
+            "spend": 34.01,
+            "impressions": 3007,
+            "landingPageViews": 41,
+            "costPerLPV": 0.83
           },
           "itemsLabel": "By ad (Dec 13 to 15)",
           "items": [
@@ -109,10 +111,11 @@
           "audience": "NorCal (Vacaville/Fairfield +25 mi) vs Central WI (Stevens Point/Wausau +25 mi)",
           "tracking": "utm_campaign=mockup, utm_content=grooming|bakery|landscaping, utm_term=norcal|wisconsin. Pixel Lead on form submit.",
           "results": {
-            "asOf": "2026-12-17",
-            "spend": 28.81,
-            "landingPageViews": 43,
-            "costPerLPV": 0.67
+            "asOf": "2026-12-18",
+            "spend": 40.0,
+            "impressions": 3040,
+            "landingPageViews": 59,
+            "costPerLPV": 0.68
           },
           "itemsLabel": "By region and reel (Dec 15, first day)",
           "items": [
