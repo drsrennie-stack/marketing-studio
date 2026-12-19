@@ -49,9 +49,10 @@ async function start(){
   </main>
   <footer>${esc(P.footer || P.business || '')}</footer>`;
 
+  // Dates go out with non-breaking spaces so Google Sheets keeps them as text, not a guessed calendar date.
   const collect = () => P.items.map(it => {
     const c = document.querySelector(`input[name="c-${CSS.escape(it.id)}"]:checked`);
-    return { id: it.id, date: it.date || '', title: it.title, choice: c ? c.value : '', notes: $('n-' + it.id).value.trim() };
+    return { id: it.id, date: (it.date || '').replace(/ /g, '\u00A0'), title: it.title, choice: c ? c.value : '', notes: $('n-' + it.id).value.trim() };
   });
   const save = () => store.set(KEY, { who: $('who').value, overall: $('overall').value, items: collect() });
   const refresh = () => {
