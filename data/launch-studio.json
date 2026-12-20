@@ -1,7 +1,7 @@
 {
   "feedVersion": 1,
-  "updatedAt": "2026-12-19T17:45:00Z",
-  "dataThrough": "2026-12-18",
+  "updatedAt": "2026-12-20T17:45:00Z",
+  "dataThrough": "2026-12-19",
   "businesses": [
     {
       "id": "biz_launchstudio",
@@ -56,13 +56,13 @@
         "status": "Active"
       },
       "metrics": {
-        "asOf": "2026-12-19 9:45 AM",
-        "adSpend": 78.44,
-        "landingPageViews": 100,
+        "asOf": "2026-12-20 9:45 AM",
+        "adSpend": 103.21,
+        "landingPageViews": 133,
         "fbMessagesWaiting": 0,
         "fbCommentsWaiting": 0,
-        "notes": "Dec 13 to Dec 18, all 3 campaigns. Gift $34.01, 3,007 impressions, 41 visits ($0.83 each). Mockup test $40.00, 3,040 impressions, 59 visits ($0.68 each). Project Spark boost $4.43, 516 impressions, 406 video plays (ends today at noon). No sales or form submissions yet.",
-        "impressions": 6563
+        "notes": "Dec 13 to Dec 19, all campaigns. Gift $39.49, 3,580 impressions, 48 visits ($0.82). Mockup test $50.96, 4,066 impressions, 67 visits ($0.76). Backward Design $100 photo test (new) $6.86, 330 impressions, 18 visits ($0.38, cheapest so far). Project Spark boost done: $5.90, 653 impressions, 510 video plays. No sales or form submissions yet.",
+        "impressions": 8629
       },
       "campaigns": [
         {
@@ -78,11 +78,12 @@
           "audience": "Vacaville, Fairfield, Napa, Davis, Woodland, Stevens Point, Wausau (+25 mi)",
           "tracking": "utm_campaign=gift. Pixel: PageView, InitiateCheckout, Schedule.",
           "results": {
-            "asOf": "2026-12-18",
-            "spend": 34.01,
-            "impressions": 3007,
-            "landingPageViews": 41,
-            "costPerLPV": 0.83
+            "asOf": "2026-12-19",
+            "spend": 39.49,
+            "impressions": 3580,
+            "reach": 2717,
+            "landingPageViews": 48,
+            "costPerLPV": 0.82
           },
           "itemsLabel": "By ad (Dec 13 to 15)",
           "items": [
@@ -111,11 +112,12 @@
           "audience": "NorCal (Vacaville/Fairfield +25 mi) vs Central WI (Stevens Point/Wausau +25 mi)",
           "tracking": "utm_campaign=mockup, utm_content=grooming|bakery|landscaping, utm_term=norcal|wisconsin. Pixel Lead on form submit.",
           "results": {
-            "asOf": "2026-12-18",
-            "spend": 40.0,
-            "impressions": 3040,
-            "landingPageViews": 59,
-            "costPerLPV": 0.68
+            "asOf": "2026-12-19",
+            "spend": 50.96,
+            "impressions": 4066,
+            "reach": 3111,
+            "landingPageViews": 67,
+            "costPerLPV": 0.76
           },
           "itemsLabel": "By region and reel (Dec 15, first day)",
           "items": [
