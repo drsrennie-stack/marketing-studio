@@ -1,7 +1,7 @@
 {
   "feedVersion": 1,
-  "updatedAt": "2026-12-20T17:45:00Z",
-  "dataThrough": "2026-12-19",
+  "updatedAt": "2026-12-21T17:45:00Z",
+  "dataThrough": "2026-12-20",
   "businesses": [
     {
       "id": "biz_launchstudio",
@@ -56,19 +56,19 @@
         "status": "Active"
       },
       "metrics": {
-        "asOf": "2026-12-20 9:45 AM",
-        "adSpend": 103.21,
+        "asOf": "2026-12-21",
+        "adSpend": 131.23,
         "landingPageViews": 133,
         "fbMessagesWaiting": 0,
         "fbCommentsWaiting": 0,
-        "notes": "Dec 13 to Dec 19, all campaigns. Gift $39.49, 3,580 impressions, 48 visits ($0.82). Mockup test $50.96, 4,066 impressions, 67 visits ($0.76). Backward Design $100 photo test (new) $6.86, 330 impressions, 18 visits ($0.38, cheapest so far). Project Spark boost done: $5.90, 653 impressions, 510 video plays. No sales or form submissions yet.",
-        "impressions": 8629
+        "notes": "ALL PAID ADS PAUSED Dec 21 (her call: no return yet, going organic). Final Dec 13 to 20: $131.23, 11,020 impressions. Gift $46.20, mockup test $60.36, Backward Design photo test $18.77, Project Spark boost $5.90. No sales or form requests.",
+        "impressions": 11020
       },
       "campaigns": [
         {
           "id": "camp_gift_dec26",
           "name": "Gift Certificate Dec 2026 (paid ads)",
-          "status": "Live",
+          "status": "Paused",
           "thisMonth": true,
           "channel": "Facebook ads, Traffic objective",
           "start": "2026-12-13",
@@ -78,10 +78,10 @@
           "audience": "Vacaville, Fairfield, Napa, Davis, Woodland, Stevens Point, Wausau (+25 mi)",
           "tracking": "utm_campaign=gift. Pixel: PageView, InitiateCheckout, Schedule.",
           "results": {
-            "asOf": "2026-12-19",
-            "spend": 39.49,
-            "impressions": 3580,
-            "reach": 2717,
+            "asOf": "2026-12-20",
+            "spend": 46.2,
+            "impressions": 4361,
+            "reach": 3187,
             "landingPageViews": 48,
             "costPerLPV": 0.82
           },
@@ -102,7 +102,7 @@
         {
           "id": "camp_mockup_split",
           "name": "Free Mockup Split Test (paid ads)",
-          "status": "Live",
+          "status": "Paused",
           "thisMonth": true,
           "channel": "Facebook ads, Traffic objective",
           "start": "2026-12-15",
@@ -112,10 +112,10 @@
           "audience": "NorCal (Vacaville/Fairfield +25 mi) vs Central WI (Stevens Point/Wausau +25 mi)",
           "tracking": "utm_campaign=mockup, utm_content=grooming|bakery|landscaping, utm_term=norcal|wisconsin. Pixel Lead on form submit.",
           "results": {
-            "asOf": "2026-12-19",
-            "spend": 50.96,
-            "impressions": 4066,
-            "reach": 3111,
+            "asOf": "2026-12-20",
+            "spend": 60.36,
+            "impressions": 4858,
+            "reach": 3576,
             "landingPageViews": 67,
             "costPerLPV": 0.76
           },
