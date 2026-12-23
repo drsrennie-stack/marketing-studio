@@ -1,6 +1,6 @@
 {
   "feedVersion": 1,
-  "updatedAt": "2026-12-21T17:45:00Z",
+  "updatedAt": "2026-12-23T17:45:00Z",
   "dataThrough": "2026-12-20",
   "businesses": [
     {
@@ -102,7 +102,7 @@
         {
           "id": "camp_mockup_split",
           "name": "Free Mockup Split Test (paid ads)",
-          "status": "Paused",
+          "status": "Ended",
           "thisMonth": true,
           "channel": "Facebook ads, Traffic objective",
           "start": "2026-12-15",
@@ -119,13 +119,15 @@
             "landingPageViews": 67,
             "costPerLPV": 0.76
           },
-          "itemsLabel": "By region and reel (Dec 15, first day)",
+          "itemsLabel": "Final by reel (Dec 13 to 22)",
           "items": [
-            "NorCal: $3.65, 186 impressions, 8 visits. Bakery 8 visits ($0.41 each), Grooming 0, Landscaping 0",
-            "Central WI: $3.35, 184 impressions, 4 visits. Bakery 2 ($1.22 each), Landscaping 2 ($0.24 each), Grooming 0",
-            "All 6 ads Active (passed review)"
+            "Bakery: 44 visits, about $0.60 each (winner)",
+            "Landscaping: 30 visits, about $0.80 each",
+            "Grooming: 9 visits, over $1 each",
+            "NorCal 41 visits vs Central WI 42 (tie)",
+            "0 mockup requests"
           ],
-          "nextStep": "One day of data so far. Bakery leads in NorCal. Pick the winner Dec 23 and add calm music to it.",
+          "nextStep": "If ads return in January: bakery reel, upright, calm music. Fix the landing page conversion first.",
           "links": [
             {
               "label": "Mockup form",
