@@ -1,0 +1,1597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marketing Studio</title>
+<meta name="claude:search" content="A marketing dashboard for several small businesses. It opens on a table of the last 7 days of views, engagement, followers, requests, sales and revenue for each business, updated automatically. It also has a daily analysis, alerts, charts and a profile page for each business.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: quiet commercial software. Calm, exact, dense, never decorative.
+IDEA: an agency production ledger. Rows, columns and states, like a well-kept order book.
+PICTURE: the working app itself. The portfolio table and attention queue are the picture.
+COLOUR and TYPE: warm white and ivory, charcoal ink, one slate accent, muted status inks. Inter, 4 sizes.
+LAYOUT: persistent sidebar, slim top bar, compact page header, KPI strip, queue, table.
+*/
+
+/* ===== Design tokens ===== */
+:root{
+  color-scheme:light;
+  --bg:#FAF9F6;          /* warm white page */
+  --panel:#FFFFFF;       /* tables, panels */
+  --sunken:#F3F1EC;      /* soft ivory: sidebar, table head, inputs */
+  --hover:#EEEBE4;
+  --line:#E4E0D8;        /* thin borders */
+  --line-2:#D3CEC3;      /* stronger borders */
+  --field:#8A857B;       /* form field outline, 3:1+ */
+  --ink:#1D1D1B;         /* charcoal text */
+  --ink-2:#45433F;       /* secondary text */
+  --ink-3:#66635D;       /* muted text, still 5:1+ on bg */
+  --accent:#2F3A47;      /* slate: primary buttons, current nav */
+  --accent-ink:#FFFFFF;
+  --accent-soft:#E8EAEC;
+  --ok:#2F6B47;  --warn:#86540E;  --risk:#A3321F;  --info:#2F5878;
+  --focus:#2F5878;
+  --shadow-pop:0 6px 24px rgba(29,29,27,.10),0 1px 2px rgba(29,29,27,.06);
+  --r1:4px; --r2:6px;
+  --f:"Inter","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --s-xs:12px; --s-sm:13px; --s-md:14px; --s-lg:20px;
+  --side:232px;
+}
+:root[data-theme=dark]{
+  color-scheme:dark;
+  --bg:#151514; --panel:#1C1C1A; --sunken:#111110; --hover:#262624;
+  --line:#2C2B28; --line-2:#3D3B37; --field:#75716A;
+  --ink:#ECEAE4; --ink-2:#C4C1B9; --ink-3:#9A978F;
+  --accent:#D9DDE2; --accent-ink:#151514; --accent-soft:#2A2E33;
+  --ok:#7FBF97; --warn:#E0B26A; --risk:#EE8E7C; --info:#8DB6D6; --focus:#8DB6D6;
+  --shadow-pop:0 8px 28px rgba(0,0,0,.45),0 1px 2px rgba(0,0,0,.4);
+}
+/* Console theme: dark operations look (from the SignalWatch references) */
+:root[data-theme=console]{
+  color-scheme:dark;
+  --bg:#0C100E; --panel:#121815; --sunken:#0A0D0B; --hover:#1B231E;
+  --line:#24302A; --line-2:#34443B; --field:#62786B;
+  --ink:#E8EEE9; --ink-2:#B9C6BD; --ink-3:#8FA196;
+  --accent:#9FD8A8; --accent-ink:#0C100E; --accent-soft:#1D2A22;
+  --ok:#8EDB9B; --warn:#E6C170; --risk:#F09A86; --info:#9CC3E0; --focus:#9FD8A8;
+  --shadow-pop:0 8px 28px rgba(0,0,0,.55),0 1px 2px rgba(0,0,0,.5);
+}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:var(--s-md)/1.5 var(--f);font-feature-settings:"cv11","ss01";-webkit-font-smoothing:antialiased;overflow:hidden}
+h1,h2,h3,p{margin:0}
+h1{font-size:var(--s-lg);font-weight:600;letter-spacing:-.01em;line-height:1.2}
+h2{font-size:var(--s-md);font-weight:600}
+h3{font-size:var(--s-sm);font-weight:600}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+.num{font-variant-numeric:tabular-nums}
+.muted{color:var(--ink-3)}
+.sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:var(--r1)}
+.skip{position:fixed;left:8px;top:-60px;z-index:100;background:var(--accent);color:var(--accent-ink);padding:8px 12px;border-radius:var(--r1);text-decoration:none;font-weight:500}
+.skip:focus{top:8px}
+svg.lucide{width:16px;height:16px;stroke-width:1.75;flex:none}
+
+/* ===== Shell ===== */
+.app{display:grid;grid-template-columns:var(--side) minmax(0,1fr);height:100vh;transition:grid-template-columns .18s ease}
+.app.collapsed{--side:56px}
+.side{background:var(--sunken);border-right:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden}
+.brand{display:flex;align-items:center;gap:10px;height:48px;padding:0 12px 0 14px;border-bottom:1px solid var(--line)}
+.mark{width:24px;height:24px;border-radius:var(--r1);background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:11px;font-weight:600;flex:none}
+.brand b{font-weight:600;font-size:var(--s-md);white-space:nowrap}
+.nav{flex:1;overflow-y:auto;padding:8px}
+.nav ul{list-style:none;margin:0;padding:0}
+.nav button{display:flex;align-items:center;gap:10px;width:100%;height:32px;padding:0 10px;border:0;border-radius:var(--r1);background:none;color:var(--ink-2);font-size:var(--s-sm);text-align:left;cursor:pointer;white-space:nowrap}
+.nav button:hover{background:var(--hover);color:var(--ink)}
+.nav button[aria-current=page]{background:var(--panel);color:var(--ink);font-weight:500;box-shadow:inset 0 0 0 1px var(--line)}
+.nav .tag{margin-left:auto;font-size:11px;color:var(--ink-3)}
+.nav .sep{height:1px;background:var(--line);margin:8px 4px}
+.nav-h{font-size:11px;color:var(--ink-3);padding:14px 10px 4px;border-top:1px solid var(--line);margin-top:8px;white-space:nowrap}
+.nav .mono{width:18px;height:18px;font-size:9px}
+.collapsed .nav-h{padding:8px 0 0;font-size:0}
+.wh-nav{display:flex;gap:4px;align-items:center}
+.side-foot{border-top:1px solid var(--line);padding:8px;flex:none}
+.collapsed .nav .lbl,.collapsed .nav .tag,.collapsed .brand b,.collapsed .side-foot .lbl{display:none}
+.collapsed .nav button,.collapsed .side-foot button{justify-content:center;padding:0}
+.main{display:flex;flex-direction:column;min-height:0}
+.top{height:48px;flex:none;display:flex;align-items:center;gap:8px;padding:0 16px;border-bottom:1px solid var(--line);background:var(--bg)}
+.content{flex:1;overflow-y:auto;scroll-padding-top:16px}
+.wrap{max-width:1440px;margin:0 auto;padding:20px 24px 48px}
+
+/* ===== Controls ===== */
+.btn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:1px solid var(--line-2);border-radius:var(--r1);background:var(--panel);color:var(--ink);font-size:var(--s-sm);font-weight:500;cursor:pointer;white-space:nowrap;text-decoration:none}
+.btn:hover{background:var(--hover)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{opacity:.9}
+.btn.ghost{border-color:transparent;background:none}
+.btn.ghost:hover{background:var(--hover)}
+.btn.icon{width:32px;padding:0;justify-content:center}
+.btn[aria-disabled=true]{color:var(--ink-3);cursor:not-allowed}
+.btn.sm{height:28px;padding:0 8px;font-size:var(--s-xs)}
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{font-size:var(--s-xs);font-weight:500;color:var(--ink-2)}
+.input,select.input,textarea.input{height:32px;padding:0 10px;border:1px solid var(--field);border-radius:var(--r1);background:var(--panel);font-size:var(--s-sm);width:100%}
+textarea.input{height:auto;min-height:72px;padding:8px 10px;resize:vertical;line-height:1.45}
+.input::placeholder{color:var(--ink-3)}
+.search{position:relative;flex:1;max-width:420px}
+.search svg{position:absolute;left:10px;top:8px;color:var(--ink-3);pointer-events:none}
+.search .input{padding-left:32px;padding-right:44px;background:var(--sunken)}
+.kbd{position:absolute;right:8px;top:7px;font-size:11px;color:var(--ink-3);border:1px solid var(--line-2);border-radius:3px;padding:0 4px;line-height:16px;background:var(--panel)}
+.sel-biz{width:auto;max-width:240px}
+.spacer{flex:1}
+.pop{position:absolute;z-index:40;background:var(--panel);border:1px solid var(--line);border-radius:var(--r2);box-shadow:var(--shadow-pop);min-width:240px;padding:6px}
+.pop[hidden]{display:none}
+.menu button{display:flex;width:100%;align-items:center;gap:10px;height:32px;padding:0 8px;border:0;background:none;border-radius:var(--r1);font-size:var(--s-sm);text-align:left;cursor:pointer;color:var(--ink)}
+.menu button:hover,.menu button:focus-visible{background:var(--hover)}
+.menu .ph{margin-left:auto;font-size:11px;color:var(--ink-3)}
+.rel{position:relative}
+.dot{position:absolute;top:6px;right:6px;width:6px;height:6px;border-radius:50%;background:var(--risk)}
+
+/* ===== Page header, sections ===== */
+.ph-row{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.ph-row p{color:var(--ink-3);font-size:var(--s-sm);margin-top:2px}
+.sec{background:var(--panel);border:1px solid var(--line);border-radius:var(--r2)}
+.sec-h{display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 14px;border-bottom:1px solid var(--line)}
+.sec-h .count{color:var(--ink-3);font-size:var(--s-xs);font-weight:400}
+.sec-b{padding:12px 14px}
+.grid2{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px;margin-bottom:16px}
+.grid2e{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
+
+/* Console theme color layer: black stays, color carries meaning */
+:root[data-theme=console]{--h-rev:#F2C14E;--h-prod:#7AB8FF;--h-appr:#B79CFF;--h-pub:#5FD4C4}
+:root[data-theme=console] .nav button svg.lucide{color:var(--hue)}
+:root[data-theme=console] .nav button[aria-current=page]{box-shadow:inset 0 0 0 1px var(--hue,var(--line))}
+:root[data-theme=console] .mono[style]{background:var(--bc);color:var(--bt);border-color:transparent}
+:root[data-theme=console] .tile{border-top:2px solid var(--hue,var(--line))}
+:root[data-theme=console] .tile .chip{color:var(--hue);background:color-mix(in srgb,var(--hue) 16%,transparent)}
+:root[data-theme=console] .tile .word.c-mute{color:var(--hue)}
+:root[data-theme=console] .tile.hero.c-risk{background:color-mix(in srgb,var(--risk) 10%,var(--panel))}
+:root[data-theme=console] .tile.hero.c-warn{background:color-mix(in srgb,var(--warn) 10%,var(--panel))}
+:root[data-theme=console] .tile.hero.c-ok{background:color-mix(in srgb,var(--ok) 10%,var(--panel))}
+:root[data-theme=console] .segs i{background:color-mix(in srgb,var(--bc,var(--ok)) 22%,var(--line))}
+:root[data-theme=console] .segs i.on{background:var(--bc,var(--ok))}
+:root[data-theme=console] .alert.high{background:color-mix(in srgb,var(--risk) 9%,var(--sunken))}
+:root[data-theme=console] .alert.med{background:color-mix(in srgb,var(--warn) 8%,var(--sunken))}
+:root[data-theme=console] .alert.low{border-color:color-mix(in srgb,var(--info) 45%,var(--line))}
+:root[data-theme=console] .trend{background-image:linear-gradient(color-mix(in srgb,var(--info) 22%,transparent) 1px,transparent 1px)}
+:root[data-theme=console] .biztile{border-left:3px solid var(--bc,var(--line))}
+:root[data-theme=console] .sec-h h2{display:flex;align-items:center;gap:8px}
+:root[data-theme=console] .sec-h h2::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--info)}
+:root[data-theme=console] .btn.primary{background:var(--accent);border-color:var(--accent)}
+.tile .chip{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:4px}
+/* Results bar chart */
+.bars{display:flex;align-items:flex-end;gap:6px;height:200px;margin:12px 14px;padding-top:18px;border-bottom:1px solid var(--line-2)}
+.bcol{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;position:relative;min-width:0}
+.bb{width:min(28px,80%);background:var(--info);border-radius:2px 2px 0 0;min-height:2px}
+.bb.est{background:repeating-linear-gradient(135deg,var(--info) 0 4px,color-mix(in srgb,var(--info) 45%,transparent) 4px 8px)}
+.bb.none{background:none;border:1px dashed var(--line-2);height:12px;border-bottom:0}
+.bv{font-size:11px;color:var(--ink-2);margin-bottom:3px}
+.bl{position:absolute;bottom:-20px;font-size:11px;color:var(--ink-3);white-space:nowrap}
+.bars+.tfoot{margin-top:22px}
+/* Your numbers panel */
+.nums{margin-bottom:16px}
+.nums td,.nums th{white-space:nowrap}
+.nums td.r b{display:block;font-size:18px;font-weight:600;line-height:1.25}
+.nums td small{display:block;font-size:var(--s-xs);color:var(--ink-2)}
+.nums tr.tot td{border-top:1px solid var(--line-2);background:var(--sunken)}
+.nums .tfoot{flex-wrap:wrap;gap:4px 16px;color:var(--ink-2)}
+/* Pulled numbers and the Analysis page */
+.pv{color:var(--info);font-weight:500}
+.ana-lead{font-size:var(--s-md);font-weight:600;margin-bottom:6px}
+.ana-body{font-size:var(--s-sm);color:var(--ink-2);margin-bottom:10px;max-width:80ch}
+.ana-step{display:flex;gap:8px;align-items:center;font-size:var(--s-sm);padding:8px 10px;border:1px solid var(--line);border-radius:var(--r1);background:var(--sunken)}
+.ana-step .grow{flex:1}
+.ana-stack{display:flex;flex-direction:column;gap:16px}
+.ana-ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;padding:10px 14px;border-bottom:1px solid var(--line)}
+.ana-ctl .field{width:220px}
+.ana-sum{padding:10px 14px;font-size:var(--s-sm);color:var(--ink-2);border-bottom:1px solid var(--line)}
+details.rep{border-bottom:1px solid var(--line)}
+details.rep:last-child{border-bottom:0}
+details.rep summary{cursor:pointer;padding:9px 14px;font-size:var(--s-sm);display:flex;gap:10px;align-items:center}
+details.rep summary::-webkit-details-marker{display:none}
+details.rep summary:hover{background:var(--sunken)}
+details.rep[open] summary svg.lucide{transform:rotate(90deg)}
+details.rep .rb{padding:0 14px 12px 40px;font-size:var(--s-sm);color:var(--ink-2)}
+details.rep .rb p+p{margin-top:6px}
+/* Console overview */
+.console{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start;margin-bottom:16px}
+.cmain{display:flex;flex-direction:column;gap:16px}
+.tiles{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(4,minmax(0,1fr));gap:12px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:var(--r2);padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.tile .lab{display:flex;align-items:center;gap:8px;font-size:var(--s-sm);font-weight:500;color:var(--ink-2)}
+.tile .word{font-size:20px;font-weight:600;letter-spacing:.03em;text-transform:uppercase;line-height:1.2;margin-top:4px}
+.tile small{font-size:var(--s-xs);color:var(--ink-3)}
+.tile.hero{flex-direction:row;align-items:center;gap:14px}
+.ring{width:48px;height:48px;border-radius:50%;border:2px solid currentColor;display:grid;place-items:center;flex:none}
+.ring svg.lucide{width:24px;height:24px}
+.c-ok{color:var(--ok)}.c-warn{color:var(--warn)}.c-risk{color:var(--risk)}.c-info{color:var(--info)}.c-mute{color:var(--ink-2)}
+.tile.hero.c-ok,.tile.hero.c-warn,.tile.hero.c-risk{border-color:currentColor}
+.tile.hero .lab,.tile.hero small{color:var(--ink-2)}
+.minis{display:flex;flex-wrap:wrap;gap:6px 24px;font-size:var(--s-xs);color:var(--ink-3);padding:0 2px}
+.minis b{color:var(--ink);font-weight:600;margin-left:4px}
+.bizgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;padding:12px 14px}
+.biztile{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--line);border-radius:var(--r1);background:var(--sunken);text-align:left;cursor:pointer;width:100%}
+.biztile:hover{border-color:var(--line-2);background:var(--hover)}
+.biztile b{display:block;font-size:var(--s-sm);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.biztile .state{font-size:11px}
+.biztile .mono{width:32px;height:32px;font-size:11px}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.meter{display:grid;grid-template-columns:150px minmax(0,1fr) 64px;align-items:center;gap:10px;padding:7px 14px;font-size:var(--s-sm)}
+.meter .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink-2)}
+.segs{display:flex;gap:2px;height:12px}
+.segs i{flex:1;background:var(--line);border-radius:1px}
+.segs i.on{background:var(--ok)}
+.trend{position:relative;height:200px;margin:12px 14px;border:1px solid var(--line);border-radius:var(--r1);background-image:linear-gradient(var(--line) 1px,transparent 1px);background-size:100% 40px;display:grid;place-items:center}
+.trend .empty{background:var(--panel);border:1px solid var(--line);border-radius:var(--r1);padding:12px 16px;max-width:300px}
+.pill{font-size:11px;font-weight:500;border:1px solid currentColor;border-radius:3px;padding:0 6px;line-height:18px;white-space:nowrap}
+.seg{display:inline-flex;border:1px solid var(--line-2);border-radius:var(--r1);overflow:hidden}
+.seg button{height:28px;padding:0 10px;border:0;background:none;font-size:var(--s-xs);cursor:pointer;color:var(--ink-2)}
+.seg button+button{border-left:1px solid var(--line-2)}
+.seg button[aria-pressed=true]{background:var(--accent-soft);color:var(--ink);font-weight:500}
+.alerts{list-style:none;margin:0;padding:10px;display:flex;flex-direction:column;gap:8px}
+.alert{border:1px solid var(--line);border-radius:var(--r1);padding:8px 10px;background:var(--sunken);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;align-items:start}
+.alert.high{border-color:var(--risk)}.alert.med{border-color:var(--warn)}
+.alert .t{font-size:var(--s-sm);font-weight:500;display:flex;gap:8px;align-items:flex-start}
+.alert .s{font-size:var(--s-xs);color:var(--ink-3);margin-left:24px;grid-column:1}
+.alert .btn{grid-column:2;grid-row:1/span 2;align-self:center}
+.loghead td{color:var(--ink-3)}
+@media (max-width:1280px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.tile.hero{grid-column:1/-1}}
+@media (max-width:1100px){.console{grid-template-columns:minmax(0,1fr)}.duo{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:600px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.meter{grid-template-columns:100px minmax(0,1fr) 52px}}
+/* KPI strip: one bordered row, compact numbers */
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--panel);border:1px solid var(--line);border-radius:var(--r2);margin-bottom:16px;overflow:hidden}
+.kpi{padding:10px 14px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);margin:0 -1px -1px 0}
+.kpi dt{font-size:var(--s-xs);color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi dd{margin:2px 0 0;font-size:18px;font-weight:600;letter-spacing:-.01em}
+.kpi dd.txt{font-size:var(--s-sm);font-weight:500;padding:3px 0 2px;color:var(--ink-2)}
+.kpi small{display:block;font-size:var(--s-xs);color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Attention queue */
+.queue{list-style:none;margin:0;padding:0}
+.queue li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;padding:8px 14px;border-bottom:1px solid var(--line)}
+.queue li:last-child{border-bottom:0}
+.queue .t{font-size:var(--s-sm)}
+.queue .s{font-size:var(--s-xs);color:var(--ink-3)}
+.sev{width:8px;height:8px;border-radius:50%;background:var(--ink-3)}
+.sev.high{background:var(--risk)}.sev.med{background:var(--warn)}.sev.low{background:var(--info)}
+
+/* Logo monogram */
+.mono{width:24px;height:24px;border-radius:var(--r1);border:1px solid var(--line-2);background:var(--sunken);display:grid;place-items:center;font-size:10px;font-weight:600;color:var(--ink-2);flex:none;letter-spacing:.02em}
+.mono.lg{width:40px;height:40px;font-size:14px}
+
+/* Tables */
+.tbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 14px;border-bottom:1px solid var(--line)}
+.tbar .input{width:auto}
+.tscroll{overflow:auto;max-height:min(70vh,760px)}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:var(--s-sm)}
+th{position:sticky;top:0;z-index:1;background:var(--sunken);color:var(--ink-2);font-weight:500;font-size:var(--s-xs);text-align:left;white-space:nowrap;border-bottom:1px solid var(--line);padding:0}
+th>span,th>button{display:flex;align-items:center;gap:4px;width:100%;height:34px;padding:0 12px;border:0;background:none;font:inherit;color:inherit;text-align:inherit;cursor:pointer;white-space:nowrap}
+th>span{cursor:default}
+th.r>button,th.r>span{justify-content:flex-end}
+th>button:hover{color:var(--ink)}
+th .arr{opacity:.35}th[aria-sort] .arr{opacity:1}
+td{padding:0 12px;height:44px;border-bottom:1px solid var(--line);vertical-align:middle;white-space:nowrap}
+tbody tr:hover td{background:var(--sunken)}
+td.r{text-align:right}
+.compact td{height:34px}
+.bizcell{display:flex;align-items:center;gap:10px}
+.bizcell button{border:0;background:none;padding:0;font-weight:500;cursor:pointer;text-align:left;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:3px}
+.bizcell button:hover{text-decoration-color:currentColor}
+.state{display:inline-flex;align-items:center;gap:6px;font-size:var(--s-xs);color:var(--ink-2)}
+.state::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--ink-3)}
+.state.ok::before{background:var(--ok)}.state.warn::before{background:var(--warn)}.state.risk::before{background:var(--risk)}.state.info::before{background:var(--info)}
+.prog{display:flex;align-items:center;gap:8px}
+.bar{width:64px;height:4px;border-radius:2px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ink-2)}
+.empty{padding:28px 14px;text-align:center;color:var(--ink-3);font-size:var(--s-sm)}
+.empty b{display:block;color:var(--ink-2);font-weight:500;margin-bottom:2px}
+.tfoot{display:flex;justify-content:space-between;padding:8px 14px;font-size:var(--s-xs);color:var(--ink-3);border-top:1px solid var(--line)}
+.phase{display:inline-block;font-size:11px;color:var(--ink-3);border:1px solid var(--line-2);border-radius:3px;padding:0 5px;line-height:17px;white-space:nowrap}
+
+/* Workspace */
+.wh{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.wh .meta{display:flex;gap:14px;flex-wrap:wrap;font-size:var(--s-sm);color:var(--ink-3)}
+.wh .meta a{color:var(--ink-2)}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin-bottom:16px;overflow-x:auto}
+.tabs button{height:36px;padding:0 10px;border:0;background:none;color:var(--ink-3);font-size:var(--s-sm);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.tabs button:hover{color:var(--ink)}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink);font-weight:500}
+.ws{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+.stackv{display:flex;flex-direction:column;gap:16px}
+@media (min-width:1101px){.ws>.stackv:last-child{position:sticky;top:0}}
+dl.kv{display:grid;grid-template-columns:180px minmax(0,1fr);margin:0;font-size:var(--s-sm)}
+dl.kv dt{color:var(--ink-3);padding:7px 0;border-bottom:1px solid var(--line)}
+dl.kv dd{margin:0;padding:7px 0;border-bottom:1px solid var(--line);white-space:pre-line;overflow-wrap:anywhere}
+dl.kv>*:nth-last-child(-n+2){border-bottom:0}
+dl.kv .none{color:var(--ink-3);font-style:italic}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.form .full{grid-column:1/-1}
+.form-actions{display:flex;gap:8px;justify-content:flex-end;padding-top:4px}
+.mini{display:grid;grid-template-columns:minmax(0,1fr) auto;font-size:var(--s-sm)}
+.mini>*{padding:6px 0;border-bottom:1px solid var(--line)}
+.mini>*:nth-last-child(-n+2){border-bottom:0}
+.mini>span:nth-child(odd){color:var(--ink-3)}
+.mini>span:nth-child(even){text-align:right}
+.note{font-size:var(--s-xs);color:var(--ink-3)}
+.callout{border:1px solid var(--line);border-left:2px solid var(--ink-3);background:var(--sunken);padding:10px 12px;border-radius:var(--r1);font-size:var(--s-sm);color:var(--ink-2)}
+pre.doc{margin:0;padding:12px;background:var(--sunken);border:1px solid var(--line);border-radius:var(--r1);font:12px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;max-height:420px;overflow:auto}
+ul.plain{margin:0;padding-left:18px;font-size:var(--s-sm);color:var(--ink-2)}
+ul.plain li{margin:2px 0}
+.logos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.logo-slot{display:flex;gap:12px;align-items:center}
+.logo-prev{width:120px;height:72px;flex:none;border:1px solid var(--line);border-radius:var(--r1);background:var(--sunken);display:grid;place-items:center;overflow:hidden;font-size:var(--s-xs);color:var(--ink-3);text-align:center;padding:6px}
+.logo-prev img{width:100%;height:100%;object-fit:contain;display:block}
+.swatch{width:20px;height:20px;border-radius:3px;border:1px solid var(--line-2);display:inline-block;vertical-align:middle}
+.cell-in{height:28px;font-size:var(--s-xs);padding:0 8px}
+.thumb{width:40px;height:40px;border-radius:3px;border:1px solid var(--line);background:var(--sunken);object-fit:cover;display:grid;place-items:center;color:var(--ink-3)}
+.persona{padding:10px 14px;border-bottom:1px solid var(--line)}
+.persona:last-child{border-bottom:0}
+.persona-h{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.src{font-size:var(--s-xs);color:var(--ink-3);padding:6px 14px;border-bottom:1px solid var(--line);background:var(--sunken)}
+.planned{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0;border-top:1px solid var(--line)}
+.planned div{padding:10px 14px;border-bottom:1px solid var(--line);font-size:var(--s-sm);color:var(--ink-2)}
+
+/* Design system page */
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.sw{border:1px solid var(--line);border-radius:var(--r1);overflow:hidden;font-size:var(--s-xs)}
+.sw i{display:block;height:36px;border-bottom:1px solid var(--line)}
+.sw div{padding:6px 8px}
+.typescale p{padding:6px 0;border-bottom:1px solid var(--line)}
+
+dialog{border:1px solid var(--line);border-radius:var(--r2);background:var(--panel);color:var(--ink);padding:0;width:min(520px,calc(100vw - 32px));box-shadow:var(--shadow-pop)}
+dialog::backdrop{background:rgba(20,20,18,.35)}
+.dlg-h{padding:14px 16px;border-bottom:1px solid var(--line)}
+.dlg-b{padding:16px}
+.dlg-f{display:flex;justify-content:flex-end;gap:8px;padding:12px 16px;border-top:1px solid var(--line)}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:var(--r1);font-size:var(--s-sm);z-index:90;opacity:0;pointer-events:none;transition:opacity .15s}
+.toast.show{opacity:1}
+
+/* Responsive: desktop first */
+.xs{overflow-x:auto}
+@media (max-width:1100px){.kpis{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}.ws{grid-template-columns:minmax(0,1fr)}.grid2{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:860px){
+  .logos{grid-template-columns:minmax(0,1fr)}
+  .app,.app.collapsed{grid-template-columns:minmax(0,1fr)}
+  .side{position:fixed;inset:0 auto 0 0;width:260px;z-index:60;transform:translateX(-100%);transition:transform .18s ease}
+  .app.open .side{transform:none;box-shadow:var(--shadow-pop)}
+  .collapsed .nav .lbl,.collapsed .nav .tag,.collapsed .brand b,.collapsed .side-foot .lbl{display:inline}
+  .collapsed .nav button{justify-content:flex-start;padding:0 10px}
+  .wrap{padding:16px 14px 40px}
+  .grid2e,.form{grid-template-columns:minmax(0,1fr)}
+  dl.kv{grid-template-columns:minmax(0,1fr)}dl.kv dt{border-bottom:0;padding-bottom:0}
+  .kbd,.hide-sm{display:none}
+  .sel-biz{max-width:130px}.top{padding:0 8px;gap:4px}
+}
+@media (min-width:861px){#menuBtn{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#content">Skip to main content</a>
+<div class="app" id="app">
+  <aside class="side" id="side" aria-label="Primary">
+    <div class="brand"><span class="mark" aria-hidden="true">MS</span><b>Marketing Studio</b></div>
+    <nav class="nav" aria-label="Main navigation"><ul id="navList"></ul>
+      <div class="nav-h"><span class="lbl">Business dashboards</span></div>
+      <ul id="bizList" aria-label="Business dashboards"></ul></nav>
+    <div class="side-foot nav">
+      <button type="button" id="collapseBtn" aria-expanded="true" aria-controls="side"><i data-lucide="panel-left-close"></i><span class="lbl">Collapse sidebar</span></button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="top" aria-label="Toolbar">
+      <button class="btn icon ghost" id="menuBtn" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="side"><i data-lucide="menu"></i></button>
+      <label for="bizSel" class="sr">Business</label>
+      <select id="bizSel" class="input sel-biz"></select>
+      <div class="search rel" role="search">
+        <i data-lucide="search"></i>
+        <label for="gSearch" class="sr">Search businesses and pages</label>
+        <input id="gSearch" class="input" type="search" placeholder="Search" autocomplete="off" aria-controls="gResults" aria-expanded="false" aria-autocomplete="list">
+        <span class="kbd" aria-hidden="true">/</span>
+        <div class="pop menu" id="gResults" role="listbox" aria-label="Search results" hidden style="left:0;right:0;top:38px"></div>
+      </div>
+      <span class="spacer"></span>
+      <div class="rel">
+        <button class="btn icon ghost" id="notifBtn" type="button" aria-label="Notifications" aria-expanded="false" aria-controls="notifPop"><i data-lucide="bell"></i></button>
+        <div class="pop" id="notifPop" hidden style="right:0;top:38px;width:300px" role="region" aria-label="Notifications">
+          <div class="empty"><b>No notifications</b>Approval, publishing and renewal alerts start arriving as those modules are built.</div>
+        </div>
+      </div>
+      <button class="btn icon ghost" id="themeBtn" type="button" aria-label="Switch to dark theme"><i data-lucide="moon"></i></button>
+      <div class="rel">
+        <button class="btn primary" id="qcBtn" type="button" aria-expanded="false" aria-controls="qcPop" aria-haspopup="menu"><i data-lucide="plus"></i><span class="hide-sm">Create</span></button>
+        <div class="pop menu" id="qcPop" role="menu" hidden style="right:0;top:38px"></div>
+      </div>
+    </header>
+    <main class="content" id="content" tabindex="-1"><div class="wrap" id="view"></div></main>
+  </div>
+</div>
+
+<dialog id="addDlg" aria-labelledby="addTitle">
+  <form id="addForm" method="dialog">
+    <div class="dlg-h"><h2 id="addTitle">Add business</h2></div>
+    <div class="dlg-b form">
+      <div class="field full"><label for="nbName">Business name</label><input id="nbName" class="input" required></div>
+      <div class="field"><label for="nbInd">Industry</label><input id="nbInd" class="input"></div>
+      <div class="field"><label for="nbWeb">Website</label><input id="nbWeb" class="input" type="url" placeholder="https://"></div>
+      <p class="note full">Only the name is required. Everything else can be filled in from the business workspace.</p>
+    </div>
+    <div class="dlg-f"><button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="submit">Add business</button></div>
+  </form>
+</dialog>
+<dialog id="confirmDlg" aria-labelledby="cfTitle">
+  <div class="dlg-h"><h2 id="cfTitle">Confirm</h2></div>
+  <div class="dlg-b"><p id="cfText"></p></div>
+  <div class="dlg-f"><button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="cfOk">Confirm</button></div>
+</dialog>
+<dialog id="resDlg" aria-labelledby="resTitle" style="width:min(720px,calc(100vw - 32px))">
+  <form id="resForm" method="dialog">
+    <div class="dlg-h"><h2 id="resTitle">Enter results</h2></div>
+    <div class="dlg-b" style="max-height:65vh;overflow:auto">
+      <div class="form" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:14px">
+        <div class="field"><label for="resBiz">Business</label><select id="resBiz" class="input"></select></div>
+        <div class="field"><label for="resDate">Date</label><input id="resDate" class="input" type="date" required></div>
+        <div class="field"><label for="resVerify">How sure are these numbers?</label><select id="resVerify" class="input"></select></div>
+      </div>
+      <p class="note" style="margin-bottom:10px">Fill in only what you have for that day. Leave a box empty if you do not know; empty is not the same as zero.</p>
+      <div class="form" id="resFields" style="grid-template-columns:repeat(3,minmax(0,1fr))"></div>
+      <div class="field" style="margin-top:12px"><label for="resNotes">Notes and source</label><textarea id="resNotes" class="input" placeholder="Where the numbers came from, and anything that explains a change (a post went out, a holiday, a promotion)"></textarea></div>
+      <p class="note" id="resExisting" aria-live="polite" style="margin-top:8px"></p>
+    </div>
+    <div class="dlg-f"><button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="submit">Save results</button></div>
+  </form>
+</dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="sr" id="live" aria-live="polite"></div>
+
+<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<script>
+{
+/* ===================== Data layer ===================== */
+const KEY = 'marketingStudio.v1';
+const NAV = [
+  {id:'overview',label:'Overview',icon:'layout-dashboard'},
+  {id:'analysis',label:'Analysis',icon:'lightbulb'},
+  {id:'businesses',label:'Businesses',icon:'building-2'},
+  {id:'campaign-studio',label:'Campaign Studio',icon:'megaphone',phase:2},
+  {id:'creative-studio',label:'Creative Studio',icon:'pen-tool',phase:3},
+  {id:'content-calendar',label:'Content Calendar',icon:'calendar-days',phase:2},
+  {id:'asset-library',label:'Asset Library',icon:'images',phase:3},
+  {id:'approvals',label:'Approvals',icon:'circle-check',phase:2},
+  {id:'publishing',label:'Publishing',icon:'send',phase:6},
+  {id:'analytics',label:'Analytics',icon:'chart-line',phase:7},
+  {id:'websites',label:'Websites',icon:'globe',phase:2},
+  {id:'local-seo',label:'Local SEO',icon:'map-pin',phase:2},
+  {id:'contracts',label:'Contracts and Billing',icon:'file-text',phase:7},
+  {id:'automation',label:'Automation',icon:'workflow',phase:6},
+  {sep:true},
+  {id:'app-settings',label:'Settings',icon:'settings'},
+  {id:'design-system',label:'Design system',icon:'swatch-book'}
+];
+const PLANNED = {
+  'campaign-studio':['Monthly generator: 8 distinct campaigns per business','Balanced mix: education, trust, awareness, seasonal, conversion, story','Regenerate one campaign without replacing the month','Workflow: Idea to Analyzed, with Kanban, table and calendar views','Manual AI workflow: structured prompts, JSON import, validation'],
+  'creative-studio':['Three-panel editor: templates and assets, canvas, properties','Layers, crop, text, logo placement, undo and redo','Brand kit integration per business','Sizes: 1080x1080, 1080x1350, 1080x1920, 1200x628','PNG and JPEG export'],
+  'content-calendar':['Month, week and list views across all businesses','Business, platform and status filters','Drag-and-drop rescheduling with conflict warnings','Detail drawer without leaving the calendar'],
+  'asset-library':['Per-business and shared agency libraries','Licensing, source, usage restrictions, approval status','Genuine photo vs AI-generated labeling','Duplicate detection, tags, thumbnails'],
+  'approvals':['Global approval queue','Bulk approval with a confirmation step','Publishing requires an approved campaign','Client approval portal (Phase 5)'],
+  'publishing':['Export approved graphics and captions','Monthly campaign packages','Manual record of published posts','Official API integrations: Facebook, Instagram, Google Business Profile, LinkedIn'],
+  'analytics':['Business outcomes: inquiries, estimates, bookings, revenue','Verified vs estimated vs unattributed results','UTM-level campaign attribution','Monthly comparisons and next-month recommendations'],
+  'websites':['Build status, GitHub repo, Cloudflare Pages, domain, DNS, SSL','Forms, booking and estimate integrations','Industry checklists','Per-business website fields already live in each workspace (Website tab)'],
+  'local-seo':['Google Business Profile audit and categories','Review tracking and response drafts','Local keyword research','Search Console metrics over time'],
+  'contracts':['Prospects, active contracts, renewals, deposits, balances','MRR, one-time revenue, expenses, production time','Profitability per client and retention','Projections at 5, 10, 20, 30, 40 and 50 contracts'],
+  'automation':['Supported AI providers through server-side functions only','Authorized publishing integrations with retry handling','Bulk monthly production across selected businesses','Human review before anything is published']
+};
+const TABS = ['Overview','Brand','Strategy','Campaigns','Calendar','Assets','Website','SEO','Analytics','Contract','Notes'];
+const TAB_PHASE = {Strategy:2,Campaigns:2,Calendar:2,Assets:3,SEO:2};
+/* Daily results entered by hand (spec section 18). The app never estimates or fills these in. */
+const RESULT_FIELDS=[['visitors','Website visitors'],['clicks','Link clicks'],['reach','Reach'],['impressions','Impressions'],['engagement','Engagement'],['followers','Followers (total)'],
+  ['calls','Phone inquiries'],['estimates','Estimate or build requests'],['bookings','Bookings'],['leads','New leads or sign-ups'],['sales','Product sales'],['newCustomers','New customers'],['revenue','Attributed revenue (USD)']];
+const WATCH=[['visitors','website visitors'],['clicks','link clicks'],['calls','phone inquiries'],['estimates','estimate requests'],['bookings','bookings'],['engagement','engagement'],['reach','reach']];
+const PULL_VERIFY='Verified (pulled automatically from the source)';
+const RESULT_VERIFY=['Verified (from a platform or booking report)',PULL_VERIFY,'Estimate','Unattributed'];
+const isoDay=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const todayISO=()=>isoDay(new Date());
+const addDays=(iso,n)=>{ const d=parseDate(iso); d.setDate(d.getDate()+n); return isoDay(d); };
+const dLabel=iso=>parseDate(iso).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+const has=v=>v!==''&&v!==undefined&&v!==null;
+const inquiries=r=>['calls','estimates','bookings'].reduce((s,k)=>s+(+r[k]||0),0);
+const hasInq=r=>['calls','estimates','bookings'].some(k=>has(r[k]));
+const sortedResults=b=>(b.results||[]).slice().sort((x,y)=>y.date.localeCompare(x.date));
+/* Compares the newest entry with the average of up to 7 earlier entries from the previous 14 days. */
+function compare(b,k){
+  const R=sortedResults(b); if(!R.length) return null; const last=R[0]; if(!has(last[k])) return null;
+  const prior=R.slice(1).filter(r=>r.date>=addDays(last.date,-14)&&has(r[k])).slice(0,7); if(prior.length<3) return {last,val:+last[k],avg:null};
+  const avg=prior.reduce((s,r)=>s+(+r[k]),0)/prior.length; return {last,val:+last[k],avg,pct:avg?Math.round((+last[k]-avg)/avg*100):null,n:prior.length};
+}
+const CONTRACT_STATUS = ['Not recorded','Prospect','Proposal sent','Active','Paused','Ended'];
+const WEB_STATUS = ['Not recorded','Not started','Planning','In development','Client review','Live','Maintenance'];
+
+/* Field definitions: one source for view, edit, completeness and AI context */
+const PROFILE_GROUPS = [
+  {id:'identity',title:'Identity and contact',fields:[
+    ['name','Business name','text'],['relationship','Relationship','select',['Client','Own business','Family business']],['industry','Industry','text'],['contactName','Primary contact','text'],
+    ['email','Email','text'],['phone','Phone','text'],['address','Address','textarea']]},
+  {id:'web',title:'Web and accounts',fields:[
+    ['website','Website','url'],['registrar','Domain registrar','text'],['hosting','Hosting provider','text'],
+    ['bookingLink','Booking or estimate link','url'],['social','Social media accounts','list']]},
+  {id:'market',title:'Market',fields:[
+    ['serviceAreas','Geographic service areas','list'],['audience','Target audience','textarea'],
+    ['demographics','Customer demographics','textarea'],['competitors','Competitors','list']]},
+  {id:'offer',title:'Offer',fields:[
+    ['services','Services and products','list'],['pricing','Pricing','textarea'],['usp','Unique selling propositions','list']]},
+  {id:'goals',title:'Goals and seasonality',fields:[
+    ['objectives','Marketing objectives','list'],['seasonal','Seasonal opportunities','list']]}
+];
+const BRAND_GROUPS = [
+  {id:'type',title:'Typography and photography',fields:[['primaryFont','Primary font (display)','text'],['secondaryFont','Secondary font (body)','text'],['photoStyle','Preferred photography style','textarea']]},
+  {id:'voice',title:'Voice and language',fields:[['voice','Brand voice','textarea'],['approvedTerms','Approved terminology','list'],['prohibitedTerms','Prohibited terminology','list'],['claims','Marketing claims requiring approval','list'],['ctas','Approved calls to action','list']]},
+  {id:'history',title:'Campaign history and examples',fields:[['successful','Previous successful campaigns','list'],['preferred','Examples of preferred advertisements','list'],['rejected','Examples of rejected advertisements','list']]}
+];
+const FILE_KINDS = ['Brand guidelines','Reference image','Existing marketing material','Preferred advertisement','Rejected advertisement'];
+const FILE_SOURCES = ['Genuine client photo or file','AI-generated','Stock or licensed','Unknown source'];
+const brandBlank = () => ({logos:{primary:null,secondary:null},palette:[],personas:[],files:[],sources:{}});
+const WEB_FIELDS = {id:'website',title:'Website project',fields:[
+  ['status','Development status','select',WEB_STATUS],['repo','GitHub repository','text'],['pages','Cloudflare Pages project','text'],
+  ['domain','Domain','text'],['dns','DNS configuration','text'],['ssl','SSL status','text'],['forms','Contact or estimate forms','text'],
+  ['booking','Booking integration','text'],['analytics','Analytics','text'],['searchConsole','Search Console','text'],
+  ['lastUpdate','Last update','date'],['revisions','Outstanding revisions','textarea']]};
+const CONTRACT_FIELDS = {id:'contract',title:'Contract',fields:[
+  ['status','Contract status','select',CONTRACT_STATUS],['package','Package','pkg'],['monthly','Monthly value (USD)','number'],
+  ['oneTime','One-time fee (USD)','number'],['start','Start date','date'],['renewal','Renewal date','date'],
+  ['deposit','Deposit received (USD)','number'],['balance','Outstanding balance (USD)','number'],['terms','Terms and deliverables','textarea']]};
+
+function seed(){
+  const blankWeb = {status:'Not recorded'}, blankContract = {status:'Not recorded'};
+  return {
+    schema:10,
+    activity:[{at:new Date().toISOString(),type:'System',text:'Workspace created with the starting businesses'}],
+    settings:{campaignsPerMonth:8,density:'comfortable',packages:[
+      {id:'website',name:'Professional Website',oneTime:995,monthly:0},
+      {id:'launch',name:'Local Business Launch Package',oneTime:1495,monthly:0},
+      {id:'ongoing',name:'Ongoing Marketing',oneTime:0,monthly:399}]},
+    businesses:[
+      {id:'biz_refinery',name:'Refinery Aesthetics',relationship:'Family business',industry:'Medical aesthetics, beauty and wellness',
+       website:'https://www.refineryaestheticswi.com/',address:'5496 County Rd. W, Bancroft, WI 54921',
+       objectives:['Increase appointment bookings','Introduce practitioners','Build customer trust','Promote services','Educate potential customers','Develop seasonal campaigns','Increase local visibility'],
+       brandDirection:'Refined, sophisticated, warm, elegant. Dark neutrals and gold.',
+       brand:Object.assign(brandBlank(),{primaryFont:'Cormorant Garamond',secondaryFont:'Jost',sources:{fonts:'Fonts from your workspace notes. Palette HEX values not on file yet: brand direction is dark, gold and cream.'}}),
+       web:{...blankWeb},contract:{...blankContract},campaigns:[],notes:'',notesAt:''},
+      {id:'biz_medmasters',name:'MedMasters Collaborative',relationship:'Own business',industry:'Education, educational technology and instructional design',
+       objectives:['Sell educational software','Promote faculty development workshops','Promote AI-assisted Build Labs','Generate instructional design contracts','Demonstrate educational technology products','Build professional credibility','Generate recurring software subscriptions'],
+       services:['Teach-back whiteboard and recording software','Spaced retrieval and recall tools','Educational games','Anatomy and physiology resources','Team-based learning resources','Faculty AI workshops','Custom educational software development','Instructional design services'],
+       brandDirection:'Intelligent, modern, academic, innovative and approachable.',
+       brand:Object.assign(brandBlank(),{primaryFont:'Plus Jakarta Sans',secondaryFont:'Lora',
+         palette:[{name:'Navy',hex:'#1E3D4C',role:'Primary text, headers'},{name:'Brushed gold',hex:'#B8924A',role:'Accents, key calls to action'},{name:'Terra cotta',hex:'#C2734D',role:'Secondary accents'}],
+         sources:{palette:'Palette and fonts from your palette notes. The MedMasters system is under reconciliation (sage and cream removed), so confirm before final use.'}}),
+       web:{...blankWeb},contract:{...blankContract},campaigns:[],notes:'',notesAt:''},
+      {id:'biz_tohaveandhold',name:'To Have and Hold',active:false,relationship:'Family business',industry:'Event decor',contactName:'Megan Rennie',objectives:[],
+       brandDirection:'',brand:Object.assign(brandBlank(),{sources:{palette:'Existing brand system. Do not change it without Megan confirming first.'}}),
+       web:{...blankWeb},contract:{...blankContract},campaigns:[],notes:'',notesAt:''},
+      {id:'biz_myagency',name:'Launch Studio',relationship:'Own business',placeholderName:'Your marketing business',industry:'Websites, online booking and monthly marketing for small businesses and clinics',
+       website:'https://drsrennie-stack.github.io/medmasters-launch-studie/',objectives:[],
+       services:['Websites','Online booking','Monthly marketing'],
+       usp:['Big business capabilities. Small business pricing.'],
+       brandDirection:'Launch Studio by MedMasters. Charcoal soft black and warm light neutrals, MedMasters oxblood and gold, with Refinery champagne. Bold Plus Jakarta Sans headlines with italic Cormorant Garamond accent words.',
+       brand:Object.assign(brandBlank(),{primaryFont:'Plus Jakarta Sans',secondaryFont:'Cormorant Garamond (italic accent words)',
+         logos:{primary:{name:'launch-studio-fb-profile.png',size:10455,type:'image/png',data:'data:image/png;base64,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',added:'2026-12-14T18:30:00.000Z'},secondary:null},
+         palette:[{name:'Charcoal',hex:'#1B1B1D',role:'Dark bands and main text'},{name:'Oxblood',hex:'#8B3A2E',role:'MedMasters oxblood'},{name:'Oxblood dark',hex:'#6F2D23',role:'Oxblood hover'},
+           {name:'Gold',hex:'#C9A14A',role:'MedMasters gold, accents'},{name:'Champagne',hex:'#D9BC82',role:'Refinery champagne'},{name:'Terra cotta',hex:'#AD4D3F',role:'Accent'},
+           {name:'Light',hex:'#F5F1E8',role:'Text on dark'},{name:'Soft grey',hex:'#CFCFD3',role:'Secondary text on dark'},{name:'Grey',hex:'#4A4A4F',role:'Secondary text on white'},{name:'Hairline',hex:'#E5E5E7',role:'Hairline on white'}],
+         sources:{palette:'Palette, fonts, logo, tagline and description taken from your Launch Studio site (drsrennie-stack.github.io/medmasters-launch-studie) on Dec 14, 2026.'}}),web:{...blankWeb},contract:{...blankContract},campaigns:[],notes:'',notesAt:''},
+      {id:'biz_radicaltable',name:'The Radical Table',relationship:'Own business',industry:'Online community on Kajabi',
+       website:'https://www.theradicaltable.com',objectives:[],
+       brandDirection:'',brand:Object.assign(brandBlank(),{sources:{palette:'No palette or fonts on file yet. Add them when the brand is set.'}}),
+       web:{status:'Not recorded'},contract:{status:'Not recorded'},campaigns:[],notes:'',notesAt:''}
+    ]
+  };
+}
+let db;
+function load(){ try{ const raw = localStorage.getItem(KEY); db = raw ? JSON.parse(raw) : seed(); }catch(e){ db = seed(); }
+  if(!db || !Array.isArray(db.businesses)) db = seed(); migrate(); }
+/* Upgrades older saved data. Only fills what is missing; never replaces an entered value. */
+function migrate(){
+  const s=seed();
+  db.businesses.forEach(b=>{
+    if(!b.brand || typeof b.brand!=='object') b.brand=brandBlank();
+    const blank=brandBlank(); for(const k of Object.keys(blank)) if(b.brand[k]===undefined) b.brand[k]=blank[k];
+    const sb=s.businesses.find(x=>x.id===b.id);
+    if(sb && db.schema<2) for(const k of Object.keys(sb.brand)){ if(k==='logos') continue; if(!filled(b.brand[k]) || (k==='sources' && !Object.keys(b.brand.sources).length)) b.brand[k]=sb.brand[k]; }
+    if(!b.web) b.web={status:'Not recorded'}; if(!b.contract) b.contract={status:'Not recorded'}; if(!b.campaigns) b.campaigns=[];
+  });
+  if(db.schema<3) s.businesses.filter(x=>['biz_tohaveandhold','biz_myagency'].includes(x.id) && !getBiz(x.id)).forEach(x=>db.businesses.push(x));
+  if(db.schema<4){ const sb=s.businesses.find(x=>x.id==='biz_myagency'), b=getBiz('biz_myagency');
+    if(sb && b){ if(b.industry==='Marketing services') b.industry=''; /* v0.3 seeded placeholder, not user-entered */
+      for(const k of Object.keys(sb)){ if(k==='brand'||k==='id') continue; if(!filled(b[k])) b[k]=sb[k]; }
+      for(const k of Object.keys(sb.brand)){ if(k==='logos'){ if(!b.brand.logos.primary) b.brand.logos.primary=sb.brand.logos.primary; continue; }
+        if(!filled(b.brand[k]) || (k==='sources' && !Object.keys(b.brand.sources||{}).length)) b.brand[k]=sb.brand[k]; } } }
+  if(!Array.isArray(db.activity)) db.activity=[];
+  if(db.schema<5) db.activity.unshift({at:new Date().toISOString(),type:'System',text:'Data upgraded: activity log and console overview added'});
+  if(db.schema<6){ const k=db.businesses.findIndex(b=>b.id==='biz_landscaping'); if(k>=0){ db.businesses.splice(k,1); db.activity.unshift({at:new Date().toISOString(),type:'System',text:'Removed the landscaping client (not moving forward)'}); } }
+  if(db.schema<7) db.businesses.forEach(b=>{ if(!b.relationship) b.relationship = ['biz_medmasters','biz_myagency'].includes(b.id) ? 'Own business' : ['biz_refinery','biz_tohaveandhold'].includes(b.id) ? 'Family business' : 'Client'; });
+  if(db.schema<8){ const t=getBiz('biz_tohaveandhold'); if(t && t.active===undefined){ t.active=false; t.inactiveAt=new Date().toISOString(); db.activity.unshift({at:new Date().toISOString(),type:'System',text:'To Have and Hold set to inactive. Data kept; reactivate any time.'}); } }
+  if(db.schema<10){ const k=db.businesses.findIndex(b=>b.id==='biz_beradical');
+    if(k>=0){ const b=db.businesses[k]; const used=(Array.isArray(b.results)&&b.results.length)||(b.campaigns||[]).length||filled(b.notes);
+      if(!used){ db.businesses.splice(k,1); db.activity.unshift({at:new Date().toISOString(),type:'System',text:'Removed Be Radical (added by mistake)'}); } }
+    if(!getBiz('biz_radicaltable')){ const nb=s.businesses.find(x=>x.id==='biz_radicaltable'); if(nb){ db.businesses.push(nb); db.activity.unshift({at:new Date().toISOString(),type:'System',text:'Added The Radical Table. Kajabi numbers pull automatically.'}); } } }
+  db.schema=10;
+}
+function logAct(type,text){ if(!Array.isArray(db.activity)) db.activity=[]; db.activity.unshift({at:new Date().toISOString(),type,text}); if(db.activity.length>300) db.activity.length=300; }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(db)); return true; }catch(e){ toast('Browser storage is full. The last change was not saved. Remove large files or export your data.'); return false; } }
+
+/* ===================== Helpers ===================== */
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const filled = v => Array.isArray(v) ? v.length>0 : (v!==undefined && v!==null && String(v).trim()!=='' && v!=='Not recorded');
+const bizName = b => b.name || b.placeholderName || 'Unnamed business';
+const initials = b => (b.name ? b.name : '?').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0].toUpperCase()).join('') || '?';
+const money = n => (n===undefined||n===''||n===null||isNaN(+n)) ? '' : '$'+(+n).toLocaleString('en-US',{maximumFractionDigits:0});
+const today = () => { const d=new Date(); return new Date(d.getFullYear(),d.getMonth(),d.getDate()); };
+const parseDate = s => { if(!s) return null; const [y,m,d]=s.split('-').map(Number); return new Date(y,m-1,d); };
+const fmtDate = s => { const d=parseDate(s); return d ? d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}) : ''; };
+const monthLabel = () => new Date().toLocaleDateString('en-US',{month:'long',year:'numeric'});
+const icon = n => `<i data-lucide="${n}" aria-hidden="true"></i>`;
+const getBiz = id => db.businesses.find(b=>b.id===id);
+const isActive = b => b.active!==false;
+const activeBiz = () => db.businesses.filter(isActive);
+function refreshIcons(){ if(window.lucide) lucide.createIcons({attrs:{'aria-hidden':'true'}}); }
+let toastT; function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),2400); }
+function announce(msg){ $('#live').textContent=''; setTimeout(()=>$('#live').textContent=msg,30); }
+function confirmBox(text, okLabel){ return new Promise(res=>{ const d=$('#confirmDlg'); $('#cfText').textContent=text; $('#cfOk').textContent=okLabel||'Confirm';
+  const done = v => { d.close(); res(v); }; $('#cfOk').onclick=()=>done(true); d.querySelector('[data-close]').onclick=()=>done(false); d.oncancel=()=>res(false); d.showModal(); }); }
+
+load();
+
+/* Derived metrics: computed only from recorded data, never estimated */
+function metrics(list){
+  const now=today(), in60=new Date(now); in60.setDate(in60.getDate()+60);
+  const active = list.filter(b=>b.contract.status==='Active');
+  const target = list.length * (db.settings.campaignsPerMonth||8);
+  const allC = list.flatMap(b=>b.campaigns||[]);
+  return {
+    count:list.length, active:active.length,
+    mrr: active.reduce((s,b)=>s+(+b.contract.monthly||0),0),
+    target, due: allC.filter(c=>c.thisMonth).length,
+    awaiting: allC.filter(c=>c.status==='Client Review'||c.status==='Internal Review').length,
+    scheduled: allC.filter(c=>c.status==='Scheduled').length,
+    webProjects: list.filter(b=>['Planning','In development','Client review'].includes(b.web.status)).length,
+    webRecorded: list.filter(b=>b.web.status!=='Not recorded').length,
+    renewals: list.filter(b=>{const d=parseDate(b.contract.renewal); return d && d>=now && d<=in60;})
+  };
+}
+function brandCompleteness(b){
+  const r=b.brand||brandBlank();
+  const checks=[['Brand direction',filled(b.brandDirection)],['Primary logo',!!r.logos.primary],['Color palette',r.palette.length>0],
+    ...BRAND_GROUPS.flatMap(g=>g.fields.map(f=>[f[1],filled(r[f[0]])])),['Customer personas',r.personas.length>0],['Reference files',r.files.length>0]];
+  const done=checks.filter(c=>c[1]).length;
+  return {done,total:checks.length,pct:Math.round(done/checks.length*100),missing:checks.filter(c=>!c[1]).map(c=>c[0])};
+}
+function completeness(b){
+  const fs = PROFILE_GROUPS.flatMap(g=>g.fields.map(f=>f[0]));
+  const done = fs.filter(k=>filled(b[k])).length;
+  return {done,total:fs.length,pct:Math.round(done/fs.length*100),missing:PROFILE_GROUPS.flatMap(g=>g.fields.filter(f=>!filled(b[f[0]])).map(f=>f[1]))};
+}
+/* Attention rules: each produces an actionable item from a real gap */
+function attention(list){
+  const out=[];
+  list.forEach(b=>{
+    const n=bizName(b);
+    if(!b.name) out.push({b,sev:'high',t:`Enter the business name for ${n}`,s:'Name and branding are collected during onboarding',tab:'Overview'});
+    if(!isOwn(b) && b.contract.status==='Not recorded') out.push({b,sev:'med',t:`Record a contract for ${n}`,s:'Needed for MRR, renewals and profitability',tab:'Contract'});
+    const r=isOwn(b)?null:parseDate(b.contract.renewal); if(r){ const days=Math.round((r-today())/864e5); if(days>=0&&days<=60) out.push({b,sev:days<=14?'high':'med',t:`${n} renews in ${days} day${days===1?'':'s'}`,s:fmtDate(b.contract.renewal),tab:'Contract'}); }
+    if(!isOwn(b) && +b.contract.balance>0) out.push({b,sev:'med',t:`${n} has an outstanding balance of ${money(b.contract.balance)}`,s:'From the contract record',tab:'Contract'});
+    if(!filled(b.serviceAreas)) out.push({b,sev:'low',t:`Add service areas for ${n}`,s:'Required for local SEO and campaign targeting',tab:'Overview'});
+    if(b.web.status==='Not recorded') out.push({b,sev:'low',t:`Record website status for ${n}`,s:'Tracks hosting, domain, SSL and revisions',tab:'Website'});
+    const R=sortedResults(b);
+    if(R.length){
+      WATCH.forEach(([k,l])=>{ const c=compare(b,k); if(c&&c.avg!==null&&c.avg>=3&&c.val<=c.avg*0.7) out.push({b,sev:'med',t:`${n}: ${l} down ${Math.abs(c.pct)}%`,s:`${c.val.toLocaleString('en-US')} on ${dLabel(c.last.date)} vs ${(Math.round(c.avg*10)/10).toLocaleString('en-US')} recent average`,tab:'Analytics'}); });
+      if(R[0].date<addDays(todayISO(),-1)) out.push({b,sev:'med',t:`Numbers have stopped updating for ${n}`,s:`Latest numbers: ${dLabel(R[0].date)}`,tab:'Analytics'});
+    }
+    const bc=brandCompleteness(b); if(b.name && bc.pct<50) out.push({b,sev:'low',t:`Brand profile ${bc.pct}% complete for ${n}`,s:`${bc.total-bc.done} brand items missing; campaigns need these`,tab:'Brand'});
+    const c=completeness(b); if(c.pct<60) out.push({b,sev:'low',t:`Business profile ${c.pct}% complete for ${n}`,s:`${c.total-c.done} fields not entered`,tab:'Overview'});
+  });
+  const rank={high:0,med:1,low:2}; return out.sort((a,b)=>rank[a.sev]-rank[b.sev]);
+}
+
+/* ===================== Shell ===================== */
+let route = {view:'overview'}, wsTab='Overview', editing=null;
+const tableState = {sort:'name',dir:1,q:'',status:'',industry:''};
+function renderNav(){
+  $('#navList').innerHTML = NAV.map(n=> n.sep ? '<li class="sep" role="separator"></li>' :
+    `<li><button type="button" data-nav="${n.id}" style="--hue:${NAV_HUE[n.id]||'inherit'}" title="${esc(n.label)}" ${route.view===n.id||(n.id==='businesses'&&route.view==='biz')?'aria-current="page"':''}>${icon(n.icon)}<span class="lbl">${esc(n.label)}</span>${n.phase?`<span class="tag">P${n.phase}</span>`:''}</button></li>`).join('');
+}
+function renderBizList(){
+  $('#bizList').innerHTML = activeBiz().map(b=>`<li><button type="button" data-open="${esc(b.id)}" data-keeptab title="${esc(bizName(b))}" ${route.view==='biz'&&route.id===b.id?'aria-current="page"':''}><span class="mono" aria-hidden="true" style="${monoStyle(b)}">${esc(initials(b))}</span><span class="lbl">${esc(bizName(b))}</span></button></li>`).join('');
+}
+function stepBiz(d){
+  const L=activeBiz(); if(!L.length) return; let i=route.view==='biz'?L.findIndex(b=>b.id===route.id):-1;
+  i = i<0 ? (d>0?0:L.length-1) : (i+d+L.length)%L.length; editing=null; personaEdit=null;
+  go(bizHash(L[i].id,wsTab)); announce(`${bizName(L[i])}, ${wsTab}`);
+}
+function renderBizSel(){
+  $('#bizSel').innerHTML = `<option value="">All businesses</option>` + db.businesses.filter(b=>isActive(b)||(route.view==='biz'&&route.id===b.id)).map(b=>`<option value="${esc(b.id)}" ${route.view==='biz'&&route.id===b.id?'selected':''}>${esc(bizName(b))}</option>`).join('');
+}
+function renderQuick(){
+  $('#qcPop').innerHTML = `
+    <button role="menuitem" type="button" data-qc="business">${icon('building-2')}New business</button>
+    <button role="menuitem" type="button" aria-disabled="true" data-qc="ph">${icon('megaphone')}New campaign<span class="ph">Placeholder, Phase 2</span></button>
+    <button role="menuitem" type="button" aria-disabled="true" data-qc="ph">${icon('image-plus')}Upload asset<span class="ph">Placeholder, Phase 3</span></button>
+    <button role="menuitem" type="button" aria-disabled="true" data-qc="ph">${icon('pen-tool')}New creative<span class="ph">Placeholder, Phase 3</span></button>`;
+}
+function go(hash){ if(location.hash!=='#'+hash) location.hash=hash; else render(); }
+function readHash(){
+  const h=location.hash.slice(1);
+  if(h.startsWith('biz-')){ const id='biz_'+h.slice(4).split('--')[0]; const tab=h.split('--')[1]; if(getBiz(id)){ route={view:'biz',id}; const t=TABS.find(x=>x.toLowerCase()===tab); if(t) wsTab=t; return; } }
+  route={view: NAV.some(n=>n.id===h) ? h : 'overview'};
+}
+const bizHash = (id,tab) => 'biz-'+id.replace(/^biz_/,'')+(tab&&tab!=='Overview'?'--'+tab.toLowerCase():'');
+
+function render(){
+  readHash(); renderNav(); renderBizList(); renderBizSel();
+  const v=$('#view');
+  if(route.view==='overview') v.innerHTML=viewOverview();
+  else if(route.view==='businesses') v.innerHTML=viewBusinesses();
+  else if(route.view==='biz') v.innerHTML=viewWorkspace(getBiz(route.id));
+  else if(route.view==='app-settings') v.innerHTML=viewSettings();
+  else if(route.view==='design-system') v.innerHTML=viewDesign();
+  else if(route.view==='analysis') v.innerHTML=viewAnalysis();
+  else v.innerHTML=viewPlaceholder(NAV.find(n=>n.id===route.view));
+  refreshIcons();
+  const name = route.view==='biz' ? bizName(getBiz(route.id)) : (NAV.find(n=>n.id===route.view)||{}).label;
+  document.title = name ? `${name} · Marketing Studio` : 'Marketing Studio';
+}
+
+/* ===================== Views ===================== */
+/* Your numbers: the pulled results for every business, first thing on the Overview. Stored numbers only. */
+const NUM_COLS=[['impressions','Views'],['engagement','Engagement'],['reach','Reach'],['followers','Followers'],['clicks','Link clicks'],['estimates','Requests'],['sales','Sales'],['revenue','Revenue']];
+const SOCIAL_KEYS=['impressions','engagement','reach','followers','clicks'];
+const numFmt=(k,v)=>k==='revenue'?money(v):(+v).toLocaleString('en-US');
+function weekSum(list,k){ return anaWin(list,k,addDays(todayISO(),-6),todayISO()); }
+function lastVal(b,k){ const r=sortedResults(b).find(x=>x.date<=todayISO()&&has(x[k])); return r?{v:+r[k],d:r.date}:null; }
+function pulledStatus(list){
+  const last=list.flatMap(b=>(b.results||[]).map(r=>r.pulledAt)).filter(Boolean).sort().pop();
+  if(autoState.err) return `<span class="c-warn">${last?'New numbers could not load just now. These are the last ones saved in this browser.':'Your numbers could not load.'} Open the dashboard from Claude while you are signed in, then refresh. A downloaded copy cannot receive them.</span>`;
+  if(!autoState.ready) return '<span>Loading the latest numbers...</span>';
+  if(!last||isNaN(new Date(last))) return '<span>Connected. No numbers have been pulled yet.</span>';
+  return `<span><b>Last updated ${esc(new Date(last).toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}.</b> Updates automatically three times a day.</span>`;
+}
+function numbersPanel(list){
+  const t=todayISO(), any=list.some(b=>(b.results||[]).length);
+  const cell=(b,k)=>{
+    if(k==='followers'){ const l=lastVal(b,k); return l?`<b>${numFmt(k,l.v)}</b><small>${l.d===t?'today':esc(dLabel(l.d))}</small>`:'<span class="muted">Not connected</span>'; }
+    const w=weekSum([b],k), td=anaVal([b],t,k);
+    if(!w.days) return `<span class="muted">${SOCIAL_KEYS.includes(k)?'Not available':'None yet'}</span>`;
+    return `<b>${numFmt(k,w.sum)}</b><small>${td===null?'none yet today':numFmt(k,td)+' today'}</small>`; };
+  const total=k=>{
+    if(k==='followers'){ const v=list.map(b=>lastVal(b,k)).filter(Boolean); return v.length?`<b>${numFmt(k,v.reduce((s,x)=>s+x.v,0))}</b>`:'<span class="muted">None yet</span>'; }
+    const w=weekSum(list,k); return w.days?`<b>${numFmt(k,w.sum)}</b>`:'<span class="muted">None yet</span>'; };
+  return `<section class="sec nums" aria-labelledby="nmH"><div class="sec-h"><h2 id="nmH">Your numbers, last 7 days</h2><span class="spacer"></span><span class="note">Big number: 7-day total. Followers: latest count.</span></div>
+    ${any?`<div class="xs" tabindex="0" role="region" aria-labelledby="nmH"><table><caption class="sr">Totals for the last 7 days by business, with today's number under each</caption>
+      <thead><tr><th scope="col"><span>Business</span></th>${NUM_COLS.map(c=>`<th scope="col" class="r"><span>${c[1]}</span></th>`).join('')}</tr></thead>
+      <tbody>${list.map(b=>`<tr><td><div class="bizcell"><span class="mono" aria-hidden="true" style="${monoStyle(b)}">${esc(initials(b))}</span><button type="button" data-open="${esc(b.id)}" data-tab="Analytics">${esc(bizName(b))}<span class="sr">, daily numbers</span></button></div></td>${NUM_COLS.map(c=>`<td class="r num">${cell(b,c[0])}</td>`).join('')}</tr>`).join('')}
+      ${list.length>1?`<tr class="tot"><td><b>All businesses</b></td>${NUM_COLS.map(c=>`<td class="r num">${total(c[0])}</td>`).join('')}</tr>`:''}</tbody></table></div>`
+    :`<div class="empty"><b>${autoState.err?'No numbers to show here':autoState.ready?'No numbers yet':'Loading your numbers'}</b></div>`}
+    <div class="tfoot">${pulledStatus(list)}<span>Views and engagement: Facebook and Instagram. Reach: Instagram only, daily counts added up.</span></div></section>`;
+}
+let trendKey='impressions';
+const TREND=[['impressions','Views'],['engagement','Engagement'],['inq','Inquiries']];
+function trendPanel(list){
+  const t=todayISO(), nm=TREND.find(x=>x[0]===trendKey)[1];
+  const val=d=>{ if(trendKey!=='inq') return anaVal(list,d,trendKey); const rs=list.flatMap(b=>b.results||[]).filter(r=>r.date===d&&hasInq(r)); return rs.length?rs.reduce((s,r)=>s+inquiries(r),0):null; };
+  const ser=Array.from({length:14},(_,k)=>addDays(t,k-13)).map(d=>({d,v:val(d)})), mx=Math.max(1,...ser.map(x=>x.v||0)), any=ser.some(x=>x.v!==null);
+  return `<section class="sec" aria-labelledby="trH"><div class="sec-h"><h2 id="trH">${nm}, last 14 days</h2><span class="spacer"></span><div class="seg" role="group" aria-label="Chart measure">${TREND.map(x=>`<button type="button" data-trend="${x[0]}" aria-pressed="${x[0]===trendKey}">${x[1]}</button>`).join('')}</div></div>
+    ${any?`<div class="bars" role="img" aria-label="${nm} per day: ${ser.filter(x=>x.v!==null).map(x=>dLabel(x.d)+' '+x.v).join(', ')}">${ser.map(x=>`<div class="bcol">${x.v!==null?`<span class="bv num">${x.v.toLocaleString('en-US')}</span><span class="bb" style="height:${Math.round(x.v/mx*100)}%"></span>`:'<span class="bb none"></span>'}<span class="bl">${parseDate(x.d).getDate()}</span></div>`).join('')}</div>
+      <div class="tfoot"><span>${trendKey==='inq'?'Calls + estimate requests + bookings, all businesses.':'All businesses together.'} Empty slot: nothing recorded that day.</span></div>`
+    :`<div class="trend"><div class="empty"><b>Nothing recorded in the last 14 days</b></div></div>`}</section>`;
+}
+let logFilter='All', logAll=false, alertsAll=false;
+function viewOverview(){
+  const list=activeBiz(), m=metrics(list), att=attention(list), per=db.settings.campaignsPerMonth||8;
+  const allR=list.flatMap(b=>b.results||[]); const tISO=todayISO();
+  const tR=allR.filter(r=>r.date===tISO&&hasInq(r)); const inqToday=tR.length?tR.reduce((s,r)=>s+inquiries(r),0):null;
+  const hi=att.filter(a=>a.sev==='high').length, med=att.filter(a=>a.sev==='med').length;
+  const health = hi ? ['c-risk','Action needed',`${hi} high-priority item${hi===1?'':'s'}`,'triangle-alert'] : med ? ['c-warn','Attention',`${med} item${med===1?'':'s'} to review`,'circle-alert'] : ['c-ok','Healthy','All core records in place','check'];
+  const tile=(ic,label,cls,word,sub,hue)=>`<div class="tile" style="--hue:var(--h-${hue})"><span class="lab"><span class="chip">${icon(ic)}</span>${label}</span><span class="word ${cls}">${word}</span><small>${sub}</small></div>`;
+  const alerts=att.slice(0, alertsAll?att.length:6);
+  const logs=(db.activity||[]).filter(a=>logFilter==='All'||a.type===logFilter);
+  const shownLogs=logs.slice(0, logAll?200:8);
+  const fmtT=iso=>new Date(iso).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+  return `
+  <div class="ph-row"><div><h1>Overview</h1><p>All businesses · ${esc(monthLabel())}</p></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" data-res-open>${icon('chart-no-axes-column')}Add by hand</button><button class="btn" type="button" data-nav="analysis">${icon('lightbulb')}Analysis</button><button class="btn" type="button" data-nav="businesses">${icon('table-2')}Portfolio</button><button class="btn" type="button" data-add>${icon('plus')}Add business</button></div></div>
+  <div id="numBox">${numbersPanel(list)}</div>
+  ${todayLine()}
+  <div class="console">
+   <div class="cmain">
+    <section aria-label="Agency status"><div class="tiles">
+      <div class="tile hero ${health[0]}"><span class="ring" aria-hidden="true">${icon(health[3])}</span><div><span class="lab">Agency health</span><div class="word">${health[1]}</div><small>${health[2]}</small></div></div>
+      ${tile('wallet','Recurring revenue',m.active?'c-ok':'c-mute',money(m.mrr)+'<span style="font-size:13px;text-transform:none;letter-spacing:0;font-weight:400" class="muted"> /mo</span>',`${m.active} active contract${m.active===1?'':'s'}`,'rev')}
+      ${tile('megaphone','Production',m.due>=m.target&&m.target?'c-ok':'c-mute',`${m.due} / ${m.target}`,`Campaigns due this month · ${m.scheduled} scheduled`,'prod')}
+      ${tile('circle-check','Approvals',m.awaiting?'c-warn':'c-mute',m.awaiting?`${m.awaiting} waiting`:'Clear','Internal and client review','appr')}
+      ${tile('send','Publishing','c-mute','Off','Not connected until Phase 6','pub')}
+    </div></section>
+    <div class="minis" aria-label="More counts"><span>Businesses<b class="num">${m.count}</b></span><span>Website projects<b class="num">${m.webProjects}</b></span><span>Renewals, next 60 days<b class="num">${m.renewals.length}</b></span><span>Overdue tasks<b class="num">0</b></span><span>Inquiries today<b class="num">${inqToday===null?'None yet':inqToday}</b></span></div>
+
+    <section class="sec" aria-labelledby="bsH"><div class="sec-h"><h2 id="bsH">Business status</h2><span class="count">${list.length}</span></div>
+      <div class="bizgrid">${list.map(b=>`<button class="biztile" type="button" data-open="${esc(b.id)}" style="${monoStyle(b)}"><span class="mono" aria-hidden="true" style="${monoStyle(b)}">${esc(initials(b))}</span><span style="min-width:0"><b>${esc(bizName(b))}</b>${bizState(b)}</span></button>`).join('')}</div></section>
+
+    <div class="duo">
+      <section class="sec" aria-labelledby="pmH"><div class="sec-h"><h2 id="pmH">Production meters</h2><span class="spacer"></span><span class="note">${esc(monthLabel())}</span></div>
+        <div style="padding:6px 0">${list.map(b=>{const n=(b.campaigns||[]).filter(c=>c.thisMonth).length;return `<div class="meter"><span class="nm">${esc(bizName(b))}</span><span class="segs" style="${monoStyle(b)}" role="img" aria-label="${esc(bizName(b))}: ${n} of ${per} campaigns">${Array.from({length:per},(_,k)=>`<i class="${k<n?'on':''}"></i>`).join('')}</span><span class="num muted" style="text-align:right">${n} / ${per}</span></div>`;}).join('')}</div>
+        <div class="tfoot"><span>Campaigns are counted once Campaign Studio is built</span></div></section>
+      ${trendPanel(list)}
+    </div>
+
+    <div class="duo">
+      <section class="sec" aria-labelledby="lgH2"><div class="sec-h"><h2 id="lgH2">Activity log</h2><span class="spacer"></span>
+        <div class="seg" role="group" aria-label="Filter activity">${['All','Change','System'].map(f=>`<button type="button" data-logf="${f}" aria-pressed="${logFilter===f}">${f==='Change'?'Changes':f}</button>`).join('')}</div></div>
+        ${shownLogs.length?`<div class="xs"><table><caption class="sr">Activity log, newest first</caption><thead><tr><th scope="col"><span>Time</span></th><th scope="col"><span>Type</span></th><th scope="col"><span>Event</span></th></tr></thead><tbody>
+          ${shownLogs.map(a=>`<tr><td class="num muted">${esc(fmtT(a.at))}</td><td><span class="state ${a.type==='System'?'info':'ok'}">${esc(a.type)}</span></td><td style="white-space:normal">${esc(a.text)}</td></tr>`).join('')}</tbody></table></div>
+          ${logs.length>8?`<div class="tfoot"><span class="num">${shownLogs.length} of ${logs.length}</span><button class="btn sm ghost" type="button" data-logall>${logAll?'Show fewer':'Show all'}</button></div>`:''}`
+          :'<div class="empty"><b>No activity yet</b>Edits, uploads, new businesses and imports are recorded here as they happen.</div>'}</section>
+      <section class="sec" aria-labelledby="wpH"><div class="sec-h"><h2 id="wpH">Website status</h2></div>
+        <div class="xs"><table><thead><tr><th scope="col"><span>Business</span></th><th scope="col"><span>Status</span></th><th scope="col"><span>Last update</span></th></tr></thead>
+        <tbody>${list.map(b=>`<tr><td>${esc(bizName(b))}</td><td>${webState(b.web.status)}</td><td class="num">${b.web.lastUpdate?esc(fmtDate(b.web.lastUpdate)):'<span class="muted">Not entered</span>'}</td></tr>`).join('')}</tbody></table></div></section>
+    </div>
+   </div>
+
+   <aside class="stackv" aria-label="Alerts and upcoming">
+    <section class="sec" aria-labelledby="attH"><div class="sec-h"><h2 id="attH">Alerts</h2><span class="count">${att.length}</span></div>
+      ${att.length?`<ul class="alerts">${alerts.map(a=>`<li class="alert ${a.sev}"><div class="t"><span class="${a.sev==='high'?'c-risk':a.sev==='med'?'c-warn':'c-info'}">${icon(a.sev==='high'?'triangle-alert':a.sev==='med'?'circle-alert':'info')}</span>${esc(a.t)}</div><div class="s">${esc(a.s)}<span class="sr">, priority ${a.sev==='med'?'medium':a.sev}</span></div><button class="btn sm" type="button" data-open="${esc(a.b.id)}" data-tab="${a.tab}">Open<span class="sr"> ${esc(bizName(a.b))}, ${a.tab}</span></button></li>`).join('')}</ul>
+        ${att.length>6?`<div class="tfoot"><span class="num">${alerts.length} of ${att.length}</span><button class="btn sm ghost" type="button" data-alertsall>${alertsAll?'Show fewer':'View all alerts'}</button></div>`:''}`
+        :'<div class="empty"><b>No alerts</b>Every business has its core records in place.</div>'}</section>
+    <section class="sec" aria-labelledby="upH"><div class="sec-h"><h2 id="upH">Upcoming</h2></div><div class="sec-b">
+      <h3 style="margin-bottom:6px">Contract renewals</h3>
+      ${m.renewals.length?`<div class="mini">${m.renewals.map(b=>`<span>${esc(bizName(b))}</span><span class="num">${esc(fmtDate(b.contract.renewal))}</span>`).join('')}</div>`:'<p class="note">None in the next 60 days.</p>'}
+      <h3 style="margin:14px 0 6px">Next publishing dates</h3><p class="note">Nothing scheduled yet.</p></div></section>
+   </aside>
+  </div>
+  ${portfolio(false)}`;
+}
+const NAV_HUE={overview:'#7AB8FF',analysis:'#F2C14E',businesses:'#5FD4C4','campaign-studio':'#F28FC5','creative-studio':'#B79CFF','content-calendar':'#F2C14E','asset-library':'#FF9F6B','approvals':'#8EDB9B','publishing':'#5FD4C4','analytics':'#7AB8FF','websites':'#9CC3E0','local-seo':'#FF8A7A','contracts':'#F2C14E','automation':'#B79CFF','app-settings':'#B9C6BD','design-system':'#F28FC5'};
+const HUE_ROT=['#7AB8FF','#F28FC5','#5FD4C4','#F2C14E','#B79CFF','#FF9F6B','#8EDB9B'];
+function bizHue(b){
+  /* Each business gets a distinct, readable color: its own brand color when one works on black, otherwise a rotating hue. */
+  const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)), near=(a,c)=>{ const x=rgb(a),y=rgb(c); return Math.hypot(x[0]-y[0],x[1]-y[1],x[2]-y[2])<70; };
+  const used=[]; let mine=HUE_ROT[0];
+  for(const x of db.businesses){
+    const cand=((x.brand&&x.brand.palette)||[]).map(c=>c.hex).filter(h=>/^#[0-9a-f]{6}$/i.test(h||'')).filter(h=>{ const v=rgb(h); return Math.max(...v)-Math.min(...v)>40 && ratio(h,'#0C100E')>=4; });
+    let pick=cand.find(h=>!used.some(u=>near(u,h))) || HUE_ROT.find(h=>!used.some(u=>near(u,h))) || HUE_ROT[used.length%HUE_ROT.length];
+    used.push(pick); if(x===b){ mine=pick; break; }
+  }
+  return mine;
+}
+function monoStyle(b){ const h=bizHue(b); return `--bc:${h};--bt:${ratio(h,'#0C100E')>=ratio(h,'#FFFFFF')?'#0C100E':'#FFFFFF'}`; }
+const isOwn = b => b.relationship==='Own business' || b.relationship==='Family business';  /* no client contract */
+function bizState(b){ return isOwn(b) ? `<span class="state info">${esc(b.relationship)}</span>` : contractState(b.contract.status); }
+function contractState(s){ const c={Active:'ok',Prospect:'info','Proposal sent':'info',Paused:'warn',Ended:'risk'}[s]||''; return `<span class="state ${c}">${esc(s)}</span>`; }
+function webState(s){ const c={Live:'ok',Maintenance:'ok','In development':'info',Planning:'info','Client review':'warn','Not started':''}[s]||''; return `<span class="state ${c}">${esc(s)}</span>`; }
+function portfolioRows(){
+  const q=tableState.q.toLowerCase();
+  let rows=db.businesses.filter(b=>(showInactive||isActive(b))&&(!q||[bizName(b),b.industry,b.contract.status,b.web.status].join(' ').toLowerCase().includes(q))
+    &&(!tableState.status||(['Own business','Family business'].includes(tableState.status)?b.relationship===tableState.status:(!isOwn(b)&&b.contract.status===tableState.status)))&&(!tableState.industry||b.industry===tableState.industry));
+  const key={name:b=>bizName(b).toLowerCase(),industry:b=>(b.industry||'').toLowerCase(),contract:b=>isOwn(b)?-1:CONTRACT_STATUS.indexOf(b.contract.status),
+    value:b=>+b.contract.monthly||0,progress:b=>(b.campaigns||[]).length,approvals:b=>0,web:b=>WEB_STATUS.indexOf(b.web.status)}[tableState.sort]||(b=>bizName(b));
+  return rows.sort((a,b)=>{const x=key(a),y=key(b);return (x>y?1:x<y?-1:0)*tableState.dir;});
+}
+let showInactive=false;
+function portfolio(full){
+  const rows=portfolioRows(), per=db.settings.campaignsPerMonth||8;
+  const inds=[...new Set(db.businesses.map(b=>b.industry).filter(Boolean))].sort();
+  const th=(id,label,r)=>{const s=tableState.sort===id; return `<th scope="col" class="${r?'r':''}" ${s?`aria-sort="${tableState.dir>0?'ascending':'descending'}"`:''}><button type="button" data-sort="${id}">${label}<span class="arr">${icon(s&&tableState.dir<0?'arrow-down':'arrow-up')}</span></button></th>`;};
+  return `<section class="sec" aria-labelledby="pfH">
+    <div class="sec-h"><h2 id="pfH">Business portfolio</h2><span class="count">${rows.length} of ${db.businesses.length}</span><span class="spacer"></span>${db.businesses.some(b=>!isActive(b))?`<button class="btn sm ghost" type="button" data-showinactive aria-pressed="${showInactive}">${showInactive?'Hide':'Show'} inactive (${db.businesses.filter(b=>!isActive(b)).length})</button>`:''}</div>
+    <div class="tbar" role="group" aria-label="Filter portfolio">
+      <label class="sr" for="pfQ">Filter businesses</label><input id="pfQ" class="input" type="search" placeholder="Filter by name, industry, status" value="${esc(tableState.q)}" style="min-width:220px">
+      <label class="sr" for="pfS">Contract status</label><select id="pfS" class="input"><option value="">All contract statuses</option>${['Own business','Family business'].map(s=>`<option ${tableState.status===s?'selected':''}>${s}</option>`).join('')}${CONTRACT_STATUS.map(s=>`<option ${tableState.status===s?'selected':''}>${s}</option>`).join('')}</select>
+      <label class="sr" for="pfI">Industry</label><select id="pfI" class="input"><option value="">All industries</option>${inds.map(s=>`<option ${tableState.industry===s?'selected':''}>${esc(s)}</option>`).join('')}</select>
+      <span class="spacer"></span>
+      <button class="btn sm ghost" type="button" data-density aria-pressed="${db.settings.density==='compact'}">${icon('rows-3')}Compact rows</button>
+    </div>
+    <div class="tscroll" ${full?'style="max-height:calc(100vh - 230px)"':''}><table class="${db.settings.density==='compact'?'compact':''}">
+      <caption class="sr">Business portfolio. Column headers sort the table.</caption>
+      <thead><tr>${th('name','Business')}${th('industry','Industry')}${th('contract','Contract')}${th('value','Monthly value',1)}${th('progress','Campaigns this month')}<th scope="col"><span>Next publish</span></th>${th('approvals','Approvals',1)}${th('web','Website')}<th scope="col"><span>Trend</span></th><th scope="col" class="r"><span>Actions</span></th></tr></thead>
+      <tbody>${rows.length?rows.map(b=>{const done=(b.campaigns||[]).length;return `<tr>
+        <td><div class="bizcell"><span class="mono" aria-hidden="true" style="${monoStyle(b)}">${esc(initials(b))}</span><button type="button" data-open="${esc(b.id)}">${esc(bizName(b))}</button>${b.name?'':'<span class="phase">Onboarding</span>'}${isActive(b)?'':'<span class="phase">Inactive</span>'}</div></td>
+        <td>${b.industry?esc(b.industry):'<span class="muted">Not entered</span>'}</td>
+        <td>${bizState(b)}</td>
+        <td class="r num">${filled(b.contract.monthly)?money(b.contract.monthly):'<span class="muted">Not set</span>'}</td>
+        <td><div class="prog"><span class="bar" aria-hidden="true"><i style="width:${Math.min(100,done/per*100)}%"></i></span><span class="num">${done} / ${per}</span></div></td>
+        <td class="muted">None scheduled</td>
+        <td class="r num">0</td>
+        <td>${webState(b.web.status)}</td>
+        <td class="muted">No data</td>
+        <td class="r"><button class="btn sm" type="button" data-open="${esc(b.id)}">Open<span class="sr"> ${esc(bizName(b))}</span></button> <button class="btn sm ghost icon" type="button" data-open="${esc(b.id)}" data-tab="Contract" aria-label="Edit contract for ${esc(bizName(b))}">${icon('file-pen')}</button></td></tr>`;}).join(''):`<tr><td colspan="10"><div class="empty"><b>No businesses match</b>Clear the filter or search to see all businesses.</div></td></tr>`}</tbody>
+    </table></div>
+    <div class="tfoot"><span>Campaign, approval and trend columns fill in as later modules record data.</span><span class="num">${rows.length} shown</span></div>
+  </section>`;
+}
+function viewBusinesses(){
+  return `<div class="ph-row"><div><h1>Businesses</h1><p>${activeBiz().length} active${db.businesses.length>activeBiz().length?` · ${db.businesses.length-activeBiz().length} inactive`:''}</p></div><button class="btn primary" type="button" data-add>${icon('plus')}Add business</button></div>${portfolio(true)}`;
+}
+
+/* ---------- Workspace ---------- */
+function viewWorkspace(b){
+  if(!b) return viewPlaceholder({label:'Not found'});
+  const c=completeness(b);
+  return `
+  <div class="wh"><span class="mono lg" aria-hidden="true" style="${monoStyle(b)}">${esc(initials(b))}</span>
+    <div style="flex:1"><h1>${esc(bizName(b))}${b.name?'':' <span class="phase" style="vertical-align:middle">Name pending onboarding</span>'}</h1>
+      <div class="meta"><span>${b.industry?esc(b.industry):'Industry not entered'}</span>${b.website?`<a href="${esc(b.website)}" target="_blank" rel="noopener">${esc(b.website.replace(/^https?:\/\//,'').replace(/\/$/,''))}<span class="sr"> (opens in a new tab)</span></a>`:''}<span>${bizState(b)}</span><span>Profile ${c.pct}% complete</span></div></div>
+    <div class="wh-nav"><button class="btn icon" type="button" data-step="-1" aria-label="Previous business" title="Previous business ( [ )">${icon('chevron-left')}</button><span class="note num">${isActive(b)?(activeBiz().indexOf(b)+1)+' of '+activeBiz().length:'Inactive'}</span><button class="btn icon" type="button" data-step="1" aria-label="Next business" title="Next business ( ] )">${icon('chevron-right')}</button></div>
+    <button class="btn" type="button" data-copyctx>${icon('clipboard-copy')}Copy AI brand context</button>
+    <button class="btn" type="button" data-res-open>${icon('chart-no-axes-column')}Enter results</button>
+    <button class="btn" type="button" data-toggleactive>${icon(isActive(b)?'archive':'archive-restore')}${isActive(b)?'Make inactive':'Reactivate'}</button>
+    <button class="btn ghost icon" type="button" data-rmbiz aria-label="Remove ${esc(bizName(b))}" title="Remove business">${icon('trash-2')}</button>
+  </div>
+  ${isActive(b)?'':`<div class="callout" style="margin-bottom:12px">This business is inactive${b.inactiveAt?' since '+esc(new Date(b.inactiveAt).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})):''}. It is hidden from the sidebar, Overview, alerts and reminders. Everything saved for it is kept. Click Reactivate to bring it back.</div>`}
+  <div class="tabs" role="tablist" aria-label="${esc(bizName(b))} workspace">${TABS.map(t=>`<button role="tab" type="button" id="tab-${t}" aria-controls="panel" aria-selected="${t===wsTab}" tabindex="${t===wsTab?0:-1}" data-tabn="${t}">${t}</button>`).join('')}</div>
+  <div id="panel" role="tabpanel" aria-labelledby="tab-${wsTab}" tabindex="0">${tabPanel(b)}</div>`;
+}
+function fieldView(obj,f){
+  const [k,label,type]=f, v=obj[k];
+  let out = (type==='select' && v) ? esc(v) : !filled(v) ? '<span class="none">Not entered</span>' : Array.isArray(v) ? esc(v.join('\n')) :
+    type==='url' ? `<a href="${esc(v)}" target="_blank" rel="noopener">${esc(v)}<span class="sr"> (opens in a new tab)</span></a>` :
+    type==='date' ? esc(fmtDate(v)) : type==='number' ? esc(money(v)) :
+    type==='pkg' ? esc((db.settings.packages.find(p=>p.id===v)||{}).name||v) : esc(v);
+  return `<dt>${esc(label)}</dt><dd>${out}</dd>`;
+}
+function fieldInput(obj,f,gid){
+  const [k,label,type,opts]=f, id=`f-${gid}-${k}`, v=obj[k];
+  let ctl;
+  if(type==='textarea') ctl=`<textarea class="input" id="${id}" name="${k}">${esc(v||'')}</textarea>`;
+  else if(type==='list') ctl=`<textarea class="input" id="${id}" name="${k}" aria-describedby="${id}-h">${esc((v||[]).join('\n'))}</textarea><span class="note" id="${id}-h">One per line</span>`;
+  else if(type==='select') ctl=`<select class="input" id="${id}" name="${k}">${opts.map(o=>`<option ${v===o?'selected':''}>${esc(o)}</option>`).join('')}</select>`;
+  else if(type==='pkg') ctl=`<select class="input" id="${id}" name="${k}"><option value="">None</option>${db.settings.packages.map(p=>`<option value="${esc(p.id)}" ${v===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select>`;
+  else ctl=`<input class="input" id="${id}" name="${k}" type="${type==='number'?'number':type==='date'?'date':type==='url'?'url':'text'}" ${type==='number'?'min="0" step="1"':''} value="${esc(v||'')}">`;
+  const wide = type==='textarea'||type==='list';
+  return `<div class="field ${wide?'full':''}"><label for="${id}">${esc(label)}</label>${ctl}</div>`;
+}
+/* Reusable editable field group (view and edit modes) */
+function group(obj,g,scope){
+  const gid=scope+'-'+g.id, isEd=editing===gid;
+  return `<section class="sec" aria-labelledby="h-${gid}"><div class="sec-h"><h2 id="h-${gid}">${esc(g.title)}</h2><span class="spacer"></span>
+    ${isEd?'':`<button class="btn sm ghost" type="button" data-edit="${gid}" aria-label="Edit ${esc(g.title)}">${icon('pencil')}Edit</button>`}</div>
+    <div class="sec-b">${isEd?`<form class="form" data-form="${gid}" data-scope="${scope}" data-group="${g.id}">${g.fields.map(f=>fieldInput(obj,f,gid)).join('')}
+      <div class="form-actions full"><button class="btn" type="button" data-cancel>Cancel</button><button class="btn primary" type="submit">Save</button></div></form>`
+      :`<dl class="kv">${g.fields.map(f=>fieldView(obj,f)).join('')}</dl>`}</div></section>`;
+}
+function tabPanel(b){
+  const per=db.settings.campaignsPerMonth||8, c=completeness(b);
+  if(wsTab==='Overview') return `<div id="numBox" data-biz="${esc(b.id)}">${numbersPanel([b])}</div><div id="postBox">${postsPanel(b)}</div><div class="ws"><div class="stackv">${PROFILE_GROUPS.map(g=>group(b,g,'p')).join('')}</div>
+    <div class="stackv">
+      <section class="sec" aria-labelledby="cpH"><div class="sec-h"><h2 id="cpH">Profile completeness</h2><span class="count num">${c.done} of ${c.total}</span></div>
+        <div class="sec-b"><div class="prog" style="margin-bottom:10px"><span class="bar" style="width:100%" role="img" aria-label="${c.pct} percent complete"><i style="width:${c.pct}%"></i></span><span class="num">${c.pct}%</span></div>
+        ${c.missing.length?`<p class="note" style="margin-bottom:4px">Not entered yet</p><ul class="plain">${c.missing.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<p class="note">All profile fields entered.</p>'}</div></section>
+      <section class="sec" aria-labelledby="tmH"><div class="sec-h"><h2 id="tmH">This month</h2></div><div class="sec-b mini">
+        <span>Campaigns</span><span class="num">${(b.campaigns||[]).length} / ${per}</span><span>Awaiting approval</span><span class="num">0</span>
+        <span>Scheduled</span><span class="num">0</span><span>Contract</span><span>${bizState(b)}</span>
+        <span>Monthly value</span><span class="num">${filled(b.contract.monthly)?money(b.contract.monthly):'Not set'}</span><span>Website</span><span>${webState(b.web.status)}</span></div></section>
+      <section class="sec" aria-labelledby="bdH"><div class="sec-h"><h2 id="bdH">Brand direction</h2></div><div class="sec-b">
+        ${b.brandDirection?`<p style="font-size:13px">${esc(b.brandDirection)}</p>`:'<p class="note">Not entered. Add it in the Brand tab.</p>'}</div></section>
+    </div></div>`;
+  if(wsTab==='Brand') return brandTab(b);
+  if(wsTab==='Website') return `<div class="ws"><div class="stackv">${group(b.web,WEB_FIELDS,'w')}</div><div class="callout">The client keeps ownership of their domain and business accounts. Record where they live here, never the passwords.</div></div>`;
+  if(wsTab==='Analytics') return resultsTab(b);
+  if(wsTab==='Contract' && isOwn(b)) return `<section class="sec"><div class="empty" style="padding:48px 14px"><b>No contract needed</b>${esc(bizName(b))} is marked as ${esc(b.relationship.toLowerCase())}, so it has no client contract and is left out of revenue and renewal alerts.<br>To change that, edit Relationship in the Identity section of the Overview tab.</div></section>`;
+  if(wsTab==='Contract') return `<div class="ws"><div class="stackv">${group(b.contract,CONTRACT_FIELDS,'c')}</div>
+    <section class="sec" aria-labelledby="pkH"><div class="sec-h"><h2 id="pkH">Default packages</h2></div><div class="sec-b mini">${db.settings.packages.map(p=>`<span>${esc(p.name)}</span><span class="num">${p.monthly?money(p.monthly)+'/mo':money(p.oneTime)}</span>`).join('')}</div>
+      <div class="sec-b note" style="border-top:1px solid var(--line)">Edit package prices in Settings. Contract values entered here feed MRR and renewals on the Overview.</div></section></div>`;
+  if(wsTab==='Notes') return `<section class="sec" aria-labelledby="ntH"><div class="sec-h"><h2 id="ntH">Internal notes</h2><span class="count" id="ntSaved">${b.notesAt?'Saved '+esc(new Date(b.notesAt).toLocaleString('en-US',{dateStyle:'medium',timeStyle:'short'})):'Not saved yet'}</span></div>
+    <div class="sec-b"><label for="notes" class="sr">Internal notes for ${esc(bizName(b))}</label><textarea id="notes" class="input" style="min-height:320px" placeholder="Agency-only notes. Never shown to the client.">${esc(b.notes||'')}</textarea>
+    <p class="note" style="margin-top:6px">Saves automatically in this browser. Agency-only: these will never appear in the client portal.</p></div></section>`;
+  const ph=TAB_PHASE[wsTab];
+  const desc={Strategy:'Audience, personas, seasonal plan and monthly themes that feed the campaign generator.',Campaigns:`This month's ${per} campaigns, workflow status, approvals and revision history.`,Calendar:'This business on the master calendar, with drag-and-drop rescheduling.',Assets:'Photos, logos, video and documents with licensing, source and genuine vs AI-generated labels.',SEO:'Google Business Profile audit, categories, review tracking and local keywords.',Analytics:'Inquiries, estimate requests, bookings and attributed revenue by campaign. Never estimated as if verified.'}[wsTab];
+  return `<section class="sec"><div class="empty" style="padding:48px 14px"><b>${esc(wsTab)} <span class="phase">Phase ${ph}</span></b>${esc(desc)}<br>Nothing is recorded yet for ${esc(bizName(b))}.</div></section>`;
+}
+/* ---------- Brand profile (Phase 2, module 1) ---------- */
+let personaEdit=null, lastKind=FILE_KINDS[0];
+function lum(hex){ const c=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255).map(x=>x<=.03928?x/12.92:((x+.055)/1.055)**2.4); return .2126*c[0]+.7152*c[1]+.0722*c[2]; }
+function ratio(a,b){ const x=lum(a),y=lum(b); return (Math.max(x,y)+.05)/(Math.min(x,y)+.05); }
+const validHex = h => /^#[0-9a-f]{6}$/i.test(h||'');
+function grade(r){ return r>=7?'AAA':r>=4.5?'AA':r>=3?'Large text only':'Fails'; }
+const kb = n => n<1024?n+' B':Math.round(n/1024)+' KB';
+function brandTab(b){
+  const r=b.brand, bc=brandCompleteness(b), nm=esc(bizName(b));
+  const logoSlot=(slot,label)=>{ const L=r.logos[slot]; return `<div class="logo-slot"><div class="logo-prev">${L?`<img src="${esc(L.data)}" alt="${esc(label)} for ${nm}">`:'No logo uploaded'}</div>
+    <div><h3>${label}</h3><p class="note">${L?esc(L.name)+' · '+kb(L.size):'PNG, SVG, JPEG or WebP, up to 300 KB'}</p>
+    <div style="display:flex;gap:6px;margin-top:6px"><button class="btn sm" type="button" data-logo-up="${slot}">${icon('upload')}${L?'Replace':'Upload'}<span class="sr"> ${label}</span></button>${L?`<button class="btn sm ghost" type="button" data-logo-rm="${slot}">Remove<span class="sr"> ${label}</span></button>`:''}</div></div></div>`; };
+  const src=k=>r.sources&&r.sources[k]?`<div class="src">${esc(r.sources[k])}</div>`:'';
+  const pal = r.palette.length ? `<div class="xs"><table><caption class="sr">Brand colors. Edit a cell to update it.</caption><thead><tr><th scope="col"><span>Color</span></th><th scope="col"><span>Name</span></th><th scope="col"><span>HEX</span></th><th scope="col"><span>Role</span></th><th scope="col"><span>Text on white</span></th><th scope="col"><span>Text on black</span></th><th scope="col" class="r"><span>Remove</span></th></tr></thead><tbody>
+    ${r.palette.map((c,i)=>{ const ok=validHex(c.hex), w=ok?ratio(c.hex,'#FFFFFF'):0, k=ok?ratio(c.hex,'#000000'):0; return `<tr>
+      <td><span class="swatch" style="background:${ok?c.hex:'transparent'}" aria-hidden="true"></span></td>
+      <td><label class="sr" for="pn${i}">Color ${i+1} name</label><input id="pn${i}" class="input cell-in" data-pal="${i}" data-k="name" value="${esc(c.name)}" style="width:130px"></td>
+      <td><label class="sr" for="ph${i}">Color ${i+1} HEX</label><input id="ph${i}" class="input cell-in num" data-pal="${i}" data-k="hex" value="${esc(c.hex)}" style="width:96px" maxlength="7" pattern="#[0-9A-Fa-f]{6}"></td>
+      <td><label class="sr" for="pr${i}">Color ${i+1} role</label><input id="pr${i}" class="input cell-in" data-pal="${i}" data-k="role" value="${esc(c.role||'')}" style="width:150px"></td>
+      <td class="num">${ok?w.toFixed(1)+':1 <span class="muted">'+grade(w)+'</span>':'<span class="muted">Invalid HEX</span>'}</td>
+      <td class="num">${ok?k.toFixed(1)+':1 <span class="muted">'+grade(k)+'</span>':''}</td>
+      <td class="r"><button class="btn sm ghost icon" type="button" data-pal-rm="${i}" aria-label="Remove ${esc(c.name||'color '+(i+1))}">${icon('x')}</button></td></tr>`;}).join('')}</tbody></table></div>`
+    : '<div class="empty"><b>No colors yet</b>Add each brand color with its exact HEX value. Do not guess values from screenshots.</div>';
+  const personaForm = p => `<form class="form sec-b" data-persona-form style="border-top:1px solid var(--line)">
+      <h3 class="full">${personaEdit!==null&&personaEdit>=0?'Edit persona':'Add persona'}</h3>
+      <div class="field"><label for="psN">Persona name</label><input id="psN" name="name" class="input" required value="${esc(p.name||'')}" placeholder="A short label, e.g. First-time client"></div>
+      <div class="field"><label for="psW">Who they are</label><input id="psW" name="who" class="input" value="${esc(p.who||'')}"></div>
+      <div class="field full"><label for="psM">Motivations</label><textarea id="psM" name="motivations" class="input">${esc(p.motivations||'')}</textarea></div>
+      <div class="field full"><label for="psO">Concerns and objections</label><textarea id="psO" name="objections" class="input">${esc(p.objections||'')}</textarea></div>
+      <div class="field full"><label for="psC">Channels they use</label><input id="psC" name="channels" class="input" value="${esc(p.channels||'')}"></div>
+      <div class="form-actions full"><button class="btn" type="button" data-persona-cancel>Cancel</button><button class="btn primary" type="submit">Save persona</button></div></form>`;
+  const personas = `${r.personas.length?r.personas.map((p,i)=>`<div class="persona"><div class="persona-h"><h3>${esc(p.name)}</h3>${p.who?`<span class="note">${esc(p.who)}</span>`:''}<span class="spacer"></span>
+      <button class="btn sm ghost" type="button" data-persona-ed="${i}">Edit<span class="sr"> ${esc(p.name)}</span></button><button class="btn sm ghost" type="button" data-persona-rm="${i}">Remove<span class="sr"> ${esc(p.name)}</span></button></div>
+      <dl class="kv">${[['Motivations',p.motivations],['Concerns and objections',p.objections],['Channels',p.channels]].map(([l,v])=>`<dt>${l}</dt><dd>${filled(v)?esc(v):'<span class="none">Not entered</span>'}</dd>`).join('')}</dl></div>`).join('')
+      :'<div class="empty"><b>No personas yet</b>Describe real customer types from the client, not assumptions.</div>'}
+    ${personaEdit!==null?personaForm(personaEdit>=0?r.personas[personaEdit]:{}):''}`;
+  const files = r.files.length ? `<div class="xs"><table><caption class="sr">Reference files</caption><thead><tr><th scope="col"><span>Preview</span></th><th scope="col"><span>File</span></th><th scope="col"><span>Type</span></th><th scope="col"><span>Source</span></th><th scope="col"><span>Stored</span></th><th scope="col"><span>Added</span></th><th scope="col" class="r"><span>Remove</span></th></tr></thead><tbody>
+    ${r.files.map((f,i)=>`<tr><td>${f.data?`<img class="thumb" src="${esc(f.data)}" alt="${esc(f.name)}">`:`<span class="thumb" aria-hidden="true">${icon('file-text')}</span>`}</td>
+      <td>${esc(f.name)} <span class="muted num">${kb(f.size)}</span></td><td>${esc(f.kind)}</td>
+      <td>${f.source==='AI-generated'?'<span class="state warn">AI-generated</span>':f.source==='Genuine client photo or file'?'<span class="state ok">Genuine</span>':`<span class="state">${esc(f.source)}</span>`}</td>
+      <td class="muted">${f.data?'In this browser':'Details only'}</td><td class="num muted">${esc(new Date(f.added).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}))}</td>
+      <td class="r"><button class="btn sm ghost icon" type="button" data-file-rm="${i}" aria-label="Remove ${esc(f.name)}">${icon('x')}</button></td></tr>`).join('')}</tbody></table></div>`
+    : '<div class="empty"><b>No reference files</b>Upload brand guidelines, reference images and existing marketing materials.</div>';
+  return `<div class="ws"><div class="stackv">
+    ${group(b,{id:'brand',title:'Brand direction',fields:[['brandDirection','Brand direction','textarea']]},'p')}
+    <section class="sec" aria-labelledby="lgH"><div class="sec-h"><h2 id="lgH">Logos</h2></div><div class="sec-b logos">${logoSlot('primary','Primary logo')}${logoSlot('secondary','Secondary logo')}</div>
+      <input type="file" id="logoFile" accept="image/png,image/svg+xml,image/jpeg,image/webp" hidden aria-label="Logo file"></section>
+    <section class="sec" aria-labelledby="plH2"><div class="sec-h"><h2 id="plH2">Color palette</h2><span class="count">${r.palette.length} color${r.palette.length===1?'':'s'}</span></div>${src('palette')}${pal}
+      <form class="tbar" data-pal-add style="border-top:1px solid var(--line);border-bottom:0" aria-label="Add a color">
+        <label class="sr" for="npPick">Pick color</label><input id="npPick" type="color" value="#777777" style="width:36px;height:32px;padding:0;border:1px solid var(--field);border-radius:4px;background:none">
+        <label class="sr" for="npHex">HEX value</label><input id="npHex" class="input num" placeholder="#000000" maxlength="7" style="width:100px">
+        <label class="sr" for="npName">Color name</label><input id="npName" class="input" placeholder="Name" style="width:140px">
+        <label class="sr" for="npRole">Role</label><input id="npRole" class="input" placeholder="Role, e.g. headlines" style="width:200px">
+        <button class="btn" type="submit">${icon('plus')}Add color</button><span id="npErr" class="note" aria-live="polite"></span></form></section>
+    ${src('fonts')}
+    ${BRAND_GROUPS.map(g=>group(r,g,'b')).join('')}
+    <section class="sec" aria-labelledby="psH"><div class="sec-h"><h2 id="psH">Customer personas</h2><span class="count">${r.personas.length}</span><span class="spacer"></span>${personaEdit===null?`<button class="btn sm ghost" type="button" data-persona-add>${icon('plus')}Add persona</button>`:''}</div>${personas}</section>
+    <section class="sec" aria-labelledby="rfH"><div class="sec-h"><h2 id="rfH">Brand guidelines and reference files</h2><span class="count">${r.files.length}</span></div>
+      <div class="tbar" role="group" aria-label="Upload reference files">
+        <label class="sr" for="rfKind">File type</label><select id="rfKind" class="input">${FILE_KINDS.map(k=>`<option ${k===lastKind?'selected':''}>${k}</option>`).join('')}</select>
+        <label class="sr" for="rfSrc">Source</label><select id="rfSrc" class="input"><option value="">Choose source (required)</option>${FILE_SOURCES.map(k=>`<option>${k}</option>`).join('')}</select>
+        <button class="btn" type="button" data-file-up>${icon('upload')}Upload files</button><input type="file" id="refFile" multiple hidden aria-label="Reference files">
+        <span id="rfMsg" class="note" aria-live="polite"></span></div>
+      <div class="src">AI-generated images stay labeled as AI-generated. They are never presented as real treatment results or completed customer projects. Images up to 400 KB are kept in this browser; larger files and documents keep their details only until secure storage arrives in Phase 4.</div>
+      ${files}</section>
+  </div>
+  <div class="stackv">
+    <section class="sec" aria-labelledby="bcH"><div class="sec-h"><h2 id="bcH">Brand profile</h2><span class="count num">${bc.done} of ${bc.total}</span></div>
+      <div class="sec-b"><div class="prog" style="margin-bottom:10px"><span class="bar" style="width:100%" role="img" aria-label="${bc.pct} percent complete"><i style="width:${bc.pct}%"></i></span><span class="num">${bc.pct}%</span></div>
+      ${bc.missing.length?`<p class="note" style="margin-bottom:4px">Still missing</p><ul class="plain">${bc.missing.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<p class="note">Brand profile complete.</p>'}</div></section>
+    <section class="sec" aria-labelledby="ctxH"><div class="sec-h"><h2 id="ctxH">AI brand context</h2><span class="spacer"></span><button class="btn sm" type="button" data-copyctx>${icon('copy')}Copy</button></div>
+      <div class="sec-b"><p class="note" style="margin-bottom:8px">Built from the profile as it stands. Paste into Claude or another model so you never re-explain this business.</p><pre class="doc" tabindex="0" aria-label="AI brand context document">${esc(brandContext(b))}</pre></div></section>
+  </div></div>`;
+}
+function readAsDataURL(file){ return new Promise((res,rej)=>{ const fr=new FileReader(); fr.onload=()=>res(fr.result); fr.onerror=rej; fr.readAsDataURL(file); }); }
+
+/* ---------- Daily results ---------- */
+let resAll=false;
+function resultsTab(b){
+  const R=sortedResults(b);
+  const fmt=(k,v)=> !has(v) ? '<span class="muted">·</span>' : (k==='revenue'?money(v):(+v).toLocaleString('en-US'));
+  const head=`<div class="ph-row" style="margin-bottom:12px"><div><h2>Daily results</h2><p>Numbers you enter each day, plus numbers pulled automatically from connected sources. The app never estimates.</p>${autoNote(b)}</div><button class="btn primary" type="button" data-res-open>${icon('plus')}Enter today's results</button></div>`;
+  if(!R.length) return head+`<section class="sec"><div class="empty" style="padding:48px 14px"><b>No results entered yet</b>Click Enter today's results to log today's numbers for ${esc(bizName(b))}: visitors, clicks, calls, estimate requests, bookings, sales and more.<br>After a few days, this page compares each day with your recent average and flags drops on the Overview.</div></section>`;
+  const last=R[0], t=todayISO();
+  const sum=(from,to,k)=>{ const rs=R.filter(r=>r.date>=from&&r.date<=to&&has(r[k])); return rs.length?rs.reduce((s,r)=>s+(+r[k]),0):null; };
+  const w1s=addDays(t,-6), w0s=addDays(t,-13), w0e=addDays(t,-7);
+  const snap=['visitors','clicks','calls','estimates','bookings','leads','newCustomers','revenue','followers'].map(k=>{ const c=compare(b,k), l=RESULT_FIELDS.find(f=>f[0]===k)[1].replace(' (USD)','').replace(' (total)','');
+    const ch = !c ? '<span class="muted">Not entered</span>' : c.avg===null ? '<span class="muted">Need 3+ earlier days</span>' : c.pct===null||c.pct===0 ? '<span class="muted">Same as average</span>' : `<span class="${c.pct>0?'c-ok':'c-risk'}">${c.pct>0?'Up':'Down'} ${Math.abs(c.pct)}%</span> <span class="muted">vs ${(Math.round(c.avg*10)/10).toLocaleString('en-US')}</span>`;
+    return `<span>${l}</span><span class="num">${c?fmt(k,c.val):'<span class="muted">·</span>'}<br><small>${ch}</small></span>`; }).join('');
+  const wk=['visitors','clicks','calls','estimates','bookings','leads','newCustomers','revenue'].map(k=>{ const a=sum(w1s,t,k), p=sum(w0s,w0e,k), l=RESULT_FIELDS.find(f=>f[0]===k)[1].replace(' (USD)','');
+    const d = a!==null&&p!==null&&p ? Math.round((a-p)/p*100) : null;
+    return `<tr><td>${l}</td><td class="r num">${a===null?'<span class="muted">·</span>':fmt(k,a)}</td><td class="r num">${p===null?'<span class="muted">·</span>':fmt(k,p)}</td><td class="r num">${d===null?'<span class="muted">·</span>':`<span class="${d>0?'c-ok':d<0?'c-risk':'muted'}">${d>0?'+':''}${d}%</span>`}</td></tr>`; }).join('');
+  const shown=R.slice(0,resAll?R.length:14);
+  return head+`
+  <div class="ws"><div class="stackv">
+    <section class="sec" aria-labelledby="wkH"><div class="sec-h"><h2 id="wkH">Last 7 days vs the 7 before</h2></div>
+      <div class="xs"><table><caption class="sr">Totals for the last 7 days compared with the previous 7 days</caption><thead><tr><th scope="col"><span>Measure</span></th><th scope="col" class="r"><span>Last 7 days</span></th><th scope="col" class="r"><span>Previous 7</span></th><th scope="col" class="r"><span>Change</span></th></tr></thead><tbody>${wk}</tbody></table></div></section>
+    <section class="sec" aria-labelledby="rsH"><div class="sec-h"><h2 id="rsH">Daily log</h2><span class="count">${R.length} day${R.length===1?'':'s'}</span></div>
+      <div class="xs"><table><caption class="sr">Daily results for ${esc(bizName(b))}, newest first</caption><thead><tr><th scope="col"><span>Date</span></th><th scope="col"><span>Status</span></th>
+        ${RESULT_FIELDS.map(f=>`<th scope="col" class="r"><span>${esc(f[1].replace(' (USD)','').replace(' (total)',''))}</span></th>`).join('')}<th scope="col"><span>Notes</span></th><th scope="col" class="r"><span>Actions</span></th></tr></thead>
+      <tbody>${shown.map(r=>`<tr><td style="font-weight:500">${esc(dLabel(r.date))}</td>
+        <td>${r.verify===PULL_VERIFY?'<span class="state info">Pulled</span>':`<span class="state ${r.verify&&r.verify.startsWith('Verified')?'ok':r.verify==='Estimate'?'warn':''}">${esc(r.verify&&r.verify.startsWith('Verified')?'Verified':r.verify||'Not marked')}</span>`}</td>
+        ${RESULT_FIELDS.map(f=>`<td class="r num">${isPulled(r,f[0])?`<span class="pv" title="Pulled automatically">${fmt(f[0],r[f[0]])}<span class="sr"> (pulled)</span></span>`:fmt(f[0],r[f[0]])}</td>`).join('')}
+        <td style="max-width:220px;overflow:hidden;text-overflow:ellipsis" title="${esc(r.notes||r.pulledNote||'')}">${r.notes?esc(r.notes):r.pulledNote?`<span class="muted">${esc(r.pulledNote)}</span>`:'<span class="muted">·</span>'}</td>
+        <td class="r"><button class="btn sm ghost" type="button" data-res-open="${esc(r.date)}">Edit<span class="sr"> ${esc(dLabel(r.date))}</span></button><button class="btn sm ghost icon" type="button" data-res-del="${esc(r.date)}" aria-label="Delete ${esc(dLabel(r.date))} results">${icon('x')}</button></td></tr>`).join('')}</tbody></table></div>
+      <div class="tfoot"><span>A dot means nothing recorded that day. Blue numbers were pulled automatically by the daily report.</span>${R.length>14?`<button class="btn sm ghost" type="button" data-resall>${resAll?'Show last 14 days':'Show all days'}</button>`:''}</div>
+    </section></div>
+    <section class="sec" aria-labelledby="lmH"><div class="sec-h"><h2 id="lmH">${last.date===t?'Today':esc(dLabel(last.date))} vs recent average</h2></div>
+      <div class="sec-b mini">${snap}</div>
+      <div class="sec-b note" style="border-top:1px solid var(--line)">${last.date===t?'':`Nothing entered for today yet. `}Average of up to 7 earlier entries from the 14 days before. Drops of 30% or more show as alerts on the Overview.</div></section>
+  </div>`;
+}
+let resBizId=null;
+function openResults(b,date){
+  resBizId=b?b.id:(activeBiz()[0]||{}).id; if(!resBizId){ toast('Add a business first.'); return; }
+  $('#resBiz').innerHTML=db.businesses.filter(x=>isActive(x)||x.id===resBizId).map(x=>`<option value="${esc(x.id)}" ${x.id===resBizId?'selected':''}>${esc(bizName(x))}</option>`).join('');
+  $('#resDate').value=date||todayISO(); $('#resDate').max=todayISO();
+  $('#resVerify').innerHTML=RESULT_VERIFY.map(v=>`<option>${esc(v)}</option>`).join('');
+  $('#resFields').innerHTML=RESULT_FIELDS.map(([k,l])=>`<div class="field"><label for="rf-${k}">${esc(l)}</label><input class="input num" id="rf-${k}" name="${k}" type="number" min="0" step="${k==='revenue'?'0.01':'1'}" inputmode="decimal"></div>`).join('');
+  fillResults(); $('#resDlg').showModal(); (b?$('#rf-visitors'):$('#resBiz')).focus();
+}
+function fillResults(){
+  resBizId=$('#resBiz').value; const b=getBiz(resBizId), day=$('#resDate').value, r=(b.results||[]).find(x=>x.date===day);
+  const prev=sortedResults(b).find(x=>x.date<day);
+  RESULT_FIELDS.forEach(([k])=>{ const el=$('#rf-'+k); el.value = r && has(r[k]) ? r[k] : ''; el.placeholder = prev && has(prev[k]) ? 'Last: '+prev[k] : ''; });
+  $('#resVerify').value = (r&&r.verify) || (prev&&prev.verify) || RESULT_VERIFY[0]; $('#resNotes').value = r&&r.notes || '';
+  $('#resExisting').textContent = !day ? '' : r ? `Editing the numbers already saved for ${dLabel(day)}.` : `New entry for ${dLabel(day)}.${prev?' Gray hints show the last day you entered.':''}`;
+}
+
+function brandContext(b){
+  const r=b.brand||brandBlank();
+  const L=(label,v)=> filled(v) ? `${label}:\n${Array.isArray(v)?v.map(x=>'- '+x).join('\n'):v}\n` : `${label}: Not provided. Do not invent.\n`;
+  return [`# Brand context: ${bizName(b)}`,`Use only the facts below. Where a field says "Not provided", ask instead of guessing. Never invent testimonials, results, credentials, service areas or photographs.\n`,
+    L('Industry',b.industry),L('Website',b.website),L('Brand direction',b.brandDirection),L('Marketing objectives',b.objectives),L('Services and products',b.services),
+    L('Service areas',b.serviceAreas),L('Target audience',b.audience),L('Customer demographics',b.demographics),L('Unique selling propositions',b.usp),
+    L('Competitors',b.competitors),L('Seasonal opportunities',b.seasonal),L('Booking or estimate link',b.bookingLink),L('Pricing',b.pricing),
+    '## Brand kit\n',
+    L('Color palette',(r.palette||[]).filter(c=>validHex(c.hex)).map(c=>`${c.name||'Unnamed'} ${c.hex.toUpperCase()}${c.role?' ('+c.role+')':''}`)),
+    L('Primary font',r.primaryFont),L('Secondary font',r.secondaryFont),L('Brand voice',r.voice),L('Photography style',r.photoStyle),
+    L('Approved terminology',r.approvedTerms),L('Prohibited terminology (never use)',r.prohibitedTerms),
+    L('Claims that require client approval before publishing',r.claims),L('Approved calls to action',r.ctas),
+    L('Customer personas',(r.personas||[]).map(p=>[p.name,p.who&&'who: '+p.who,p.motivations&&'motivations: '+p.motivations,p.objections&&'concerns: '+p.objections,p.channels&&'channels: '+p.channels].filter(Boolean).join('; '))),
+    L('Previous successful campaigns',r.successful),L('Preferred advertisement examples',r.preferred),L('Rejected advertisement examples (avoid)',r.rejected),
+    L('Reference files on record',(r.files||[]).map(f=>`${f.name} (${f.kind}, ${f.source})`))].join('\n');
+}
+
+/* ---------- Placeholder module, settings, design system ---------- */
+function viewPlaceholder(n){
+  const items=PLANNED[n.id]||[];
+  return `<div class="ph-row"><div><h1>${esc(n.label)}</h1><p>Module planned for Phase ${n.phase||'later'}. This page is a placeholder and has no working controls.</p></div><span class="phase">Placeholder</span></div>
+  <section class="sec" aria-labelledby="plH"><div class="sec-h"><h2 id="plH">Planned capabilities</h2></div><ul class="queue">${items.map(x=>`<li><span class="sev" aria-hidden="true"></span><div class="t">${esc(x)}</div><span></span></li>`).join('')}</ul></section>`;
+}
+function viewSettings(){
+  return `<div class="ph-row"><div><h1>Settings</h1><p>Prototype storage, defaults and packages</p></div></div>
+  <div class="grid2e" style="margin-top:0">
+    <section class="sec" aria-labelledby="dfH"><div class="sec-h"><h2 id="dfH">Production defaults</h2></div><div class="sec-b form">
+      <div class="field"><label for="cpm">Campaigns per business per month</label><input id="cpm" class="input num" type="number" min="1" max="40" value="${esc(db.settings.campaignsPerMonth)}"></div>
+      <div class="field"><label for="thSel">Theme</label><select id="thSel" class="input"><option value="system">Match system</option><option value="light">Light</option><option value="dark">Dark</option><option value="console">Console</option></select></div>
+    </div></section>
+    <section class="sec" aria-labelledby="pkgH"><div class="sec-h"><h2 id="pkgH">Service packages</h2></div>
+      <div class="xs"><table><thead><tr><th scope="col"><span>Package</span></th><th scope="col" class="r"><span>One-time</span></th><th scope="col" class="r"><span>Monthly</span></th></tr></thead>
+      <tbody>${db.settings.packages.map((p,i)=>`<tr><td>${esc(p.name)}</td><td class="r"><label class="sr" for="po${i}">${esc(p.name)} one-time fee</label><input id="po${i}" data-pkg="${i}" data-k="oneTime" class="input num" style="width:100px;text-align:right" type="number" min="0" value="${esc(p.oneTime)}"></td><td class="r"><label class="sr" for="pm${i}">${esc(p.name)} monthly fee</label><input id="pm${i}" data-pkg="${i}" data-k="monthly" class="input num" style="width:100px;text-align:right" type="number" min="0" value="${esc(p.monthly)}"></td></tr>`).join('')}</tbody></table></div>
+    </section>
+  </div>
+  <section class="sec" style="margin-top:16px" aria-labelledby="dataH"><div class="sec-h"><h2 id="dataH">Data</h2></div><div class="sec-b">
+    <p class="note" style="margin-bottom:10px">Prototype data lives in this browser only. Export regularly. Import never overwrites a field that already has a value; it only fills empty fields and adds new businesses.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+      <button class="btn" type="button" id="exportBtn">${icon('copy')}Copy JSON export</button>
+      <button class="btn" type="button" id="importFileBtn">${icon('upload')}Import JSON file</button><input id="importFile" type="file" accept="application/json,.json" hidden aria-label="JSON file to import">
+      <button class="btn" type="button" id="importPasteBtn">${icon('clipboard-paste')}Import pasted JSON</button>
+      <button class="btn ghost" type="button" id="resetBtn">${icon('rotate-ccw')}Reset prototype data</button>
+    </div>
+    <div class="field" style="margin-bottom:4px"><label for="jsonBox">JSON</label></div>
+    <textarea id="jsonBox" class="input" style="min-height:160px;font:12px/1.5 ui-monospace,Menlo,monospace" placeholder="Paste exported JSON here to import"></textarea>
+    <div id="importResult" class="note" aria-live="polite" style="margin-top:6px"></div>
+  </div></section>`;
+}
+function viewDesign(){
+  const cs=getComputedStyle(document.documentElement);
+  const toks=[['--bg','Page background'],['--panel','Panel'],['--sunken','Ivory, sidebar, table head'],['--hover','Hover'],['--line','Border'],['--line-2','Strong border'],['--field','Form field outline'],['--ink','Charcoal text'],['--ink-2','Secondary text'],['--ink-3','Muted text'],['--accent','Slate accent'],['--ok','Status: good'],['--warn','Status: attention'],['--risk','Status: risk'],['--info','Status: in progress']];
+  return `<div class="ph-row"><div><h1>Design system</h1><p>Tokens and components for review. Values shown are for the current theme.</p></div></div>
+  <div class="grid2e" style="margin-top:0">
+  <section class="sec" aria-labelledby="dsC"><div class="sec-h"><h2 id="dsC">Color</h2></div><div class="sec-b swatches">${toks.map(([t,l])=>`<div class="sw"><i style="background:var(${t})"></i><div><b style="font-weight:500">${esc(l)}</b><br><span class="muted num">${esc(t)} ${esc(cs.getPropertyValue(t).trim())}</span></div></div>`).join('')}</div></section>
+  <section class="sec" aria-labelledby="dsT"><div class="sec-h"><h2 id="dsT">Type</h2></div><div class="sec-b typescale">
+    <p style="font-size:20px;font-weight:600">Page title, 20 / 600</p><p style="font-size:14px;font-weight:600">Section title, 14 / 600</p><p style="font-size:14px">Body, 14 / 400</p><p style="font-size:13px">Table and form text, 13 / 400</p><p style="font-size:12px;color:var(--ink-3)">Labels and notes, 12 / 400</p>
+    <p class="note" style="border:0">Inter, falling back to Helvetica Neue. Tabular numbers in all data. Radii 4px and 6px. Shadows only on menus and dialogs. Icons: Lucide, 16px, 1.75 stroke.</p></div></section>
+  </div>
+  <section class="sec" style="margin-top:16px" aria-labelledby="dsK"><div class="sec-h"><h2 id="dsK">Components</h2></div><div class="sec-b" style="display:flex;flex-wrap:wrap;gap:16px;align-items:center">
+    <button class="btn primary" type="button">Primary</button><button class="btn" type="button">Secondary</button><button class="btn ghost" type="button">Ghost</button><button class="btn sm" type="button">Small</button><button class="btn icon" type="button" aria-label="Icon button example">${icon('ellipsis')}</button>
+    <span class="state ok">Active</span><span class="state info">In development</span><span class="state warn">Client review</span><span class="state risk">Ended</span><span class="state">Not recorded</span>
+    <span class="phase">Phase 2</span><div class="prog"><span class="bar" aria-hidden="true"><i style="width:40%"></i></span><span class="num">3 / 8</span></div>
+    <div class="field" style="width:200px"><label for="dsIn">Text field</label><input id="dsIn" class="input" placeholder="Placeholder"></div>
+  </div><div class="sec-b note" style="border-top:1px solid var(--line)">Component examples on this page are for reference only.</div></section>`;
+}
+
+/* ===================== Events ===================== */
+document.addEventListener('click', async e=>{
+  const tk=e.target.closest('[data-trend]'); if(tk){ trendKey=tk.dataset.trend; render(); const f=document.querySelector(`[data-trend="${trendKey}"]`); if(f) f.focus(); return; }
+  const t=e.target.closest('button,[data-nav]');
+  if(!e.target.closest('#gResults,#gSearch')) closePop('#gResults','#gSearch');
+  if(!e.target.closest('#notifPop,#notifBtn')) closePop('#notifPop','#notifBtn');
+  if(!e.target.closest('#qcPop,#qcBtn')) closePop('#qcPop','#qcBtn');
+  if(!t) return;
+  if(t.dataset.nav){ wsTab='Overview'; editing=null; go(t.dataset.nav); closeDrawer(); $('#content').focus(); return; }
+  if(t.dataset.open){ wsTab=t.dataset.tab||(t.hasAttribute('data-keeptab')&&route.view==='biz'?wsTab:'Overview'); personaEdit=null; closeDrawer(); editing=null; go(bizHash(t.dataset.open,wsTab)); $('#content').scrollTop=0; $('#content').focus(); return; }
+  if(t.dataset.logf){ logFilter=t.dataset.logf; logAll=false; render(); $(`[data-logf="${logFilter}"]`).focus(); return; }
+  if(t.hasAttribute('data-logall')){ logAll=!logAll; render(); $('[data-logall]')?.focus(); return; }
+  if(t.hasAttribute('data-alertsall')){ alertsAll=!alertsAll; render(); $('[data-alertsall]')?.focus(); return; }
+  if(t.hasAttribute('data-rmbiz')){ const b=getBiz(route.id);
+    if(await confirmBox(`Remove ${bizName(b)} and everything stored for it (profile, brand, contract, notes, files)? Export your data first if you might want it back.`,'Remove business')){
+      db.businesses=db.businesses.filter(x=>x.id!==b.id); logAct('Change',`Removed business ${bizName(b)}`); save(); wsTab='Overview'; go('overview'); toast(`${bizName(b)} removed`); }
+    return; }
+  if(t.dataset.resOpen!==undefined){ openResults(route.view==='biz'?getBiz(route.id):null, t.dataset.resOpen||null); return; }
+  if(t.hasAttribute('data-anaall')){ anaAll=!anaAll; render(); $('[data-anaall]')?.focus(); return; }
+  if(t.hasAttribute('data-resall')){ resAll=!resAll; render(); $('[data-resall]')?.focus(); return; }
+  if(t.dataset.resDel){ const b=getBiz(route.id), day=t.dataset.resDel; if(await confirmBox(`Delete the ${dLabel(day)} results for ${bizName(b)}?`,'Delete results')){ b.results=(b.results||[]).filter(r=>r.date!==day); logAct('Change',`Deleted ${dLabel(day)} results for ${bizName(b)}`); save(); render(); toast('Results deleted'); } return; }
+  if(t.hasAttribute('data-showinactive')){ showInactive=!showInactive; render(); $('[data-showinactive]')?.focus(); return; }
+  if(t.hasAttribute('data-toggleactive')){ const b=getBiz(route.id);
+    if(isActive(b)){ if(await confirmBox(`Make ${bizName(b)} inactive? It will be hidden from the sidebar, Overview, alerts and reminders. All its data is kept, and you can reactivate it from the Businesses page.`,'Make inactive')){ b.active=false; b.inactiveAt=new Date().toISOString(); logAct('Change',`Set ${bizName(b)} to inactive`); save(); render(); toast(`${bizName(b)} is inactive`); } }
+    else { b.active=true; delete b.inactiveAt; logAct('Change',`Reactivated ${bizName(b)}`); save(); render(); toast(`${bizName(b)} reactivated`); }
+    return; }
+  if(t.dataset.step){ stepBiz(+t.dataset.step); return; }
+  if(t.dataset.tabn){ wsTab=t.dataset.tabn; editing=null; personaEdit=null; history.replaceState(null,'','#'+bizHash(route.id,wsTab)); render(); $('#tab-'+wsTab).focus(); return; }
+  if(t.dataset.sort){ const s=t.dataset.sort; tableState.dir = tableState.sort===s ? -tableState.dir : 1; tableState.sort=s; render(); $(`[data-sort="${s}"]`).focus(); announce(`Sorted by ${t.textContent.trim()}, ${tableState.dir>0?'ascending':'descending'}`); return; }
+  if(t.hasAttribute('data-density')){ db.settings.density = db.settings.density==='compact'?'comfortable':'compact'; save(); render(); $('[data-density]').focus(); return; }
+  if(t.dataset.edit){ editing=t.dataset.edit; render(); const f=$(`[data-form="${editing}"] .input`); f&&f.focus(); return; }
+  if(t.hasAttribute('data-cancel')){ const g=editing; editing=null; render(); const b=$(`[data-edit="${g}"]`); b&&b.focus(); return; }
+  if(t.hasAttribute('data-add')||t.dataset.qc==='business'){ closePop('#qcPop','#qcBtn'); $('#addForm').reset(); $('#addDlg').showModal(); return; }
+  if(t.dataset.qc==='ph'){ toast('Placeholder. This arrives in a later phase.'); return; }
+  if(t.hasAttribute('data-copyctx')){ const b=getBiz(route.id); try{ await navigator.clipboard.writeText(brandContext(b)); toast('Brand context copied'); }catch(err){ wsTab='Brand'; render(); toast('Copy was blocked. Select the text in the Brand tab instead.'); } return; }
+  if(t.hasAttribute('data-close')){ t.closest('dialog').close(); return; }
+});
+document.addEventListener('submit', e=>{
+  const f=e.target;
+  if(f.id==='resForm'){ e.preventDefault(); const b=getBiz($('#resBiz').value), day=$('#resDate').value; if(!b) return;
+    if(!day || day>todayISO()){ $('#resExisting').textContent='Choose today or an earlier date.'; $('#resDate').focus(); return; }
+    const rec={date:day,verify:$('#resVerify').value,notes:$('#resNotes').value.trim(),enteredAt:new Date().toISOString()}; let any=false;
+    RESULT_FIELDS.forEach(([k])=>{ const v=$('#rf-'+k).value.trim(); rec[k]= v===''?'':Math.max(0,+v); if(v!=='') any=true; });
+    if(!any && !rec.notes){ $('#resExisting').textContent='Enter at least one number or a note before saving.'; return; }
+    const old=(b.results||[]).find(r=>r.date===day); if(old&&old.pulled){ rec.pulled=old.pulled; rec.pulledAt=old.pulledAt||''; rec.pulledFrom=old.pulledFrom||''; rec.pulledNote=old.pulledNote||''; }
+    b.results=(b.results||[]).filter(r=>r.date!==day); b.results.push(rec);
+    logAct('Change',`Entered ${dLabel(day)} results for ${bizName(b)}`);
+    save(); $('#resDlg').close(); render(); toast(`Results saved for ${bizName(b)}`); return; }
+  if(f.id==='addForm'){ e.preventDefault(); const name=$('#nbName').value.trim(); if(!name) return;
+    let id='biz_'+name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40); while(getBiz(id)) id+='-2';
+    db.businesses.push({id,name,industry:$('#nbInd').value.trim(),website:$('#nbWeb').value.trim(),objectives:[],brandDirection:'',brand:brandBlank(),web:{status:'Not recorded'},contract:{status:'Not recorded'},campaigns:[],notes:'',notesAt:''});
+    logAct('Change',`Added business ${name}`); save(); $('#addDlg').close(); toast(`${name} added`); wsTab='Overview'; go(bizHash(id)); return; }
+  if(f.dataset.form){ e.preventDefault(); const b=getBiz(route.id); const scope=f.dataset.scope, target = scope==='w'?b.web: scope==='c'?b.contract: scope==='b'?b.brand: b;
+    const defs = scope==='w'?WEB_FIELDS.fields: scope==='c'?CONTRACT_FIELDS.fields: scope==='b'?BRAND_GROUPS.flatMap(g=>g.fields): [...PROFILE_GROUPS.flatMap(g=>g.fields),['brandDirection','','textarea']];
+    const fd=new FormData(f);
+    for(const [k,v] of fd.entries()){ const def=defs.find(d=>d[0]===k); if(!def) continue;
+      target[k] = def[2]==='list' ? v.split('\n').map(s=>s.trim()).filter(Boolean) : def[2]==='number' ? (v===''?'':Math.max(0,+v)) : v.trim(); }
+    if(scope==='c' && target.package && !filled(target.monthly)){ const p=db.settings.packages.find(p=>p.id===target.package); if(p&&p.monthly) target.monthly=p.monthly; }
+    logAct('Change',`Updated ${f.closest('section').querySelector('h2').textContent} for ${bizName(b)}`); save(); const g=editing; editing=null; render(); toast('Saved'); const btn=$(`[data-edit="${g}"]`); btn&&btn.focus(); }
+});
+let noteT;
+document.addEventListener('input', e=>{
+  const t=e.target;
+  if(t.id==='notes'){ clearTimeout(noteT); noteT=setTimeout(()=>{ const b=getBiz(route.id); b.notes=t.value; b.notesAt=new Date().toISOString(); save(); $('#ntSaved').textContent='Saved '+new Date().toLocaleTimeString('en-US',{timeStyle:'short'}); },500); }
+  if(t.id==='pfQ'){ tableState.q=t.value; const pos=t.selectionStart; render(); const n=$('#pfQ'); n.focus(); n.setSelectionRange(pos,pos); }
+  if(t.id==='gSearch') showResults(t.value);
+});
+document.addEventListener('change', e=>{
+  const t=e.target;
+  if(t.id==='resBiz'||t.id==='resDate'){ fillResults(); return; }
+  if(t.id==='anaBiz'){ anaBiz=t.value; render(); $('#anaBiz').focus(); return; }
+  if(t.id==='anaKey'){ anaKey=t.value; render(); $('#anaKey').focus(); return; }
+  if(t.id==='bizSel'){ if(route.view!=='biz') wsTab='Overview'; editing=null; personaEdit=null; go(t.value?bizHash(t.value,wsTab):'overview'); }
+  if(t.id==='pfS'){ tableState.status=t.value; render(); $('#pfS').focus(); }
+  if(t.id==='pfI'){ tableState.industry=t.value; render(); $('#pfI').focus(); }
+  if(t.id==='cpm'){ db.settings.campaignsPerMonth=Math.max(1,Math.min(40,+t.value||8)); save(); toast('Default updated'); }
+  if(t.id==='thSel'){ setTheme(t.value); }
+  if(t.dataset.pkg!==undefined){ db.settings.packages[+t.dataset.pkg][t.dataset.k]=Math.max(0,+t.value||0); logAct('Change',`Package price updated: ${db.settings.packages[+t.dataset.pkg].name}`); save(); toast('Package updated'); }
+  if(t.id==='importFile' && t.files[0]){ t.files[0].text().then(txt=>doImport(txt)); t.value=''; }
+});
+document.addEventListener('click', async e=>{
+  if(e.target.closest('#exportBtn')){ const s=JSON.stringify(db,null,2); $('#jsonBox').value=s; try{ await navigator.clipboard.writeText(s); toast('Export copied'); }catch(err){ toast('Copy blocked. The JSON is in the box below.'); } }
+  if(e.target.closest('#importPasteBtn')) doImport($('#jsonBox').value);
+  if(e.target.closest('#importFileBtn')) $('#importFile').click();
+  if(e.target.closest('#resetBtn')){ if(await confirmBox('Reset all prototype data in this browser to the original three businesses? Export first if you want a copy.','Reset data')){ db=seed(); logAct('System','Prototype data reset to the starting businesses'); save(); render(); toast('Prototype data reset'); } }
+});
+/* Brand profile events */
+let logoSlotPending=null;
+document.addEventListener('click', async e=>{
+  const t=e.target.closest('button'); if(!t || route.view!=='biz') return;
+  const b=getBiz(route.id); if(!b) return; const r=b.brand;
+  if(t.dataset.logoUp){ logoSlotPending=t.dataset.logoUp; $('#logoFile').click(); }
+  if(t.dataset.logoRm){ const slot=t.dataset.logoRm; if(await confirmBox(`Remove the ${slot} logo for ${bizName(b)}?`,'Remove logo')){ r.logos[slot]=null; logAct('Change',`Removed ${slot} logo for ${bizName(b)}`); save(); render(); toast('Logo removed'); } }
+  if(t.dataset.palRm!==undefined){ const i=+t.dataset.palRm, c=r.palette[i]; if(await confirmBox(`Remove ${c.name||'this color'} (${c.hex}) from the palette?`,'Remove color')){ r.palette.splice(i,1); logAct('Change',`Removed color ${c.hex} from ${bizName(b)} palette`); save(); render(); toast('Color removed'); } }
+  if(t.hasAttribute('data-persona-add')){ personaEdit=-1; render(); $('#psN').focus(); }
+  if(t.dataset.personaEd!==undefined){ personaEdit=+t.dataset.personaEd; render(); $('#psN').focus(); }
+  if(t.hasAttribute('data-persona-cancel')){ personaEdit=null; render(); $('#psH').scrollIntoView({block:'nearest'}); }
+  if(t.dataset.personaRm!==undefined){ const i=+t.dataset.personaRm; if(await confirmBox(`Remove the persona "${r.personas[i].name}"?`,'Remove persona')){ logAct('Change',`Removed persona ${r.personas[i].name} for ${bizName(b)}`); r.personas.splice(i,1); personaEdit=null; save(); render(); toast('Persona removed'); } }
+  if(t.hasAttribute('data-file-up')){ if(!$('#rfSrc').value){ $('#rfMsg').textContent='Choose a source first, so genuine and AI-generated files are never mixed up.'; $('#rfSrc').focus(); return; } $('#refFile').click(); }
+  if(t.dataset.fileRm!==undefined){ const i=+t.dataset.fileRm; if(await confirmBox(`Remove ${r.files[i].name}?`,'Remove file')){ logAct('Change',`Removed file ${r.files[i].name} from ${bizName(b)}`); r.files.splice(i,1); save(); render(); toast('File removed'); } }
+});
+document.addEventListener('change', async e=>{
+  const t=e.target; if(route.view!=='biz') return; const b=getBiz(route.id); if(!b) return; const r=b.brand;
+  if(t.id==='logoFile' && t.files[0] && logoSlotPending){ const f=t.files[0]; t.value='';
+    if(!/^image\/(png|svg\+xml|jpeg|webp)$/.test(f.type)){ toast('Use a PNG, SVG, JPEG or WebP file.'); return; }
+    if(f.size>300*1024){ toast(`That logo is ${kb(f.size)}. Please use a file under 300 KB.`); return; }
+    const prev=r.logos[logoSlotPending]; r.logos[logoSlotPending]={name:f.name,size:f.size,type:f.type,data:await readAsDataURL(f),added:new Date().toISOString()};
+    logAct('Change',`Uploaded ${logoSlotPending} logo for ${bizName(b)}`); if(!save()){ r.logos[logoSlotPending]=prev; db.activity.shift(); return; } render(); toast('Logo saved'); }
+  if(t.dataset.pal!==undefined){ const i=+t.dataset.pal, k=t.dataset.k; let v=t.value.trim();
+    if(k==='hex'){ if(v && v[0]!=='#') v='#'+v; if(!validHex(v)){ toast('HEX must look like #1E3D4C. Not saved.'); t.value=r.palette[i].hex; return; } v=v.toUpperCase(); }
+    r.palette[i][k]=v; t.value=v; save();
+    if(k==='hex'){ const row=t.closest('tr'), w=ratio(v,'#FFFFFF'), bl=ratio(v,'#000000'); row.querySelector('.swatch').style.background=v;
+      row.cells[4].innerHTML=w.toFixed(1)+':1 <span class="muted">'+grade(w)+'</span>'; row.cells[5].innerHTML=bl.toFixed(1)+':1 <span class="muted">'+grade(bl)+'</span>'; }
+    announce('Color updated'); }
+  if(t.id==='npPick'){ $('#npHex').value=t.value.toUpperCase(); }
+  if(t.id==='rfKind') lastKind=t.value;
+  if(t.id==='refFile' && t.files.length){ const kind=lastKind=$('#rfKind').value, source=$('#rfSrc').value; let stored=0, meta=0;
+    for(const f of [...t.files]){ const entry={name:f.name,size:f.size,type:f.type,kind,source,added:new Date().toISOString(),data:null};
+      if(/^image\/(png|jpeg|webp|gif)$/.test(f.type) && f.size<=400*1024){ entry.data=await readAsDataURL(f); }
+      r.files.push(entry); if(!save()){ r.files.pop(); entry.data=null; r.files.push(entry); save(); meta++; } else entry.data?stored++:meta++; }
+    logAct('Change',`Added ${stored+meta} reference file${stored+meta===1?'':'s'} to ${bizName(b)}`); save(); t.value=''; render(); toast(`${stored+meta} file${stored+meta===1?'':'s'} added`); }
+});
+document.addEventListener('submit', e=>{
+  const f=e.target; if(route.view!=='biz') return; const b=getBiz(route.id); if(!b) return;
+  if(f.hasAttribute('data-pal-add')){ e.preventDefault(); let hex=$('#npHex').value.trim(); if(hex && hex[0]!=='#') hex='#'+hex;
+    if(!validHex(hex)){ $('#npErr').textContent='Enter a 6-digit HEX value, like #1E3D4C.'; $('#npHex').focus(); return; }
+    b.brand.palette.push({name:$('#npName').value.trim(),hex:hex.toUpperCase(),role:$('#npRole').value.trim()}); logAct('Change',`Added color ${hex.toUpperCase()} to ${bizName(b)} palette`); save(); render(); $('#npHex').focus(); toast('Color added'); }
+  if(f.hasAttribute('data-persona-form')){ e.preventDefault(); const fd=Object.fromEntries(new FormData(f)); Object.keys(fd).forEach(k=>fd[k]=fd[k].trim()); if(!fd.name) return;
+    logAct('Change',`${personaEdit>=0?'Updated':'Added'} persona ${fd.name} for ${bizName(b)}`); if(personaEdit>=0) b.brand.personas[personaEdit]=fd; else b.brand.personas.push(fd); personaEdit=null; save(); render(); toast('Persona saved'); }
+});
+
+/* Non-destructive import: fills empty fields, adds new businesses, reports conflicts */
+function doImport(txt){
+  const out=$('#importResult'); let data;
+  try{ data=JSON.parse(txt); }catch(e){ out.textContent='Import failed: the text is not valid JSON.'; return; }
+  if(!data || !Array.isArray(data.businesses)){ out.textContent='Import failed: expected an object with a "businesses" array.'; return; }
+  let added=0, filledN=0, kept=0;
+  const merge=(dst,src)=>{ for(const k of Object.keys(src)){ if(k==='id') continue; const sv=src[k], dv=dst[k];
+    if(sv && typeof sv==='object' && !Array.isArray(sv)){ dst[k]=dst[k]&&typeof dst[k]==='object'?dst[k]:{}; merge(dst[k],sv); }
+    else if(!filled(dv) && filled(sv)){ dst[k]=sv; filledN++; } else if(filled(dv)&&filled(sv)&&JSON.stringify(dv)!==JSON.stringify(sv)) kept++; } };
+  for(const src of data.businesses){ if(!src||typeof src.id!=='string') continue; const dst=getBiz(src.id);
+    if(dst) merge(dst,src); else { db.businesses.push(Object.assign({objectives:[],brandDirection:'',brand:brandBlank(),web:{status:'Not recorded'},contract:{status:'Not recorded'},campaigns:[],notes:''},src)); added++; } }
+  migrate();
+  logAct('System',`JSON import: ${added} added, ${filledN} fields filled, ${kept} kept`); save(); render(); $('#importResult').textContent=`Import complete. ${added} business${added===1?'':'es'} added, ${filledN} empty field${filledN===1?'':'s'} filled, ${kept} existing value${kept===1?'':'s'} kept unchanged.`;
+}
+
+/* Global search */
+let gIdx=-1;
+function showResults(q){
+  const box=$('#gResults'), inp=$('#gSearch'); q=q.trim().toLowerCase(); gIdx=-1;
+  if(!q){ closePop('#gResults','#gSearch'); return; }
+  const biz=db.businesses.filter(b=>[bizName(b),b.industry,(b.services||[]).join(' ')].join(' ').toLowerCase().includes(q)).map(b=>({h:bizHash(b.id),l:bizName(b),i:'building-2',s:'Business'}));
+  const pages=NAV.filter(n=>!n.sep&&n.label.toLowerCase().includes(q)).map(n=>({h:n.id,l:n.label,i:n.icon,s:'Page'}));
+  const res=[...biz,...pages].slice(0,8);
+  box.innerHTML = res.length ? res.map((r,i)=>`<button type="button" role="option" id="gr${i}" aria-selected="false" data-h="${esc(r.h)}">${icon(r.i)}${esc(r.l)}<span class="ph">${r.s}</span></button>`).join('') : '<div class="empty">No matches</div>';
+  box.hidden=false; inp.setAttribute('aria-expanded','true'); refreshIcons();
+  box.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{ wsTab='Overview'; go(b.dataset.h); inp.value=''; closePop('#gResults','#gSearch'); $('#content').focus(); });
+}
+$('#gSearch').addEventListener('keydown', e=>{
+  const opts=[...document.querySelectorAll('#gResults [data-h]')]; if(!opts.length) { if(e.key==='Escape') e.target.value=''; return; }
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){ e.preventDefault(); gIdx=(gIdx+(e.key==='ArrowDown'?1:-1)+opts.length)%opts.length; opts.forEach((o,i)=>o.setAttribute('aria-selected',i===gIdx)); e.target.setAttribute('aria-activedescendant','gr'+gIdx); opts[gIdx].style.background='var(--hover)'; opts.forEach((o,i)=>{ if(i!==gIdx) o.style.background=''; }); }
+  if(e.key==='Enter'){ e.preventDefault(); (opts[gIdx]||opts[0]).click(); }
+  if(e.key==='Escape'){ closePop('#gResults','#gSearch'); }
+});
+
+/* Popovers */
+function closePop(p,b){ const pop=$(p), btn=$(b); if(pop && !pop.hidden){ pop.hidden=true; btn.setAttribute('aria-expanded','false'); } }
+function togglePop(p,b){ const pop=$(p), btn=$(b), open=pop.hidden; pop.hidden=!open; btn.setAttribute('aria-expanded',String(open)); if(open){ const f=pop.querySelector('button'); f&&f.focus(); } }
+$('#notifBtn').addEventListener('click',()=>togglePop('#notifPop','#notifBtn'));
+$('#qcBtn').addEventListener('click',()=>togglePop('#qcPop','#qcBtn'));
+$('#qcPop').addEventListener('keydown',e=>{ const items=[...e.currentTarget.querySelectorAll('button')], i=items.indexOf(document.activeElement);
+  if(e.key==='ArrowDown'){ e.preventDefault(); items[(i+1)%items.length].focus(); } if(e.key==='ArrowUp'){ e.preventDefault(); items[(i-1+items.length)%items.length].focus(); } });
+
+/* Keyboard: tabs arrows, Escape, slash to search */
+document.addEventListener('keydown', e=>{
+  if(e.target.getAttribute && e.target.getAttribute('role')==='tab' && ['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){
+    e.preventDefault(); let i=TABS.indexOf(wsTab); i = e.key==='Home'?0: e.key==='End'?TABS.length-1: (i+(e.key==='ArrowRight'?1:-1)+TABS.length)%TABS.length;
+    wsTab=TABS[i]; editing=null; history.replaceState(null,'','#'+bizHash(route.id,wsTab)); render(); $('#tab-'+wsTab).focus(); }
+  if(e.key==='Escape'){ [['#notifPop','#notifBtn'],['#qcPop','#qcBtn']].forEach(([p,b])=>{ if(!$(p).hidden){ closePop(p,b); $(b).focus(); } }); closeDrawer(); }
+  if((e.key==='['||e.key===']') && !e.metaKey && !e.ctrlKey && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) && !document.querySelector('dialog[open]')){ e.preventDefault(); stepBiz(e.key===']'?1:-1); }
+  if(e.key==='/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){ e.preventDefault(); $('#gSearch').focus(); }
+});
+
+/* Sidebar collapse and mobile drawer */
+const app=$('#app');
+try{ if(localStorage.getItem(KEY+'.collapsed')==='1') app.classList.add('collapsed'); }catch(e){}
+function syncCollapse(){ const c=app.classList.contains('collapsed'); const b=$('#collapseBtn'); b.setAttribute('aria-expanded',String(!c)); b.querySelector('.lbl').textContent=c?'Expand sidebar':'Collapse sidebar'; b.setAttribute('title',c?'Expand sidebar':'Collapse sidebar'); b.querySelector('svg,i')?.setAttribute('data-lucide',c?'panel-left-open':'panel-left-close'); }
+$('#collapseBtn').addEventListener('click',()=>{ app.classList.toggle('collapsed'); try{ localStorage.setItem(KEY+'.collapsed',app.classList.contains('collapsed')?'1':'0'); }catch(e){} const b=$('#collapseBtn'); b.innerHTML=`<i data-lucide="${app.classList.contains('collapsed')?'panel-left-open':'panel-left-close'}"></i><span class="lbl"></span>`; syncCollapse(); refreshIcons(); });
+$('#menuBtn').addEventListener('click',()=>{ const o=app.classList.toggle('open'); $('#menuBtn').setAttribute('aria-expanded',String(o)); if(o) $('#navList button').focus(); });
+function closeDrawer(){ if(app.classList.contains('open')){ app.classList.remove('open'); $('#menuBtn').setAttribute('aria-expanded','false'); } }
+
+/* Theme: light, dark, or system */
+function themePref(){ try{ return localStorage.getItem(KEY+'.theme')||'system'; }catch(e){ return 'system'; } }
+const THEME_NEXT={light:'dark',dark:'console',console:'light'};
+function applyTheme(){ const p=themePref(); const t = p==='system' ? (matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light') : p;
+  document.documentElement.dataset.theme = t;
+  const nx=THEME_NEXT[t]||'light', b=$('#themeBtn'); b.setAttribute('aria-label',`Switch to ${nx} theme`); b.title=`Theme: ${t}. Switch to ${nx}`; b.innerHTML=`<i data-lucide="${{light:'moon',dark:'monitor',console:'sun'}[t]}"></i>`; refreshIcons();
+  const s=$('#thSel'); if(s) s.value=p; if(route.view==='design-system') render(); }
+function setTheme(p){ try{ localStorage.setItem(KEY+'.theme',p); }catch(e){} applyTheme(); }
+$('#themeBtn').addEventListener('click',()=>{ const n=THEME_NEXT[document.documentElement.dataset.theme]||'light'; setTheme(n); announce(`${n} theme`); });
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme);
+
+/* Automatic results. Scheduled runs write numbers pulled from connected sources to this
+   artifact's database, one document per business per day at pulled/<businessId>_<YYYY-MM-DD>:
+   { bizId, date, source, pulledAt, values:{visitors, clicks, ...} }.
+   A pulled number fills an empty field or replaces an earlier pulled number for that day.
+   A number you typed yourself is never replaced. Nothing is estimated. */
+let autoState={on:false,ready:false,last:'',err:''};
+/* Refreshes only the numbers panel, so it updates even while someone is typing elsewhere. */
+function paintNumbers(){ const el=$('#numBox'); if(!el) return; const b=el.dataset.biz&&getBiz(el.dataset.biz); el.innerHTML=numbersPanel(b?[b]:activeBiz()); refreshIcons(); }
+function autoNote(b){
+  const R=(b.results||[]).filter(r=>r.pulledAt); const last=R.map(r=>r.pulledAt).sort().pop();
+  if(!autoState.on && !last) return '';
+  const when = last ? new Date(last).toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}) : '';
+  const src = last ? (R.find(r=>r.pulledAt===last).pulledFrom||'') : '';
+  return `<p class="muted" style="margin-top:4px">${last?`Last automatic update: ${esc(when)}${src?` from ${esc(src)}`:''}. Numbers you typed are never overwritten.`:'Automatic updates are on. No numbers have been pulled for this business yet.'}</p>`;
+}
+function mergePulled(docs){
+  let changed=0;
+  let meta=0;
+  docs.forEach(s=>{ const p=s.data(); if(!p||p.sample===true||p.kind==='report'||p.kind==='post'||typeof p.bizId!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(p.date||'')) return;
+    const b=getBiz(p.bizId); if(!b) return; const vals=(p.values&&typeof p.values==='object')?p.values:{};
+    b.results=b.results||[]; let r=b.results.find(x=>x.date===p.date), fresh=false;
+    if(!r){ r={date:p.date,verify:PULL_VERIFY,notes:'',enteredAt:''}; RESULT_FIELDS.forEach(([k])=>r[k]=''); fresh=true; }
+    r.pulled=Object.assign({},r.pulled||{}); let touched=0;
+    RESULT_FIELDS.forEach(([k])=>{ const v=vals[k]; if(typeof v!=='number'||!isFinite(v)||v<0) return;
+      const cur=r[k], wasPulled=Object.prototype.hasOwnProperty.call(r.pulled,k)&&cur===r.pulled[k];
+      if(!has(cur)||wasPulled){ if(cur!==v){ r[k]=v; changed++; } r.pulled[k]=v; touched++; } });
+    if(!touched) return;
+    if(fresh) b.results.push(r);
+    const at=typeof p.pulledAt==='string'?p.pulledAt:''; r.pulledAt=at;
+    r.pulledFrom=String(p.source||'').slice(0,120);
+    const nn=typeof p.note==='string'?p.note.trim().slice(0,200):''; if((r.pulledNote||'')!==nn){ r.pulledNote=nn; meta++; }
+  });
+  if(changed) logAct('System',`Automatic update: ${changed} number${changed===1?'':'s'} pulled from connected sources`);
+  if(changed||meta) save();
+  return changed+meta;
+}
+function isPulled(r,k){ return !!(r&&r.pulled&&Object.prototype.hasOwnProperty.call(r.pulled,k)&&has(r[k])&&+r[k]===r.pulled[k]); }
+
+/* Daily report text. Each run of the daily marketing report also writes pulled/report_<YYYY-MM-DD>:
+   { kind:'report', date, forDate, pulledAt, headline, analysis, action, unreadable:[...], sources:[...] }.
+   The words come from the report. Every trend number on the Analysis page is computed here, from stored results only. */
+const rStr=(v,n)=>typeof v==='string'?v.trim().slice(0,n):'';
+const rStrs=(v,n)=>Array.isArray(v)?v.filter(x=>typeof x==='string').map(x=>x.trim().slice(0,n)).filter(Boolean).slice(0,10):[];
+const ISO_RE=/^\d{4}-\d{2}-\d{2}$/;
+function mergeReports(docs){
+  if(!Array.isArray(db.reports)) db.reports=[]; let changed=0;
+  docs.forEach(s=>{ const p=s.data(); if(!p||p.kind!=='report'||p.sample===true||!ISO_RE.test(p.date||'')) return;
+    const rec={date:p.date,forDate:ISO_RE.test(p.forDate||'')?p.forDate:'',pulledAt:rStr(p.pulledAt,40),headline:rStr(p.headline,300),analysis:rStr(p.analysis,1500),
+      action:rStr(p.action,400),unreadable:rStrs(p.unreadable,80),sources:rStrs(p.sources,80)};
+    const i=db.reports.findIndex(r=>r.date===rec.date);
+    if(i>=0){ if(JSON.stringify(db.reports[i])===JSON.stringify(rec)) return; db.reports[i]=rec; } else db.reports.push(rec);
+    changed++; });
+  if(changed){ db.reports.sort((a,b)=>b.date.localeCompare(a.date)); if(db.reports.length>400) db.reports.length=400; save(); }
+  return changed;
+}
+/* Per-post numbers. Each daily-numbers run also writes pulled/post_<postId>:
+   { kind:'post', bizId (the page's business), alsoBiz:[other businesses the post names], postId, page, created (ISO), excerpt, permalink, pulledAt, values:{views,plays,avgWatchSec,reactions,shares,clicks,linkClicks} }. */
+const POST_VALS=['views','plays','avgWatchSec','reactions','shares','clicks','linkClicks'];
+function mergePosts(docs){
+  if(!db.posts||typeof db.posts!=='object'||Array.isArray(db.posts)) db.posts={}; let changed=0;
+  docs.forEach(s=>{ const p=s.data(); if(!p||p.kind!=='post'||typeof p.bizId!=='string'||typeof p.postId!=='string') return;
+    const v=(p.values&&typeof p.values==='object')?p.values:{}; const vals={};
+    POST_VALS.forEach(k=>{ const n=v[k]; if(typeof n==='number'&&isFinite(n)&&n>=0) vals[k]=n; });
+    const link=rStr(p.permalink,300);
+    const rec={bizId:p.bizId,alsoBiz:rStrs(p.alsoBiz,40),postId:rStr(p.postId,80),page:rStr(p.page,80),created:rStr(p.created,40),excerpt:rStr(p.excerpt,120),
+      permalink:/^https:\/\/(www\.)?facebook\.com\//.test(link)?link:'',pulledAt:rStr(p.pulledAt,40),values:vals};
+    if(JSON.stringify(db.posts[rec.postId])===JSON.stringify(rec)) return;
+    db.posts[rec.postId]=rec; changed++; });
+  if(changed){ const keep=Object.values(db.posts).sort((a,b)=>String(b.created).localeCompare(String(a.created))).slice(0,300); db.posts={}; keep.forEach(x=>db.posts[x.postId]=x); save(); }
+  return changed;
+}
+function postsPanel(b){
+  const cut=Date.now()-21*86400e3;
+  const list=Object.values(db.posts||{}).filter(x=>(x.bizId===b.id||(x.alsoBiz||[]).includes(b.id))&&!isNaN(new Date(x.created))&&new Date(x.created).getTime()>=cut).sort((a,c)=>c.created.localeCompare(a.created));
+  const n=(x,k)=>typeof x.values[k]==='number'?x.values[k].toLocaleString('en-US'):'<span class="muted">n/a</span>';
+  const watch=x=>typeof x.values.avgWatchSec==='number'&&x.values.plays?`${Math.round(x.values.avgWatchSec)} sec`:'<span class="muted">n/a</span>';
+  const last=list.map(x=>x.pulledAt).filter(Boolean).sort().pop();
+  return `<section class="sec nums" aria-labelledby="poH"><div class="sec-h"><h2 id="poH">Posts, last 21 days</h2><span class="spacer"></span><span class="note">Totals since each post went up. Facebook pages only.</span></div>
+    ${list.length?`<div class="xs" tabindex="0" role="region" aria-labelledby="poH"><table><caption class="sr">Each Facebook post from the last 21 days with its views, video plays, average watch time, reactions, shares and clicks</caption>
+      <thead><tr><th scope="col"><span>Posted</span></th><th scope="col"><span>Post</span></th><th scope="col" class="r"><span>Views</span></th><th scope="col" class="r"><span>Video plays</span></th><th scope="col" class="r"><span>Avg watch</span></th><th scope="col" class="r"><span>Reactions</span></th><th scope="col" class="r"><span>Shares</span></th><th scope="col" class="r"><span>Clicks</span></th></tr></thead>
+      <tbody>${list.map(x=>{ const d=new Date(x.created); const txt=x.excerpt||'Post with no text';
+        return `<tr><td>${esc(d.toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}${x.page?`<small>${esc(x.page)}</small>`:''}</td>
+        <td style="white-space:normal;min-width:220px">${x.permalink?`<a href="${esc(x.permalink)}" target="_blank" rel="noopener">${esc(txt)}<span class="sr"> (opens Facebook in a new tab)</span></a>`:esc(txt)}</td>
+        <td class="r num">${n(x,'views')}</td><td class="r num">${n(x,'plays')}</td><td class="r num">${watch(x)}</td><td class="r num">${n(x,'reactions')}</td><td class="r num">${n(x,'shares')}</td>
+        <td class="r num">${n(x,'clicks')}${typeof x.values.linkClicks==='number'?`<small>${x.values.linkClicks} on links</small>`:''}</td></tr>`; }).join('')}</tbody></table></div>`
+    :`<div class="empty"><b>${autoState.ready?'No Facebook posts tracked for this business in the last 21 days':'Loading posts'}</b></div>`}
+    <div class="tfoot"><span>${last&&!isNaN(new Date(last))?`Last updated ${esc(new Date(last).toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}. `:''}Updates three times a day. Comment counts are not included yet.</span></div></section>`;
+}
+const latestReport=()=>(db.reports||[]).slice().sort((a,b)=>b.date.localeCompare(a.date))[0]||null;
+function todayLine(){
+  const r=latestReport(); if(!r||r.date!==todayISO()) return '';
+  return `<div class="ana-step" style="margin-bottom:16px"><span class="${r.action?'c-warn':'c-ok'}">${icon(r.action?'circle-alert':'check')}</span><span class="grow"><b>Today:</b> ${esc(r.action||r.headline||'Nothing needs you today.')}</span><button class="btn sm" type="button" data-nav="analysis">Open analysis</button></div>`;
+}
+let anaBiz='', anaKey='impressions', anaAll=false;
+const ANA_KEYS=['impressions','engagement','reach','revenue','sales','leads','estimates','bookings','newCustomers','calls','visitors','clicks'];
+const DAY_KEYS=['impressions','engagement','sales','revenue','leads','estimates','bookings'];
+const fLabel=k=>(RESULT_FIELDS.find(f=>f[0]===k)||[k,k])[1].replace(' (USD)','').replace(' (total)','');
+function anaVal(list,d,k){ let n=0,any=false; list.forEach(b=>(b.results||[]).forEach(r=>{ if(r.date===d&&has(r[k])){ n+=+r[k]; any=true; } })); return any?n:null; }
+function anaWin(list,k,from,to){ let sum=0,days=0; for(let d=from; d<=to; d=addDays(d,1)){ const v=anaVal(list,d,k); if(v!==null){ sum+=v; days++; } } return {sum,days,avg:days?sum/days:null}; }
+/* Pace: per-day average of the last 7 days against the last 30, counting only days that have a number. */
+function anaPace(list,k,end){
+  const w7=anaWin(list,k,addDays(end,-6),end), w30=anaWin(list,k,addDays(end,-29),end); let dir='none', pct=null;
+  if(w7.days>=3 && w30.days>=7){ if(w30.avg>0){ pct=Math.round((w7.avg-w30.avg)/w30.avg*100); dir=pct>=15?'up':pct<=-15?'down':'flat'; } else dir=w7.avg>0?'up':'flat'; }
+  return {w7,w30,dir,pct};
+}
+const andList=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+function viewAnalysis(){
+  const t=todayISO(), reps=(db.reports||[]).slice().sort((a,b)=>b.date.localeCompare(a.date)), rep=reps[0]||null;
+  const all=db.businesses.filter(b=>isActive(b)||b.id===anaBiz), sel=anaBiz&&getBiz(anaBiz), list=sel?[sel]:all;
+  const nf=(k,v)=>v===null?'<span class="muted">·</span>':esc(k==='revenue'?money(v):(Math.round(v*10)/10).toLocaleString('en-US'));
+  const lastDay=all.flatMap(b=>(b.results||[]).map(r=>r.date)).filter(d=>d<=t).sort().pop()||null;
+  const numDay=(rep&&rep.forDate)||lastDay;
+  const time=iso=>{ const d=new Date(iso); return isNaN(d)?'':d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}); };
+
+  const today = rep ? `<div class="sec-b">
+      <p class="note" style="margin-bottom:6px">${rep.date===t?'Today':esc(dLabel(rep.date))}${rep.pulledAt&&time(rep.pulledAt)?', written at '+esc(time(rep.pulledAt)):''}${rep.forDate?'. Numbers are for '+esc(dLabel(rep.forDate)):''}</p>
+      ${rep.headline?`<p class="ana-lead">${esc(rep.headline)}</p>`:''}
+      ${rep.analysis?`<p class="ana-body">${esc(rep.analysis)}</p>`:''}
+      <div class="ana-step"><span class="${rep.action?'c-warn':'c-ok'}">${icon(rep.action?'circle-alert':'check')}</span><span class="grow">${rep.action?'<b>To do today:</b> '+esc(rep.action):'Nothing needs you today.'}</span></div>
+      ${rep.unreadable.length?`<p class="note" style="margin-top:8px">Could not read: ${esc(rep.unreadable.join(', '))}. Those numbers are left empty, not counted as zero.</p>`:''}
+      ${rep.sources.length?`<p class="note" style="margin-top:4px">Sources: ${esc(rep.sources.join(', '))}</p>`:''}</div>
+      ${rep.date!==t?`<div class="tfoot"><span>Today's report has not arrived yet. It runs each morning.</span></div>`:''}`
+    : `<div class="empty"><b>No daily report yet</b>Your daily marketing report writes its numbers and a short analysis here each morning.</div>`;
+
+  const dayRows = numDay ? all.filter(b=>(b.results||[]).some(r=>r.date===numDay && DAY_KEYS.some(k=>has(r[k])))) : [];
+  const dayTable = dayRows.length ? `<div class="xs"><table><caption class="sr">Numbers for ${esc(dLabel(numDay))} by business, with the average of the 7 days before</caption>
+      <thead><tr><th scope="col"><span>Business</span></th>${DAY_KEYS.map(k=>`<th scope="col" class="r"><span>${esc(fLabel(k))}</span></th>`).join('')}</tr></thead>
+      <tbody>${dayRows.map(b=>{ const r=(b.results||[]).find(x=>x.date===numDay); return `<tr><td>${esc(bizName(b))}</td>${DAY_KEYS.map(k=>{ const pr=anaWin([b],k,addDays(numDay,-7),addDays(numDay,-1));
+        const v=has(r[k])?nf(k,+r[k]):'<span class="muted">·</span>';
+        return `<td class="r num">${isPulled(r,k)?`<span class="pv" title="Pulled automatically">${v}<span class="sr"> (pulled)</span></span>`:v}${pr.days>=3?`<br><small class="muted">avg ${nf(k,pr.avg)}</small>`:''}</td>`; }).join('')}</tr>`; }).join('')}</tbody></table></div>
+      <div class="tfoot"><span>Small numbers are the per-day average of the 7 days before, shown once 3 of them have numbers.</span></div>`
+    : `<div class="empty"><b>No numbers for this day</b>Numbers appear here once the daily report pulls them or you enter them.</div>`;
+
+  const rows=ANA_KEYS.map(k=>({k,p:anaPace(list,k,t)})).filter(x=>x.p.w30.days);
+  const ups=rows.filter(x=>x.p.dir==='up').map(x=>fLabel(x.k).toLowerCase()), downs=rows.filter(x=>x.p.dir==='down').map(x=>fLabel(x.k).toLowerCase());
+  const summary = !rows.length ? 'No numbers recorded in the last 30 days yet.'
+    : !rows.some(x=>x.p.dir!=='none') ? 'Trends start once a measure has numbers on at least 3 of the last 7 days and 7 of the last 30.'
+    : [ups.length?`Running ahead of the 30-day pace: ${andList(ups)}.`:'', downs.length?`Running behind the 30-day pace: ${andList(downs)}.`:'', !ups.length&&!downs.length?'Everything with enough days is close to its 30-day pace.':''].filter(Boolean).join(' ');
+  const paceCell=p=> p.dir==='none' ? `<span class="muted">Not enough days yet</span>` : p.dir==='flat' ? `<span class="muted">Steady${p.pct!==null?` (${p.pct>0?'+':''}${p.pct}%)`:''}</span>`
+    : `<span class="${p.dir==='up'?'c-ok':'c-risk'}">${p.dir==='up'?'Up':'Down'}${p.pct!==null?' '+Math.abs(p.pct)+'%':' from zero'}</span>`;
+  const paceTable = rows.length ? `<div class="xs"><table><caption class="sr">Pace for each measure: last 7 days against the last 30</caption>
+      <thead><tr><th scope="col"><span>Measure</span></th><th scope="col" class="r"><span>Last 7 days</span></th><th scope="col" class="r"><span>Per day, last 7</span></th><th scope="col" class="r"><span>Per day, last 30</span></th><th scope="col"><span>Pace vs 30 days</span></th></tr></thead>
+      <tbody>${rows.map(({k,p})=>`<tr><td>${esc(fLabel(k))}</td><td class="r num">${p.w7.days?nf(k,p.w7.sum):'<span class="muted">·</span>'}</td><td class="r num">${nf(k,p.w7.avg)}</td><td class="r num">${nf(k,p.w30.avg)}</td><td>${paceCell(p)}</td></tr>`).join('')}</tbody></table></div>` : '';
+
+  const days=Array.from({length:30},(_,i)=>addDays(t,i-29)), ser=days.map(d=>({d,v:anaVal(list,d,anaKey)})), mx=Math.max(1,...ser.map(x=>x.v||0)), anyV=ser.some(x=>x.v!==null);
+  const chart = anyV ? `<div class="bars" role="img" aria-label="${esc(fLabel(anaKey))} per day, last 30 days: ${esc(ser.filter(x=>x.v!==null).map(x=>dLabel(x.d)+' '+(anaKey==='revenue'?money(x.v):x.v)).join(', '))}" style="gap:3px">
+      ${ser.map((x,i)=>`<div class="bcol" title="${esc(dLabel(x.d))}: ${x.v===null?'nothing recorded':esc(anaKey==='revenue'?money(x.v):String(x.v))}">${x.v!==null?`<span class="bb" style="height:${Math.round(x.v/mx*100)}%"></span>`:'<span class="bb none"></span>'}${i%5===4||i===29?`<span class="bl">${parseDate(x.d).getDate()}</span>`:''}</div>`).join('')}</div>
+      <div class="tfoot"><span>Empty slot: nothing recorded that day. Hover a day for its number.</span></div>`
+    : `<div class="empty"><b>No ${esc(fLabel(anaKey).toLowerCase())} recorded in the last 30 days</b>Pick another measure, or wait for a few daily reports.</div>`;
+
+  const shown=reps.slice(0,anaAll?reps.length:14);
+  const past = reps.length ? shown.map(r=>`<details class="rep"><summary>${icon('chevron-right')}<span class="num" style="width:110px;flex:none">${esc(dLabel(r.date))}</span><span>${esc(r.headline||'Report')}</span></summary>
+      <div class="rb">${r.analysis?`<p>${esc(r.analysis)}</p>`:''}<p>${r.action?'<b>To do:</b> '+esc(r.action):'Nothing needed that day.'}</p>${r.unreadable.length?`<p class="note">Could not read: ${esc(r.unreadable.join(', '))}</p>`:''}</div></details>`).join('')
+      + (reps.length>14?`<div class="tfoot"><span class="num">${shown.length} of ${reps.length}</span><button class="btn sm ghost" type="button" data-anaall>${anaAll?'Show fewer':'Show all reports'}</button></div>`:'')
+    : '<div class="empty"><b>No past reports</b>Each morning\'s report is kept here so you can look back.</div>';
+
+  return `<div class="ph-row"><div><h1>Analysis</h1><p>Today's report, and how your numbers are moving over time</p></div><button class="btn" type="button" data-res-open>${icon('chart-no-axes-column')}Add by hand</button></div>
+  <div class="ana-stack">
+    <section class="sec" aria-labelledby="anTH"><div class="sec-h"><h2 id="anTH">Today</h2><span class="spacer"></span><span class="pill c-info">From the daily report</span></div>${today}</section>
+    <section class="sec" aria-labelledby="anNH"><div class="sec-h"><h2 id="anNH">${numDay?'Numbers for '+esc(dLabel(numDay)):'Latest numbers'}</h2></div>${dayTable}</section>
+    <section class="sec" aria-labelledby="anOH"><div class="sec-h"><h2 id="anOH">Over time</h2><span class="spacer"></span><span class="pill c-mute">Computed from stored numbers</span></div>
+      <div class="ana-ctl">
+        <div class="field"><label for="anaBiz">Business</label><select id="anaBiz" class="input"><option value="">All businesses</option>${all.map(b=>`<option value="${esc(b.id)}" ${b.id===anaBiz?'selected':''}>${esc(bizName(b))}</option>`).join('')}</select></div>
+        <div class="field"><label for="anaKey">Chart this measure</label><select id="anaKey" class="input">${ANA_KEYS.map(k=>`<option value="${k}" ${k===anaKey?'selected':''}>${esc(fLabel(k))}</option>`).join('')}</select></div>
+      </div>
+      <p class="ana-sum" aria-live="polite">${esc(summary)}</p>
+      ${chart}
+      ${paceTable}
+      <div class="tfoot"><span>Pace compares the per-day average of the last 7 days with the last 30. Up or down means a change of 15% or more. Days with nothing recorded are skipped, not counted as zero.</span></div></section>
+    <section class="sec" aria-labelledby="anPH"><div class="sec-h"><h2 id="anPH">Past reports</h2><span class="count">${reps.length}</span></div>${past}</section>
+  </div>`;
+}
+
+(async()=>{
+  const fail=c=>{ autoState.err=c; paintNumbers(); };
+  if(!window.claude||typeof window.claude.use!=='function'){ fail('offline'); return; }
+  const timer=setTimeout(()=>{ if(!autoState.ready) fail('timeout'); },10000);
+  let cdb=null; try{ cdb=await window.claude.use('db'); }catch(e){ cdb=null; }
+  if(!cdb){ clearTimeout(timer); fail('unavailable'); return; }
+  autoState.on=true;
+  try{
+    cdb.collection('pulled').onSnapshot(snap=>{
+      clearTimeout(timer); autoState.ready=true; autoState.err='';
+      const n=mergePulled(snap.docs), nr=mergeReports(snap.docs), np=mergePosts(snap.docs), busy=!!document.querySelector('dialog[open]')||/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||'');
+      if((n||nr||np) && !busy){ render(); announce(nr?'Daily report updated':n?`${n} number${n===1?'':'s'} updated automatically`:'Post numbers updated'); }
+      else if(((route.view==='biz' && wsTab==='Analytics')||route.view==='analysis') && !busy) render();
+      else paintNumbers();
+    }, err=>{ clearTimeout(timer); fail(err&&err.code||'unavailable'); });
+  }catch(e){ autoState.on=false; clearTimeout(timer); fail('unavailable'); }
+})();
+
+window.addEventListener('hashchange',()=>{ render(); });
+renderQuick(); syncCollapse(); render(); applyTheme();
+const ts=$('#thSel'); if(ts) ts.value=themePref();
+}
+</script>
+<script>
+/* Iframe height sender (Kajabi / LMS embeds) */
+(function(){
+  if (window.parent === window) return;
+  var id = 'marketing-studio';
+  function send(){ window.parent.postMessage({ id: id, height: document.documentElement.scrollHeight }, '*'); }
+  window.addEventListener('load', send);
+  window.addEventListener('resize', send);
+  if (window.ResizeObserver) new ResizeObserver(send).observe(document.body);
+})();
+</script>
+</body>
+</html>
