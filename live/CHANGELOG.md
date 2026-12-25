@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.8.4, December 25, 2026 (useful parts of the older dashboard)
+
+Added
+- Profile facts from the older dashboard (its data/profiles.json, Dec 16) fill blank fields only (schema 11): Refinery's email, phone, booking link, registrar, hosting, social accounts, service areas, audience, follower demographics, services, pricing policy, selling points, seasonal ideas and brand palette; MedMasters' website, hosting, social accounts and audience. Anything you already typed stays.
+- Number history before automatic pulls began: Refinery daily views, engagement, Instagram reach and link clicks, Nov 4 to Dec 17 (Meta Business Suite), and MedMasters daily website visits, Nov 4 to Dec 1 (Kajabi). Marked with their source.
+- Sidebar links to the Review inbox and the Client build playbook (both on the GitHub Pages site).
+
+Fixed
+- To Have and Hold no longer lists Megan Rennie as its contact. Megan is with Refinery.
+
 ## 0.8.3, December 24, 2026 (post numbers)
 
 Added

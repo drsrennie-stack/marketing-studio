@@ -4,6 +4,6 @@ This folder is the version of the dashboard that runs inside Claude (the private
 
 It is a separate line from the root index.html (the combined dashboard with the ticker, data feeds, review pages and playbook). The two have not been merged yet. Nothing outside this folder was changed.
 
-- index.html: the dashboard, v0.8.3 (Dec 24, 2026)
+- index.html: the dashboard, v0.8.4 (Dec 25, 2026)
 - supabase/meta-pull/index.ts: the free Meta Graph API pull (Supabase edge function). Secrets live in Supabase, never in this repo.
 - CHANGELOG.md and the other .md files: docs for this version

@@ -87,6 +87,9 @@ svg.lucide{width:16px;height:16px;stroke-width:1.75;flex:none}
 .nav{flex:1;overflow-y:auto;padding:8px}
 .nav ul{list-style:none;margin:0;padding:0}
 .nav button{display:flex;align-items:center;gap:10px;width:100%;height:32px;padding:0 10px;border:0;border-radius:var(--r1);background:none;color:var(--ink-2);font-size:var(--s-sm);text-align:left;cursor:pointer;white-space:nowrap}
+.nav a.tool{display:flex;align-items:center;gap:10px;width:100%;height:32px;padding:0 10px;border-radius:var(--r1);color:var(--ink-2);font-size:var(--s-sm);text-decoration:none}
+.nav a.tool:hover{background:var(--hover);color:var(--ink)}
+.collapsed .side-foot a.tool{justify-content:center;padding:0}
 .nav button:hover{background:var(--hover);color:var(--ink)}
 .nav button[aria-current=page]{background:var(--panel);color:var(--ink);font-weight:500;box-shadow:inset 0 0 0 1px var(--line)}
 .nav .tag{margin-left:auto;font-size:11px;color:var(--ink-3)}
@@ -380,6 +383,8 @@ dialog::backdrop{background:rgba(20,20,18,.35)}
       <div class="nav-h"><span class="lbl">Business dashboards</span></div>
       <ul id="bizList" aria-label="Business dashboards"></ul></nav>
     <div class="side-foot nav">
+      <a class="tool" href="https://drsrennie-stack.github.io/marketing-studio/review/inbox/" target="_blank" rel="noopener"><i data-lucide="inbox"></i><span class="lbl">Review inbox</span><span class="sr"> (opens in a new tab)</span></a>
+      <a class="tool" href="https://drsrennie-stack.github.io/marketing-studio/playbook/" target="_blank" rel="noopener"><i data-lucide="book-open"></i><span class="lbl">Client build playbook</span><span class="sr"> (opens in a new tab)</span></a>
       <button type="button" id="collapseBtn" aria-expanded="true" aria-controls="side"><i data-lucide="panel-left-close"></i><span class="lbl">Collapse sidebar</span></button>
     </div>
   </aside>
@@ -549,7 +554,7 @@ const CONTRACT_FIELDS = {id:'contract',title:'Contract',fields:[
 function seed(){
   const blankWeb = {status:'Not recorded'}, blankContract = {status:'Not recorded'};
   return {
-    schema:10,
+    schema:11,
     activity:[{at:new Date().toISOString(),type:'System',text:'Workspace created with the starting businesses'}],
     settings:{campaignsPerMonth:8,density:'comfortable',packages:[
       {id:'website',name:'Professional Website',oneTime:995,monthly:0},
@@ -592,6 +597,9 @@ function seed(){
   };
 }
 let db;
+/* Profile facts carried over Dec 25, 2026 from the older dashboard (repo data/profiles.json, dated Dec 16, 2026).
+   Used once by migrate() at schema 11: fills blank fields only, never replaces anything already entered. */
+const PROFILE_FACTS={"biz_refinery":{"email":"refineryaestheticswi@outlook.com","phone":"715-615-2900","address":"5496 County Rd. W, Bancroft, WI 54921","website":"https://www.refineryaestheticswi.com/","registrar":"Squarespace Domains (DNS managed in Kajabi)","hosting":"Kajabi (Refinery Aesthetics WI site)","bookingLink":"https://refineryaestheticsllc.janeapp.com/","social":["Facebook: Refinery Aesthetics","Instagram: Refinery Aesthetics","TikTok: Refinery Aesthetics (non-treatment videos only)","Tracking links: refineryaestheticswi.com/fb, /ig, /tt (forward to Jane)"],"serviceAreas":["Bancroft, WI","Stevens Point, WI","Plover, WI (second location opens February 2027)","Wisconsin Rapids, WI","Wausau, WI"],"audience":"Women in central Wisconsin who want natural-looking aesthetic results from licensed nurse injectors.","demographics":"Facebook followers (Meta, lifetime): 92.6% women. Largest age group 35 to 44 (37%), then 45 to 54 (22%) and 25 to 34 (17%). Top cities: Stevens Point, Plover, Bancroft.","services":["Wrinkle relaxers (Jeuveau and Dysport)","Lip flip","Dermal filler","Sculptra (coming soon)","Gift cards"],"pricing":"Prices are never listed on the website or social media. Card on file at booking, no upfront charge. $100 no-show fee; 24-hour cancellation policy.","usp":["Licensed nurse injectors","Natural-looking results","Instant online booking for every provider","Accepts Aspire Galderma Rewards and Evolus Rewards"],"seasonal":["Holiday gift cards (December)","Pop-Up Pampering days","Glow Party events","New Year's Eve party prep"],"web":{"status":"Live","domain":"refineryaestheticswi.com","hosting":"Kajabi","forms":"Kajabi forms: Contact Inquiry, Glow Party Request, Glow Party RSVP","booking":"Jane (instant online booking, card on file)","lastUpdate":"2026-12-13"},"brand":{"palette":[{"name":"Near-black","hex":"#1A1A1A","role":"Site and graphic background"},{"name":"Charcoal","hex":"#1C1C1C","role":"Reels and graphics background"},{"name":"Panel","hex":"#242220","role":"Panels on dark"},{"name":"Gold","hex":"#C8A96E","role":"Accent, headings"}],"voice":"Warm, short and personal. Real providers on camera, educational, a little humor, community events.","approvedTerms":["Wrinkle relaxers (Jeuveau or Dysport)","Lip flip","Licensed nurse injectors","Brianna, RN"],"prohibitedTerms":["Botox","Prices of any treatment","Message us to book","Lip filler (not advertised)","Em dashes"],"ctas":["Book online: (Jane link)","or call or text 715-615-2900"],"sources":{"profile":"Filled Dec 16, 2026 from project notes: site rebuild, Jane setup, Meta audience report and posting rules."}}},"biz_medmasters":{"contactName":"Dr. Sharilyn Rennie","website":"https://www.medmasterscollaborative.com/","hosting":"Kajabi","social":["Facebook Page: MedMasters Collaborative Faculty Network","LinkedIn"],"audience":"College faculty, department chairs, nursing and health science students.","web":{"status":"Live","domain":"medmasterscollaborative.com","hosting":"Kajabi"},"brand":{"prohibitedTerms":["Student names, IDs, emails or grades","Credential suffix after Dr. Sharilyn Rennie on student-facing work","Em dashes","Sage and cream colors"],"sources":{"profile":"Filled Dec 16, 2026 from project notes."}}},"biz_myagency":{"contactName":"Dr. Sharilyn Rennie"}};
 function load(){ try{ const raw = localStorage.getItem(KEY); db = raw ? JSON.parse(raw) : seed(); }catch(e){ db = seed(); }
   if(!db || !Array.isArray(db.businesses)) db = seed(); migrate(); }
 /* Upgrades older saved data. Only fills what is missing; never replaces an entered value. */
@@ -619,7 +627,15 @@ function migrate(){
     if(k>=0){ const b=db.businesses[k]; const used=(Array.isArray(b.results)&&b.results.length)||(b.campaigns||[]).length||filled(b.notes);
       if(!used){ db.businesses.splice(k,1); db.activity.unshift({at:new Date().toISOString(),type:'System',text:'Removed Be Radical (added by mistake)'}); } }
     if(!getBiz('biz_radicaltable')){ const nb=s.businesses.find(x=>x.id==='biz_radicaltable'); if(nb){ db.businesses.push(nb); db.activity.unshift({at:new Date().toISOString(),type:'System',text:'Added The Radical Table. Kajabi numbers pull automatically.'}); } } }
-  db.schema=10;
+  if(db.schema<11){
+    Object.entries(PROFILE_FACTS).forEach(([id,f])=>{ const b=getBiz(id); if(!b) return; let n=0;
+      Object.entries(f).forEach(([k,v])=>{
+        if(k==='web'||k==='brand'){ b[k]=b[k]||{}; Object.entries(v).forEach(([kk,vv])=>{ if(kk==='sources'){ b[k].sources=Object.assign({},vv,b[k].sources||{}); return; } if(!filled(b[k][kk])){ b[k][kk]=vv; n++; } }); return; }
+        if(!filled(b[k])){ b[k]=v; n++; } });
+      if(n) db.activity.unshift({at:new Date().toISOString(),type:'System',text:`${bizName(b)}: ${n} blank profile field${n===1?'':'s'} filled from the older dashboard's notes`}); });
+    const t=getBiz('biz_tohaveandhold'); if(t && t.contactName==='Megan Rennie') t.contactName='';
+  }
+  db.schema=11;
 }
 function logAct(type,text){ if(!Array.isArray(db.activity)) db.activity=[]; db.activity.unshift({at:new Date().toISOString(),type,text}); if(db.activity.length>300) db.activity.length=300; }
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(db)); return true; }catch(e){ toast('Browser storage is full. The last change was not saved. Remove large files or export your data.'); return false; } }
