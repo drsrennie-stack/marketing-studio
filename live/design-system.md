@@ -86,3 +86,7 @@ Inter, falling back to Helvetica Neue, Helvetica, Arial. Tabular numerals in eve
 - No badges unless they carry state the user acts on.
 - Client branding stays inside creative assets and workspaces.
 - Every non-working control is labeled as a placeholder.
+
+## Glow theme (0.9.0, default)
+
+Black #0B0907 page, cards #211A13 to #120E0B, orange #F79F4B, text #FBF5EC. Source Serif 4 for page titles and large numbers, Inter for everything else. Raised cards (20px corners, top highlight, deep shadow) and round buttons. This replaces the earlier "no gradients, minimal shadows" rule for this theme only.

@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.9.0, December 29, 2026 (Glow look)
+
+Added
+- Glow theme, now the default: black with warm orange light, raised cards and buttons, large serif numbers. Light, Dark and Console are still in Settings and on the theme button.
+- A 3D night street on the Overview. Each business has a building and a label with its last 7 days. A label opens that business. Businesses without a building appear as a button under the picture.
+- Views gauge (this week as a share of the best 7 days in the last 30), engagement and followers cards with week-on-week change, top post, and daily analysis cards. All use stored numbers only.
+
+Changed
+- The sidebar is now a menu opened from the top left. Overview, Analysis and Businesses sit in the top bar.
+- The daily chart highlights the best day. Business status tiles were replaced by the street labels.
+
 ## 0.8.4, December 25, 2026 (useful parts of the older dashboard)
 
 Added

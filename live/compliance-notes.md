@@ -131,6 +131,15 @@ Not yet performed with a live screen reader. Verified structurally: landmarks, h
 
 All added hues measured on the Console panel (#121815): gold 10.72:1, blue 8.68:1, violet 7.89:1, teal 10.02:1, pink 8.15:1, orange 8.93:1, green 10.93:1, coral 7.86:1. Business colors from brand palettes are used only if they reach 4:1 on black; initials text switches between black and white for the better ratio. Color is never the only signal: every tile, meter and alert keeps its text.
 
+## 6d. Glow theme and new Overview (0.9.0, December 29, 2026)
+
+- Contrast measured on the lightest card shade (#211A13) and on raised buttons (#33281E): primary text 15.9 and 13.2:1, secondary 10.8 and 9.0:1, muted 6.9 and 5.7:1 (AA), orange 8.2 and 6.8:1, status colors 8.7:1 or more on cards, field outline 3.9 and 3.2:1, primary button text 7.8:1.
+- Street labels are real buttons with the business name and numbers as text. The picture has alt text; pins and lines are hidden from screen readers. On phones the picture scrolls sideways and its scroll area takes keyboard focus.
+- The mouse tilt is off for touch and for prefers-reduced-motion.
+- The menu is hidden from keyboard and screen readers while closed. Escape or a click outside closes it and returns focus to the menu button.
+- The daily chart gives every value in its text label. Hover shows single days for mouse users.
+- Not done: live screen reader pass on the new layout. The open menu does not trap focus.
+
 ## 7. Reviewer
 
 Built and audited by Claude (automated checks and code review), December 4, 2026. Awaiting review by Dr. Sharilyn Rennie.
