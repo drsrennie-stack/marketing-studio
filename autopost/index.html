@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>AutoMedia</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231E3D4C'/%3E%3Cpath d='M7 16l18-8-6 17-4-7z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;800&display=swap">
+<style>
+:root{--navy:#1E3D4C;--deep:#142a36;--tint:#EDF1F3;--gold:#B8924A;--terra:#A0522D;--bg:#FAFAF9;--line:#CBD5DA;--field:#6B7F89;--mute:#48606C;--bad:#9B2C1C}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--navy);font:400 16px/1.5 "DM Sans",system-ui,sans-serif}
+h1,h2,h3{font-family:"Plus Jakarta Sans",system-ui,sans-serif;margin:0;line-height:1.25}
+h1{font-weight:800;font-size:22px}h2{font-weight:600;font-size:20px;color:var(--terra)}h3{font-weight:600;font-size:16px}
+p{margin:0}
+.skip{position:absolute;left:-999px;top:8px;background:var(--navy);color:#fff;padding:10px 16px;z-index:9}.skip:focus{left:8px}
+:focus-visible{outline:3px solid var(--terra);outline-offset:2px}
+button,input,select,textarea{font:inherit;color:inherit}
+button,.btn{min-height:44px;padding:8px 16px;border:1px solid var(--navy);border-radius:8px;background:#fff;color:var(--navy);font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button:hover,.btn:hover{background:var(--tint)}
+.main-btn{background:var(--navy);color:#fff}.main-btn:hover{background:var(--deep)}
+button:disabled{opacity:.55;cursor:default}
+.quiet{border-color:transparent;background:none;text-decoration:underline;padding:8px}
+.danger{color:var(--bad);border-color:transparent;background:none;text-decoration:underline;padding:8px}
+input,select,textarea{width:100%;min-height:44px;padding:9px 12px;border:1px solid var(--field);border-radius:8px;background:#fff}
+textarea{min-height:150px;resize:vertical}
+label,legend{font-weight:600;font-size:15px}
+.hint{color:var(--mute);font-size:14px}
+header{background:#fff;border-bottom:1px solid var(--line)}
+.bar{max-width:1080px;margin:auto;padding:14px 20px;display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center}
+.bar h1{margin-right:auto}
+nav{max-width:1080px;margin:auto;padding:0 12px;display:flex;overflow-x:auto}
+nav button{border:0;border-radius:0;background:none;border-bottom:3px solid transparent;padding:10px 14px;font-weight:500;white-space:nowrap}
+nav button[aria-current]{border-color:var(--gold);font-weight:600}
+main{max-width:1080px;margin:auto;padding:24px 20px 64px}
+main:focus{outline:none}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.head{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:16px}.head h2{margin-right:auto}
+.head select{width:auto}
+section+section{margin-top:32px}
+.list{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:12px}
+.post{display:grid;grid-template-columns:72px 1fr auto;gap:14px;align-items:start}
+.thumb{width:72px;height:72px;border-radius:8px;object-fit:cover;background:var(--tint);display:grid;place-items:center;font-size:13px;color:var(--mute)}
+.words{white-space:pre-line;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+.jobs{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px;font-size:15px}
+.jobs li{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+.jobs button,.jobs .btn{min-height:36px;padding:4px 12px;font-size:14px}
+.jobs .err{flex-basis:100%;color:var(--bad)}
+.acts{display:flex;flex-direction:column;align-items:stretch}
+.acts button{min-height:40px}
+.day{margin-top:20px}
+.note{border:1px solid var(--gold);border-radius:12px;background:#fff;padding:14px 18px;margin-bottom:20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.note p{flex:1 1 300px}
+.form{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start}
+.stack{display:grid;gap:18px}.f{display:grid;gap:6px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+fieldset{border:0;padding:0;margin:0;min-width:0}
+.nets{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:8px}
+.nets label{display:flex;gap:10px;align-items:center;min-height:44px;padding:6px 12px;border:1px solid var(--line);border-radius:8px;font-weight:500;background:#fff}
+.nets label:has(:checked){border-color:var(--navy);background:var(--tint)}
+.nets label:has(:disabled){color:var(--mute);border-style:dashed}
+input[type=checkbox]{width:20px;height:20px;min-height:0;flex:none;accent-color:var(--navy)}
+.media{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.media li{display:grid;grid-template-columns:72px 1fr auto;gap:12px;align-items:center}
+.file{position:relative}.file input{position:absolute;inset:0;opacity:0;cursor:pointer;height:100%}
+.file:focus-within{outline:3px solid var(--terra);outline-offset:2px}
+.preview img,.preview video{width:100%;max-height:420px;object-fit:contain;background:var(--tint);border-radius:8px;margin-top:12px}
+.preview .full{white-space:pre-line;overflow-wrap:anywhere;margin-top:10px}
+.preview{position:sticky;top:16px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#msg{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);z-index:5}
+#msg div{background:var(--deep);color:#fff;border-radius:8px;padding:12px 18px;display:flex;gap:14px;align-items:center}
+#msg button{min-height:32px;padding:2px 10px;background:none;border-color:#fff;color:#fff}
+.sign{max-width:420px;margin:8vh auto}
+ol.steps{margin:12px 0;padding-left:22px;display:grid;gap:8px}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid var(--line);vertical-align:middle}
+.scroll{overflow-x:auto}
+a{color:var(--terra)}
+@media(max-width:760px){.form{grid-template-columns:minmax(0,1fr)}.preview{position:static}.post{grid-template-columns:56px 1fr}.thumb{width:56px;height:56px}.acts{grid-column:1/-1;flex-direction:row;flex-wrap:wrap}.bar{padding:12px 16px}main{padding:20px 16px 72px}}
+@media(prefers-reduced-motion:no-preference){button,.btn{transition:background .15s}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header id="top" hidden>
+  <div class="bar"><h1>AutoMedia</h1><span id="state"></span><button id="power" type="button"></button><button id="out" type="button" class="quiet">Sign out</button></div>
+  <nav aria-label="Main" id="nav"></nav>
+</header>
+<main id="main" tabindex="-1"></main>
+<div id="msg" role="status" aria-live="polite"></div>
+<script>
+/* Tells a parent page (Kajabi, Canvas, GitHub Pages) how tall this page is. */
+function sendHeight(){ if (window.parent !== window) window.parent.postMessage({ type:"iframe-height", id:"automedia", height:document.documentElement.scrollHeight }, "*"); }
+addEventListener("load", sendHeight); addEventListener("resize", sendHeight); new ResizeObserver(sendHeight).observe(document.body);
+</script>
+<script>
+"use strict";
+const URL_ = "https://gdklvwbbjfwwjeicfzcf.supabase.co", KEY = "sb_publishable_uo1D7d2L8VDx9A2Mxze2gQ_N2MGGBTW",
+  ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imdka2x2d2JiamZ3d2plaWNmemNmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUzOTg2MzcsImV4cCI6MjExMDk3NDYzN30.guXZXqbZIKQFpButBatfRBWASIEpGmkz2ie_6Ym6IlE";
+const DEMO = new URLSearchParams(location.search).has("demo") || location.protocol === "file:";
+const NETS = { facebook:["Facebook"], instagram:["Instagram"], tiktok:["TikTok","https://www.tiktok.com/upload"], linkedin:["LinkedIn","https://www.linkedin.com/feed/"], youtube:["YouTube","https://studio.youtube.com/"], pinterest:["Pinterest","https://www.pinterest.com/pin-creation-tool/"], threads:["Threads","https://www.threads.com/"], x:["X","https://x.com/compose/post"], bluesky:["Bluesky","https://bsky.app/"] };
+const AUTO = ["facebook","instagram"];
+const ZONES = { "America/Los_Angeles":"Pacific", "America/Denver":"Mountain", "America/Phoenix":"Arizona", "America/Chicago":"Central", "America/New_York":"Eastern" };
+const $ = (s) => document.querySelector(s);
+// Builds elements with text, never HTML strings, so a caption can never run as code.
+function h(tag, props, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) { if (v == null || v === false) continue; if (k.startsWith("on")) e.addEventListener(k.slice(2), v); else if (k === "class") e.className = v; else if (k in e && typeof v !== "string") e[k] = v; else e.setAttribute(k, v); }
+  e.append(...kids.flat().filter((x) => x != null && x !== false)); return e;
+}
+const ext = (href, ...t) => h("a", { href, target:"_blank", rel:"noopener" }, ...t);
+let msgTimer;
+function say(text, sticky) { clearTimeout(msgTimer); $("#msg").replaceChildren(h("div", {}, h("span", {}, text), h("button", { type:"button", onclick:() => $("#msg").replaceChildren() }, "Close"))); if (!sticky) msgTimer = setTimeout(() => $("#msg").replaceChildren(), 7000); }
+
+/* ---------- Server ---------- */
+let ses = null; try { ses = JSON.parse(localStorage.getItem("automedia.session")); } catch {}
+const keep = (s) => { ses = s && { a:s.access_token, r:s.refresh_token, x:Date.now() + s.expires_in * 1000 }; ses ? localStorage.setItem("automedia.session", JSON.stringify(ses)) : localStorage.removeItem("automedia.session"); };
+async function raw(path, { method = "POST", body, token, headers } = {}) {
+  let r; try { r = await fetch(URL_ + path, { method, headers:{ apikey:KEY, ...(token ? { Authorization:"Bearer " + token } : {}), ...(body && !(body instanceof Blob) ? { "Content-Type":"application/json" } : {}), ...headers }, body:body instanceof Blob ? body : body && JSON.stringify(body) }); }
+  catch { throw new Error("No connection. Check your internet and try again."); }
+  const j = await r.json().catch(() => null);
+  if (!r.ok) { const e = new Error(j?.message || j?.msg || j?.error_description || j?.error || "Something went wrong (" + r.status + ")."); e.status = r.status; throw e; }
+  return j;
+}
+let refreshing;
+async function token() {
+  if (!ses) throw Object.assign(new Error("Please sign in again."), { status:401 });
+  if (ses.x - Date.now() < 60000) {
+    refreshing ??= raw("/auth/v1/token?grant_type=refresh_token", { body:{ refresh_token:ses.r } }).then(keep).finally(() => { refreshing = null; });
+    try { await refreshing; } catch (e) { if (e.status) { keep(null); signIn(); } throw e; }
+  }
+  return ses.a;
+}
+const call = async (path, o = {}) => raw(path, { ...o, token:await token() });
+const rpc = (n, b = {}) => call("/rest/v1/rpc/" + n, { body:b });
+const fn = (a) => call("/functions/v1/autopost?action=" + a, { body:{} });
+const live = {
+  async load() {
+    const [brands, posts, set] = await Promise.all([rpc("ap_brand_list"), call("/rest/v1/ap_posts?select=*,jobs:ap_jobs(*)&order=scheduled_at.desc.nullsfirst&limit=500", { method:"GET" }), call("/rest/v1/ap_settings?select=paused", { method:"GET" })]);
+    if (!set.length) throw new Error("This sign-in does not have access to AutoMedia.");
+    return { brands, posts, paused:set[0].paused };
+  },
+  save:(p) => rpc("ap_save_post", { p }), del:(id) => rpc("ap_delete_post", { p_id:id }), act:(id, a) => rpc("ap_job_action", { p_id:id, p_action:a }),
+  pause:(p) => rpc("ap_set_paused", { p }), tz:(p_page, p_tz) => rpc("ap_set_tz", { p_page, p_tz }), check:() => fn("check"), reconnect:() => fn("reconnect"),
+  async upload(blob, end) { const f = crypto.randomUUID() + "." + end; await call("/storage/v1/object/autopost/" + f, { body:blob, headers:{ "Content-Type":blob.type } }); return URL_ + "/storage/v1/object/public/autopost/" + f; },
+};
+function demoServer() {
+  const at = (d, hr) => { const x = new Date(Date.now() + d * 864e5); x.setHours(hr, 0, 0, 0); return x.toISOString(); }; let n = 0; const id = () => "d" + ++n;
+  const brands = [{ page_id:"1", name:"Refinery Aesthetics", instagram:"refinery", tz:"America/Chicago" }, { page_id:"2", name:"The Radical Table", instagram:null, tz:"America/Los_Angeles" }];
+  const mk = (p, jobs) => ({ id:id(), media:[], link:null, ig_caption:null, source:"app", status:"scheduled", networks:jobs.map((j) => j[0]), ...p, jobs:jobs.map(([network, status, more]) => ({ id:id(), network, auto:AUTO.includes(network), status, ...more })) });
+  const db = { brands, paused:true, posts:[
+    mk({ page_id:"1", caption:"Sample: winter skin tip of the week.", scheduled_at:at(1, 9) }, [["facebook","waiting"]]),
+    mk({ page_id:"2", caption:"Sample: meet a member of the table.", scheduled_at:at(2, 10) }, [["facebook","waiting"],["linkedin","waiting"]]),
+    mk({ page_id:"2", caption:"Sample: this one is due on LinkedIn now.", scheduled_at:at(-1, 9) }, [["facebook","published",{ permalink:"https://www.facebook.com/" }],["linkedin","waiting"]]),
+    mk({ page_id:"1", caption:"Sample: a post that did not go out.", scheduled_at:at(-2, 9) }, [["facebook","failed",{ error:"Facebook has not given this app permission to post. See the Connections screen." }]]),
+    { ...mk({ page_id:"1", caption:"Sample draft written in a Claude project, waiting for you.", scheduled_at:null, status:"draft", source:"claude" }, []), networks:["facebook"] }] };
+  const find = (i) => db.posts.find((p) => p.id === i);
+  return { async load() { return structuredClone(db); },
+    async save(p) { let o = find(p.id); if (!o) { o = { id:id(), source:"app" }; db.posts.push(o); } Object.assign(o, p, { id:o.id, jobs:p.status === "scheduled" ? p.networks.map((x) => ({ id:id(), network:x, auto:AUTO.includes(x), status:"waiting" })) : [] }); },
+    async del(i) { db.posts = db.posts.filter((p) => p.id !== i); }, async act(i, a) { for (const p of db.posts) for (const j of p.jobs) if (j.id === i) { j.status = a === "done" ? "published" : "waiting"; j.error = null; } },
+    async pause(p) { db.paused = p; }, async tz(p, z) { brands.find((b) => b.page_id === p).tz = z; }, async upload(b) { return URL.createObjectURL(b); },
+    async check() { return { pages:brands.map((b) => ({ name:b.name, instagram:b.instagram, valid:true, facebook:false, instagramPost:false, appId:null })) }; }, async reconnect() { throw new Error("This is the sample version. Nothing is connected."); } };
+}
+const api = DEMO ? demoServer() : live;
+
+/* ---------- Dates in the business's own time zone ---------- */
+const parts = (d, tz) => Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone:tz, year:"numeric", month:"2-digit", day:"2-digit", hour:"2-digit", minute:"2-digit", hourCycle:"h23" }).formatToParts(d).map((p) => [p.type, p.value]));
+const dayOf = (d, tz) => { const p = parts(d, tz); return `${p.year}-${p.month}-${p.day}`; }, timeOf = (d, tz) => { const p = parts(d, tz); return `${p.hour}:${p.minute}`; };
+function toUTC(day, time, tz) { const want = Date.parse(`${day}T${time}:00Z`); let t = want; for (let i = 0; i < 3; i++) { const d = new Date(t); t += want - Date.parse(`${dayOf(d, tz)}T${timeOf(d, tz)}:00Z`); } return new Date(t); }
+const zone = (tz) => ZONES[tz] || tz;
+const when = (iso, tz) => new Intl.DateTimeFormat("en-US", { timeZone:tz, hour:"numeric", minute:"2-digit" }).format(new Date(iso)) + " " + zone(tz);
+const dayName = (iso, tz) => new Intl.DateTimeFormat("en-US", { timeZone:tz, weekday:"long", month:"long", day:"numeric" }).format(new Date(iso));
+
+/* ---------- App ---------- */
+let D = null, tab = "plan", only = "", form = null, busy = 0;
+const brand = (id) => D.brands.find((b) => b.page_id === id) || { name:"Removed business", tz:"America/Los_Angeles" };
+const TABS = { plan:["Plan", plan], write:["Write", write], history:["History", history_], links:["Connections", links] };
+async function refresh(quiet) { try { D = await api.load(); if (!(quiet && (tab === "write" || tab === "links"))) draw(); else top_(); } catch (e) { if (!quiet) say(e.message, true); if (!D && ses) signIn(e.message); } }
+async function run(btn, work, done) {
+  if (btn) btn.disabled = true; busy++;
+  try { await work(); if (done) say(done); await refresh(); } catch (e) { say(e.message, true); } finally { busy--; if (btn) btn.disabled = false; }
+}
+function top_() {
+  $("#top").hidden = false; $("#out").hidden = DEMO;
+  $("#state").textContent = (DEMO ? "Sample version. " : "") + (D.paused ? "Autoposting is off" : "Autoposting is on");
+  const p = $("#power"); p.textContent = D.paused ? "Turn on" : "Turn off"; p.className = D.paused ? "main-btn" : ""; p.setAttribute("aria-label", D.paused ? "Turn autoposting on" : "Turn autoposting off");
+  $("#nav").replaceChildren(...Object.entries(TABS).map(([k, [t]]) => h("button", { type:"button", "aria-current":k === tab ? "page" : null, onclick:() => go(k) }, t)));
+}
+function draw() { top_(); $("#main").replaceChildren(...[TABS[tab][1]()].flat()); sendHeight(); }
+function go(k) { if (k === "write" && !form) form = blank(); tab = k; draw(); $("#main").focus(); scrollTo(0, 0); }
+$("#power").onclick = (e) => { const on = D.paused; run(e.currentTarget, () => api.pause(!on), on ? "Autoposting is on. Scheduled posts will go out at their time." : "Autoposting is off. Nothing will go out."); };
+$("#out").onclick = async () => { try { await call("/auth/v1/logout?scope=local"); } catch {} keep(null); D = null; form = null; signIn(); };
+
+const picker = () => h("select", { "aria-label":"Show one business", onchange:(e) => { only = e.target.value; draw(); } }, h("option", { value:"" }, "All businesses"), D.brands.map((b) => h("option", { value:b.page_id, selected:b.page_id === only }, b.name)));
+const shown = () => D.posts.filter((p) => !only || p.page_id === only);
+const mine = (p) => p.jobs.some((j) => !j.auto && j.status === "waiting") && new Date(p.scheduled_at) <= new Date();
+const trouble = (p) => p.jobs.some((j) => ["failed","missed","check"].includes(j.status));
+const pending = (p) => p.jobs.some((j) => ["waiting","publishing"].includes(j.status));
+
+function jobLine(p, j) {
+  const [name, url] = NETS[j.network], due = new Date(p.scheduled_at) <= new Date();
+  const word = { waiting:j.auto ? (due ? (D.paused ? "Held, autoposting is off" : j.error ? "Trying again" : "Going out now") : "Will post by itself") : due ? "Your turn to post" : "You post this one", publishing:"Going out now", published:"Posted", failed:"Did not post", missed:"Missed its time", check:"Check the page" }[j.status];
+  const act = (a, t, note) => h("button", { type:"button", "aria-label":`${t}, ${name}`, onclick:(e) => run(e.currentTarget, () => api.act(j.id, a), note) }, t);
+  return h("li", {}, h("strong", {}, name), h("span", {}, word),
+    j.status === "published" && j.permalink && ext(j.permalink, "See it on " + name),
+    j.status === "waiting" && !j.auto && due && [h("button", { type:"button", "aria-label":"Copy words for " + name, onclick:() => navigator.clipboard.writeText(words(p)).then(() => say("Copied."), () => say("Copying was blocked by the browser.")) }, "Copy words"), p.media.map((m, i) => ext(m.url, p.media.length > 1 ? `File ${i + 1}` : "Open file")), h("a", { class:"btn", href:url, target:"_blank", rel:"noopener" }, "Open " + name), act("done", "I posted it", "Marked as posted.")],
+    ["failed","missed"].includes(j.status) && act("retry", "Post it now", "It will go out within a minute or two."),
+    j.status === "check" && [act("done", "It is there", "Marked as posted."), act("retry", "It is not there, post it", "It will go out within a minute or two.")],
+    j.error && h("span", { class:"err" }, j.error));
+}
+const words = (p) => p.link && !p.caption.includes(p.link) ? (p.caption + "\n\n" + p.link).trim() : p.caption;
+function thumb(m) { return !m ? h("span", { class:"thumb", "aria-hidden":"true" }, "Text") : m.type === "image" ? h("img", { class:"thumb", src:m.url, alt:m.alt || "", loading:"lazy" }) : h("video", { class:"thumb", src:m.url + "#t=0.5", preload:"metadata", muted:true, "aria-label":"Video" }); }
+function card(p, day) {
+  const b = brand(p.page_id), started = p.jobs.some((j) => ["publishing","published","check"].includes(j.status)), first = (p.caption || "post").slice(0, 40);
+  return h("li", { class:"card post" }, thumb(p.media[0]),
+    h("div", {}, h("h3", {}, b.name), h("p", { class:"hint" }, p.scheduled_at ? (day ? dayName(p.scheduled_at, b.tz) + ", " : "") + when(p.scheduled_at, b.tz) : "No date yet", p.source === "claude" && p.status === "draft" ? ". Written in a Claude project" : ""), h("p", { class:"words" }, p.caption || "(no words yet)"), p.jobs.length > 0 && h("ul", { class:"jobs" }, p.jobs.map((j) => jobLine(p, j)))),
+    h("div", { class:"acts" }, !started && h("button", { type:"button", "aria-label":"Edit " + first, onclick:() => { form = fill(p); go("write"); } }, "Edit"),
+      h("button", { type:"button", class:"quiet", "aria-label":"Reuse " + first, onclick:() => { form = { ...fill(p), id:null, day:"" }; go("write"); say("Same post, new copy. Pick a date."); } }, "Reuse"),
+      h("button", { type:"button", class:"danger", "aria-label":"Delete " + first, onclick:(e) => sure(e.currentTarget, () => run(null, () => api.del(p.id), started ? "Removed here. It is still on your page." : "Deleted.")) }, "Delete")));
+}
+function sure(btn, yes) { if (btn.dataset.sure) return yes(); btn.dataset.sure = 1; const was = btn.textContent, label = btn.getAttribute("aria-label"); btn.textContent = "Yes, delete"; btn.setAttribute("aria-label", "Yes, " + label.toLowerCase()); setTimeout(() => { delete btn.dataset.sure; btn.textContent = was; btn.setAttribute("aria-label", label); }, 5000); }
+
+function plan() {
+  const all = shown(), need = all.filter((p) => mine(p) || trouble(p)), drafts = all.filter((p) => p.status === "draft"), next = all.filter((p) => p.status === "scheduled" && pending(p) && !need.includes(p)).sort((a, b) => a.scheduled_at < b.scheduled_at ? -1 : 1);
+  const days = new Map(); for (const p of next) { const k = dayName(p.scheduled_at, brand(p.page_id).tz); days.set(k, [...(days.get(k) || []), p]); }
+  return [h("div", { class:"head" }, h("h2", {}, "Plan"), picker(), h("button", { type:"button", class:"main-btn", onclick:() => { form = blank(); go("write"); } }, "Write a post")),
+    D.paused && next.length > 0 && h("div", { class:"note" }, h("p", {}, "Autoposting is off, so scheduled posts will wait. Anything more than two hours late is held for you instead of going out all at once.")),
+    need.length > 0 && h("section", {}, h("h3", {}, "Needs you"), h("ul", { class:"list" }, need.map((p) => card(p, true)))),
+    h("section", {}, h("h3", {}, "Coming up"), !next.length && h("p", { class:"hint" }, "Nothing is scheduled."), [...days].map(([d, ps]) => h("div", { class:"day" }, h("h4", { style:"margin:0" }, d), h("ul", { class:"list" }, ps.map((p) => card(p)))))),
+    drafts.length > 0 && h("section", {}, h("h3", {}, "Drafts"), h("ul", { class:"list" }, drafts.map((p) => card(p, true))))].filter(Boolean);
+}
+function history_() {
+  const done = shown().filter((p) => p.jobs.some((j) => j.status === "published") && !pending(p)).sort((a, b) => a.scheduled_at < b.scheduled_at ? 1 : -1);
+  return [h("div", { class:"head" }, h("h2", {}, "History"), picker()), done.length ? h("ul", { class:"list" }, done.map((p) => card(p, true))) : h("p", { class:"hint" }, "Posts show up here after they go out.")];
+}
+
+/* ---------- Write ---------- */
+function blank() { const b = D.brands.find((x) => x.page_id === only) || D.brands[0]; return { id:null, page_id:b?.page_id, caption:"", ig_caption:"", link:"", media:[], networks:["facebook"], day:"", time:"09:00" }; }
+function fill(p) { const tz = brand(p.page_id).tz, d = p.scheduled_at && new Date(p.scheduled_at); return { id:p.id, page_id:p.page_id, caption:p.caption, ig_caption:p.ig_caption || "", link:p.link || "", media:structuredClone(p.media), networks:[...p.networks], day:d ? dayOf(d, tz) : "", time:d ? timeOf(d, tz) : "09:00" }; }
+function problems(f) {
+  const out = [], ig = f.networks.includes("instagram"), fb = f.networks.includes("facebook"), vids = f.media.filter((m) => m.type === "video").length;
+  if (!f.networks.length) out.push("Pick at least one network.");
+  if (!f.caption.trim() && !f.media.length) out.push("Write something or add a photo or video.");
+  if (f.link && !/^https?:\/\/\S+$/.test(f.link.trim())) out.push("The link should start with https://");
+  if (fb && vids && f.media.length > 1) out.push("Facebook takes one video, or several photos, not a mix.");
+  if (ig) {
+    const c = f.ig_caption || f.caption;
+    if (!f.media.length) out.push("Instagram needs a photo or video.");
+    if (c.length > 2200) out.push("Instagram captions stop at 2,200 characters.");
+    if ((c.match(/#[\p{L}\p{N}_]+/gu) || []).length > 30) out.push("Instagram allows up to 30 hashtags.");
+    if (f.media.some((m) => m.type === "image" && m.w && (m.w / m.h < 0.795 || m.w / m.h > 1.915))) out.push("One photo is too tall or too wide for Instagram. Use Add a border.");
+  }
+  return out;
+}
+function write() {
+  const f = form, b = brand(f.page_id), bad = h("div", { role:"alert", style:"color:var(--bad)" }), prev = h("div"), count = h("p", { class:"hint", id:"count" }), igBox = h("div", { class:"f" }), files = h("ul", { class:"media" }), nets = h("div", { class:"nets" }), zoneNote = h("p", { class:"hint" });
+  const sync = () => {
+    const ig = f.networks.includes("instagram"); igBox.hidden = !ig; count.textContent = `${f.caption.length} characters`;
+    zoneNote.textContent = `Times are ${zone(brand(f.page_id).tz)}, for ${brand(f.page_id).name}.`;
+    const m = f.media[0]; prev.replaceChildren(...[h("p", {}, h("strong", {}, brand(f.page_id).name)), h("p", { class:"full" }, words(f) || "Your words will show here."), m && (m.type === "image" ? h("img", { src:m.url, alt:m.alt || "" }) : h("video", { src:m.url, controls:true, "aria-label":"Your video" })), f.media.length > 1 && h("p", { class:"hint" }, `and ${f.media.length - 1} more`)].filter(Boolean)); sendHeight();
+  };
+  const drawNets = () => nets.replaceChildren(...Object.entries(NETS).map(([k, [n]]) => { const off = k === "instagram" && !brand(f.page_id).instagram; if (off) f.networks = f.networks.filter((x) => x !== k);
+    return h("label", {}, h("input", { type:"checkbox", checked:f.networks.includes(k), disabled:off, onchange:(e) => { f.networks = e.target.checked ? [...f.networks, k] : f.networks.filter((x) => x !== k); sync(); } }), h("span", {}, n, h("br"), h("span", { class:"hint" }, off ? "Not linked" : AUTO.includes(k) ? "Posts by itself" : "You post it"))); }));
+  const drawFiles = () => { files.replaceChildren(...f.media.map((m, i) => h("li", {}, thumb(m), m.type === "image" ? h("div", { class:"f" }, h("label", { for:"alt" + i }, "Describe the photo"), h("input", { id:"alt" + i, value:m.alt || "", maxlength:"1000", oninput:(e) => { m.alt = e.target.value; } })) : h("p", {}, "Video", m.dur ? `, ${Math.round(m.dur)} seconds` : ""), h("div", { class:"acts" }, h("button", { type:"button", class:"danger", "aria-label":`Remove file ${i + 1}`, onclick:() => { f.media.splice(i, 1); drawFiles(); } }, "Remove"), m.type === "image" && m.w && (m.w / m.h < 0.795 || m.w / m.h > 1.915) && h("button", { type:"button", onclick:(e) => border(e.currentTarget, m).then(drawFiles) }, "Add a border"))))); sync(); };
+  const add = async (e) => { const list = [...e.target.files], label = e.target.closest(".file"); e.target.value = ""; label.firstChild.textContent = "Adding..."; busy++;
+    for (const file of list) { if (f.media.length >= 10) { say("Use up to 10 photos or videos."); break; } try { f.media.push(await prepare(file)); if (form === f && tab === "write") drawFiles(); } catch (x) { say(`${file.name}: ${x.message}`, true); } }
+    busy--; label.firstChild.textContent = "Add photos or video"; };
+  const send = (status, now) => async (e) => {
+    const btn = e.currentTarget; bad.replaceChildren(); if (busy) return say("Still adding your file. One moment.");
+    const tz = brand(f.page_id).tz, at = now ? new Date() : f.day && f.time ? toUTC(f.day, f.time, tz) : null, why = status === "scheduled" ? problems(f) : [];
+    if (status === "scheduled" && !at) why.push("Pick a date and time."); else if (status === "scheduled" && !now && at < new Date()) why.push("That time has already passed.");
+    if (why.length) { bad.replaceChildren(...why.map((w) => h("p", {}, w))); return; }
+    const p = { id:f.id, page_id:f.page_id, caption:f.caption, ig_caption:f.networks.includes("instagram") ? f.ig_caption : "", link:f.link.trim(), media:f.media, networks:f.networks, status, scheduled_at:at ? at.toISOString() : null };
+    const hand = f.networks.some((n) => !AUTO.includes(n)); btn.disabled = true;
+    try { await api.save(p); form = null; tab = "plan"; await refresh(); $("#main").focus(); say(status === "draft" ? "Draft saved." : now ? (D.paused ? "Saved, but autoposting is off. Turn it on to send it." : "Going out within a minute or two.") : `Scheduled for ${dayName(p.scheduled_at, tz)}, ${when(p.scheduled_at, tz)}.` + (hand ? " Some networks will wait for you on the Plan screen." : "")); }
+    catch (x) { bad.replaceChildren(h("p", {}, x.message)); btn.disabled = false; } };
+  igBox.append(h("label", { for:"ig" }, "Different words for Instagram (optional)"), h("textarea", { id:"ig", style:"min-height:90px", "aria-describedby":"ighint", oninput:(e) => { f.ig_caption = e.target.value; } }, f.ig_caption), h("p", { class:"hint", id:"ighint" }, "Links are not clickable in Instagram captions."));
+  drawNets(); queueMicrotask(drawFiles);
+  return [h("div", { class:"head" }, h("h2", {}, f.id ? "Edit post" : "Write a post")), h("div", { class:"form" },
+    h("div", { class:"card stack" },
+      h("div", { class:"f" }, h("label", { for:"biz" }, "Business"), h("select", { id:"biz", onchange:(e) => { f.page_id = e.target.value; drawNets(); sync(); } }, D.brands.map((x) => h("option", { value:x.page_id, selected:x.page_id === f.page_id }, x.name)))),
+      h("fieldset", {}, h("legend", {}, "Where it goes"), nets),
+      h("div", { class:"f" }, h("label", { for:"cap" }, "Words"), h("textarea", { id:"cap", "aria-describedby":"count", oninput:(e) => { f.caption = e.target.value; sync(); } }, f.caption), count),
+      igBox,
+      h("div", { class:"f" }, h("label", { for:"link" }, "Link (optional)"), h("input", { id:"link", type:"url", inputmode:"url", placeholder:"https://", value:f.link, oninput:(e) => { f.link = e.target.value; sync(); } })),
+      h("div", { class:"f" }, files, h("label", { class:"btn file" }, h("span", {}, "Add photos or video"), h("input", { type:"file", multiple:true, accept:"image/*,video/mp4,video/quicktime", onchange:add })), h("p", { class:"hint" }, "Videos up to 50 MB. Files can be opened by anyone who has their link, so do not add anything private.")),
+      h("div", { class:"f" }, h("div", { class:"two" }, h("div", { class:"f" }, h("label", { for:"day" }, "Date"), h("input", { id:"day", type:"date", value:f.day, onchange:(e) => { f.day = e.target.value; } })), h("div", { class:"f" }, h("label", { for:"time" }, "Time"), h("input", { id:"time", type:"time", value:f.time, onchange:(e) => { f.time = e.target.value; } }))), zoneNote),
+      bad, h("div", { class:"row" }, h("button", { type:"button", class:"main-btn", onclick:send("scheduled") }, "Schedule"), h("button", { type:"button", onclick:send("draft") }, "Save draft"), h("button", { type:"button", class:"quiet", onclick:send("scheduled", true) }, "Post now"), h("button", { type:"button", class:"quiet", onclick:() => { form = null; go("plan"); } }, "Cancel"))),
+    h("div", { class:"card preview" }, h("h3", {}, "Preview"), prev))];
+}
+const toJpeg = (cv) => new Promise((ok, no) => cv.toBlob((x) => x ? ok(x) : no(new Error("could not be read")), "image/jpeg", 0.9));
+function canvas(w, hgt) { const c = document.createElement("canvas"); c.width = w; c.height = hgt; const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, w, hgt); return [c, x]; }
+async function prepare(file) {
+  if (file.type.startsWith("image/")) {
+    let bmp; try { bmp = await createImageBitmap(file); } catch { throw new Error("this photo type cannot be opened here. Save it as JPG or PNG."); }
+    const s = Math.min(1, 1440 / bmp.width, 1800 / bmp.height), w = Math.round(bmp.width * s), ht = Math.round(bmp.height * s), [c, x] = canvas(w, ht); x.drawImage(bmp, 0, 0, w, ht);
+    return { url:await api.upload(await toJpeg(c), "jpg"), type:"image", w, h:ht, alt:"" };
+  }
+  if (!["video/mp4","video/quicktime"].includes(file.type)) throw new Error("use a photo, or an MP4 or MOV video.");
+  if (file.size > 52428800) throw new Error("this video is over 50 MB. Export a smaller one.");
+  const src = URL.createObjectURL(file), info = await new Promise((ok) => { const v = document.createElement("video"); v.preload = "metadata"; v.onloadedmetadata = () => ok({ w:v.videoWidth, h:v.videoHeight, dur:v.duration }); v.onerror = () => ok({}); v.src = src; }); URL.revokeObjectURL(src);
+  return { url:await api.upload(file, file.type === "video/mp4" ? "mp4" : "mov"), type:"video", ...info };
+}
+async function border(btn, m) {
+  btn.disabled = true; try { const bmp = await createImageBitmap(await (await fetch(m.url)).blob()), r = bmp.width / bmp.height, w = r < 0.8 ? Math.ceil(bmp.height * 0.8) : bmp.width, ht = r > 1.91 ? Math.ceil(bmp.width / 1.91) : bmp.height, [c, x] = canvas(w, ht); x.drawImage(bmp, (w - bmp.width) / 2, (ht - bmp.height) / 2); m.url = await api.upload(await toJpeg(c), "jpg"); m.w = w; m.h = ht; } catch (e) { say(e.message, true); btn.disabled = false; }
+}
+
+/* ---------- Connections ---------- */
+function links() {
+  const box = h("div", {}, h("p", { class:"hint" }, "Checking with Facebook...")), yes = (v) => v ? "Can post" : "Cannot post yet";
+  const look = async () => { try { const { pages } = await api.check(), app = pages.find((p) => p.appId)?.appId;
+    box.replaceChildren(h("div", { class:"scroll" }, h("table", {}, h("thead", {}, h("tr", {}, ["Business","Facebook","Instagram"].map((t) => h("th", { scope:"col" }, t)))), h("tbody", {}, pages.map((p) => h("tr", {}, h("th", { scope:"row" }, p.name), h("td", {}, p.valid ? yes(p.facebook) : p.error || "Connection expired"), h("td", {}, p.instagram ? "@" + p.instagram + ": " + yes(p.instagramPost) : "Not linked")))))), pages.some((p) => !p.facebook || (p.instagram && !p.instagramPost)) ? steps(app) : h("p", { style:"margin-top:12px" }, "Everything is ready."));
+  } catch (e) { box.replaceChildren(h("p", {}, e.message)); } sendHeight(); };
+  const steps = (app) => h("div", { style:"margin-top:20px" }, h("h3", {}, "Let AutoMedia post for you"), h("p", { class:"hint" }, "Right now the connection can read your numbers but not post. You do this once."), h("ol", { class:"steps" },
+    h("li", {}, "Open ", ext(app ? `https://developers.facebook.com/apps/${encodeURIComponent(app)}/` : "https://developers.facebook.com/apps/", "your Meta app"), " and check that it is Published (Live). In development mode, only you would see the posts."),
+    h("li", {}, "Open the ", ext("https://developers.facebook.com/tools/explorer/", "Graph API Explorer"), ", pick that app, and add pages_manage_posts and instagram_content_publish. Leave everything already ticked as it is."),
+    h("li", {}, "Press Generate Access Token, choose all of your pages, and copy the token."),
+    h("li", {}, "In ", ext("https://supabase.com/dashboard/project/gdklvwbbjfwwjeicfzcf/functions/secrets", "Supabase secrets"), ", replace META_USER_TOKEN with it. Never paste a token in a chat."),
+    h("li", {}, "Come back within the hour and press Reconnect.")),
+    h("button", { type:"button", class:"main-btn", onclick:async (e) => { const btn = e.currentTarget; btn.disabled = true; try { const r = await api.reconnect(); say(`Reconnected ${r.updated} pages.` + (r.notIncluded?.length ? ` Not included: ${r.notIncluded.join(", ")}.` : ""), true); D = await api.load(); await look(); } catch (x) { say(x.message, true); } btn.disabled = false; } }, "Reconnect"));
+  look();
+  return [h("div", { class:"head" }, h("h2", {}, "Connections")), h("section", { class:"card" }, box),
+    h("section", { class:"card" }, h("h3", {}, "Posting time zone"), h("div", { class:"stack", style:"margin-top:12px" }, D.brands.map((b, i) => h("div", { class:"f" }, h("label", { for:"tz" + i }, b.name), h("select", { id:"tz" + i, onchange:async (e) => { try { await api.tz(b.page_id, e.target.value); b.tz = e.target.value; say("Saved. Posts already scheduled keep their exact moment."); } catch (x) { say(x.message, true); } } }, Object.entries(ZONES).map(([z, n]) => h("option", { value:z, selected:z === b.tz }, n))))))),
+    h("section", { class:"card" }, h("h3", {}, "The other networks"), h("p", {}, "TikTok, LinkedIn, YouTube, Pinterest, Threads, X and Bluesky do not post by themselves yet. When the time comes, the post waits under Needs you with the words ready to copy."))];
+}
+
+/* ---------- Sign in ---------- */
+function signIn(note) {
+  $("#top").hidden = true; let first = new URLSearchParams(location.hash.slice(1)).has("setup");
+  const view = () => { const err = h("p", { role:"alert", style:"color:var(--bad)" }, note || ""), v = (id) => $("#" + id).value;
+    const field = (id, t, type, ac, hint) => h("div", { class:"f" }, h("label", { for:id }, t), h("input", { id, type, autocomplete:ac, required:true, minlength:first && id === "pw" ? "10" : null }), hint && h("p", { class:"hint" }, hint));
+    $("#main").replaceChildren(h("form", { class:"card stack sign", onsubmit:async (e) => { e.preventDefault(); const btn = e.submitter, email = v("em"), password = v("pw"); btn.disabled = true; err.textContent = "";
+      try { if (first) { await raw("/functions/v1/autopost?action=setup", { token:ANON, body:{ code:v("code"), email, password } }); history.replaceState(null, "", location.pathname); first = false; } keep(await raw("/auth/v1/token?grant_type=password", { body:{ email, password } })); await refresh(); } catch (x) { err.textContent = x.message; btn.disabled = false; } } },
+      h("h1", {}, "AutoMedia"), h("h2", {}, first ? "Set up your sign-in" : "Sign in"), first && field("code", "Setup code", "text", "off"), field("em", "Email", "email", "username"), field("pw", "Password", "password", first ? "new-password" : "current-password", first && "At least 10 characters."), err,
+      h("button", { class:"main-btn" }, first ? "Create sign-in" : "Sign in"), h("button", { type:"button", class:"quiet", onclick:() => { first = !first; note = ""; view(); } }, first ? "I already have a sign-in" : "First time here"))); sendHeight(); };
+  view();
+}
+setInterval(() => { const a = document.activeElement, m = $("#main"); if (D && !busy && !document.hidden && (a === m || !m.contains(a))) refresh(true); }, 60000);
+DEMO || ses ? refresh() : signIn();
+</script>
+</body>
+</html>
